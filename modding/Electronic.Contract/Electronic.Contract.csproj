@@ -1,2 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The host reads this version from the assembly and refuses the mods that ask for more. -->
+  <PropertyGroup>
+    <Version>0.1.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The loader checks ids by the rule of ExtensionPoint. -->
+    <InternalsVisibleTo Include="Electronic.Host" />
+  </ItemGroup>
+
 </Project>

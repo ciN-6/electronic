@@ -1,5 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <!-- The version of mod.json. -->
+  <PropertyGroup>
+    <Version>0.1.0</Version>
+  </PropertyGroup>
+
   <ItemGroup>
     <ProjectReference Include="../Core.Contract/Core.Contract.csproj" />
     <ProjectReference Include="../../../modding/Electronic.Contract/Electronic.Contract.csproj" />
@@ -10,6 +15,8 @@
   <ItemGroup>
     <!-- Checked by exactly what checks any mod: the analyzer runs on it, not as a library. Panels/ is exempt (.editorconfig). -->
     <ProjectReference Include="../../../modding/Electronic.Analyzers/Electronic.Analyzers.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <!-- Fails the build when a folder sees another. Never shipped. -->
+    <ProjectReference Include="../../../tools/Electronic.Structure/Electronic.Structure.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
 </Project>

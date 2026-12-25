@@ -1,0 +1,10 @@
+{
+  "id": "core",
+  "name": "Core",
+  "description": "The game: an electronics workbench, from the first LED to a computer.",
+  "version": "0.1.0",
+  "host": "0.1.0",
+  "assembly": "Core.dll",
+  "class": "Core.CoreMod",
+  "contract": { "assembly": "Core.Contract.dll", "version": "0.1.0" }
+}

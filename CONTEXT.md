@@ -125,7 +125,7 @@ What holds the one part the player has taken from the inventory, or from the **P
 _Avoid_: Cursor, clipboard, picked part, selection
 
 **Parts list**:
-What the player takes parts from when none of the playthrough's mods brings a **Game mode**: every part of the mods in use, with no count and no price. The program shows it itself. In a **Career** the **Inventory** takes its place.
+What the player takes parts from when the **Game mode** sets no limit on them, as in the **Sandbox**, or when none of the playthrough's mods brings one: every part of the mods in use, with no count and no price. The program shows it itself. In a **Career** the **Inventory** takes its place.
 _Avoid_: Inventory, palette, catalogue, toolbox
 
 **Placement preview**:
@@ -465,13 +465,17 @@ The public types and rules a mod is written against, with a version of its own, 
 _Avoid_: API, SDK, interface
 
 **Extension point**:
-A named list that a contract opens and that mods add items to, in code or with data files, such as the techs or the panels.
+A named list that a contract publishes, that its mod opens and that mods add items to, in code or with data files, such as the techs or the panels.
 _Avoid_: Hook, registry, slot
 
 **Game mode**:
-What sets the rules of a **playthrough**: which parts are available, what is allowed, what is won. A mod provides it; the **Career** is one. Money, the Shop and the inventory are the Career's: another mode may have none of them. A playthrough has one, chosen when it starts and never changed, and nothing the mode keeps passes from one playthrough to another. The player chooses it, and sees its name beside each saved playthrough, only when several are installed.
+What sets the rules of a **playthrough**: which parts are available, what is allowed, what is won. A mod provides it; the **Career** and the **Sandbox** are two. Money, the Shop and the inventory are the Career's: another mode may have none of them. A playthrough has one, chosen when it starts and never changed, and nothing the mode keeps passes from one playthrough to another. The player chooses it, and sees its name beside each saved playthrough, only when several are installed.
 _Avoid_: Ruleset, scenario
 
 **Career**:
 The game mode of the `core` mod: the player advances through the tech tree, buys parts with money and keeps records. In French, « Carrière ». It names the mode only, never a game the player has going, which is a **playthrough**.
 _Avoid_: Campaign, story mode
+
+**Sandbox**:
+The game mode of the `sandbox` mod: every part of the playthrough's mods, free and without limit, and nothing to win. It serves to try a build or a part without playing the **Career**.
+_Avoid_: Free play, creative mode, test mode

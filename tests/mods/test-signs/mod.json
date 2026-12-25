@@ -1,0 +1,10 @@
+{
+  "id": "test-signs",
+  "name": "Test signs",
+  "description": "Publishes an extension point of signs, for the tests of the loader.",
+  "version": "0.1.0",
+  "host": "0.1.0",
+  "assembly": "TestSigns.dll",
+  "class": "TestSigns.SignsMod",
+  "contract": { "assembly": "TestSigns.Contract.dll", "version": "0.1.0" }
+}

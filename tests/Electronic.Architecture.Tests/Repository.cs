@@ -4,7 +4,7 @@ namespace Electronic.Architecture.Tests;
 internal static class Repository
 {
     /// <summary>The root of the repository the tests were built from.</summary>
-    public static string Root { get; } = FindRoot();
+    public static string Root => Electronic.Tests.RepositoryRoot.Path;
 
     // Assert.Empty would cut each fault short, before it says where the object goes.
     public static void AssertNoFault(IReadOnlyList<string> faults) =>
@@ -33,14 +33,4 @@ internal static class Repository
         return folders.Contains("bin") || folders.Contains("obj") || (folders.Length > 0 && folders[0].StartsWith('.'));
     }
 
-    private static string FindRoot()
-    {
-        for (var folder = new DirectoryInfo(AppContext.BaseDirectory); folder is not null; folder = folder.Parent)
-        {
-            if (File.Exists(Path.Combine(folder.FullName, "Electronic.slnx")))
-                return folder.FullName;
-        }
-
-        throw new DirectoryNotFoundException($"Electronic.slnx not found above {AppContext.BaseDirectory}.");
-    }
 }

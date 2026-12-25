@@ -4,6 +4,9 @@ The host's contract: the public types that a mod is written against.
 
 **Goes here**
 
+- The class of a mod, the registry it fills and the items it checks.
+- The readers that turn the data of an item into the item, and what they read it through.
+- Messages: a key and typed arguments.
 - What a part, a game mode and a run observer are.
 - `Chips/`: how a chip declares, reads and drives its pins.
 - `Electrical/`: what a part is to the circuit, in data.

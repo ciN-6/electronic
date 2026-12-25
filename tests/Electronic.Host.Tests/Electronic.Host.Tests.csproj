@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- A Microsoft Testing Platform executable. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.0.0" />
+    <PackageReference Include="xunit.v3.mtp-v2" Version="3.2.2" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Electronic.Host/Electronic.Host.csproj" />
+    <ProjectReference Include="../../modding/Electronic.Contract/Electronic.Contract.csproj" />
+    <!-- The host may not reference it: the tests give it to the loader as the App does. -->
+    <ProjectReference Include="../../modding/Electronic.Contract.Panels/Electronic.Contract.Panels.csproj" />
+  </ItemGroup>
+
+  <!-- The test mods, built and copied to mods/ in the output, without a reference to them. -->
+  <ItemGroup>
+    <Mod Include="test-signs" Folder="../mods/test-signs"
+         Projects="../mods/test-signs/TestSigns.Contract/TestSigns.Contract.csproj;../mods/test-signs/TestSigns/TestSigns.csproj" />
+    <Mod Include="test-more-signs" Folder="../mods/test-more-signs"
+         Projects="../mods/test-more-signs/TestMoreSigns/TestMoreSigns.csproj" />
+  </ItemGroup>
+  <Import Project="../../mods/InstallMods.targets" />
+
+  <ItemGroup>
+    <Compile Include="../Shared/*.cs" LinkBase="Shared" />
+  </ItemGroup>
+
+</Project>
