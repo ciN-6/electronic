@@ -9,5 +9,5 @@ The private side of `core`. No other mod sees it.
 
 **Does not go here**
 
-- A type at the root, or in a sixth folder.
+- Any other type at the root, or a sixth folder.
 - A reference from one of the five folders to another: they go through the host, `Core.Contract` or ids.
