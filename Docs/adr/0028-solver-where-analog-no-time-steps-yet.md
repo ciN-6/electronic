@@ -2,7 +2,7 @@
 
 Replaces ADR-0002, which had no general solver. The engine simulates electronic circuits: nets that only join digital pins are levels in an event queue, and nets that an analog element touches are solved in volts and amperes, whatever the player wires. A prototype showed that both halves are needed: every net solved runs at 4 kHz, digital nets kept out of the solver at about 1 MHz (`Docs/research/circuit-engine-prototype.md`).
 
-That engine is not built in one go. Stage 1 of the first slice makes a W65C02S count and an LED blink, so it gets what that build uses, and the rest comes with the first part that needs it.
+That engine is not built in one go. Stage 1 of the first slice makes a W65C02S count on LEDs, so it gets what that build uses, and the rest comes with the first part that needs it.
 
 ## In stage 1
 
@@ -25,7 +25,7 @@ That engine is not built in one go. Stage 1 of the first slice makes a W65C02S c
 
 ## How 1 MHz is measured
 
-A benchmark in `bench/` runs the build of the slice, a W65C02S reading `NOP` with an LED on A0, in Release. The clock module stops at 500 Hz, so the benchmark clocks the build at 1 MHz with a part of its own. The author runs it on their computer (Ryzen 7 5800X) at the end of stage 1: it passes at 1 MHz of simulated clock or more. The CI does not judge speed, because its machines are shared; it checks that the loop allocates nothing.
+A benchmark in `bench/` runs the build of the slice, a W65C02S reading `NOP` with three LEDs on A0 to A2, in Release. The clock module stops at 500 Hz, so the benchmark clocks the build at 1 MHz with a part of its own. The author runs it on their computer (Ryzen 7 5800X) at the end of stage 1: it passes at 1 MHz of simulated clock or more. It is run again at the end of stage 2, with the validation running (ADR-0030). The CI does not judge speed, because its machines are shared; it checks that the loop allocates nothing.
 
 ## Considered options
 
