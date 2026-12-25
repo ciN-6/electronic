@@ -11,10 +11,12 @@ The interface, and the executable.
 - The rendering of explanations and figures.
 - `lang/en.json`, the texts of the program, which those of the mods override.
 
-There is no window yet. Until a playthrough chooses its mods, every installed mod runs: the choice of ADR-0022 comes with stage 2. The data folder of the player is `electronic` in the application data folder of the system (`~/.config` on Linux, `%APPDATA%` on Windows); `mods/` in it is the player's mods folder. `--data <folder>` takes another one:
+The window is the workbench, with the Parts list beside it while the game mode sets no limit on parts. It is drawn by code (`Workbenches/`); the pointer goes to one gesture at a time, each a small object of `Workbenches/Gestures/` over the state they share (`Bench`): no view model holds them all. Colours are those of the Atelier palette (`Look/`). `--report-only` writes the report and opens no window, for CI and the tests that start the program.
+
+Until a playthrough chooses its mods, every installed mod runs: the choice of ADR-0022 comes with stage 2. The data folder of the player is `electronic` in the application data folder of the system (`~/.config` on Linux, `%APPDATA%` on Windows); `mods/` in it is the player's mods folder. `--data <folder>` takes another one:
 
 ```
-dotnet run --project src/Electronic.App -- --data <folder>
+dotnet run --project src/Electronic.App -- --data <folder> --report-only
 ```
 
 **Does not go here**

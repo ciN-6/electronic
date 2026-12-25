@@ -18,7 +18,7 @@ public sealed class ProgramTests : IDisposable
         ProgramOutput.AddFaultyMod(Path.Combine(program, "mods"));
 
         var (exitCode, output, errors) = await Dotnet.Run(
-            _folder.Path, Path.Combine(program, "Electronic.App.dll"), "--data", data);
+            _folder.Path, Path.Combine(program, "Electronic.App.dll"), "--data", data, "--report-only");
 
         Assert.True(exitCode == 0, output + errors);
         Assert.Contains("core 0.1.0 — Core (shipped)", output);
