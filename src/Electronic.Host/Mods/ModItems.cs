@@ -40,7 +40,7 @@ internal sealed class ModItems(ItemStore store, string? checker) : IModItems
     private static (string? Mod, string? File) Giver(Given given, string? field)
     {
         if (given.Data is not { } data)
-            return (given.CodeMod, null);
+            return (given.Mod, null);
 
         var node = field is null ? data : data.Closest(field);
         return (node.Mod, node.File);

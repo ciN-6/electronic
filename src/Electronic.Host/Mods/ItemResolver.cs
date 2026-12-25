@@ -38,12 +38,7 @@ internal sealed class ItemResolver(PointTable point, ItemEntry item, List<Messag
     private void Replace(Layer layer)
     {
         Settle();
-        if (item.Result is { } old)
-        {
-            log.Add(ModMessages.Override(
-                point.Id, item.Id, [], Name(layer.Mod), [Name(old.Data is null ? old.CodeMod : old.Data.Mod)]));
-        }
-
+        LogReplaced(layer.Mod);
         item.Result = new(layer.Code, layer.Mod, null);
         item.RemovedBy = null;
     }
@@ -122,7 +117,7 @@ internal sealed class ItemResolver(PointTable point, ItemEntry item, List<Messag
     {
         for (var count = files.Count - 1; count > 0; count--)
         {
-            if (!ReadsWhole(files.GetRange(0, count)))
+            if (!ReadsWhole(files.GetRange(0, count), field))
                 continue;
 
             var broke = files[count];
@@ -132,28 +127,38 @@ internal sealed class ItemResolver(PointTable point, ItemEntry item, List<Messag
         log.Add(ModMessages.IgnoredItem(point.Id, item.Id, files.Select(f => f.Mod), field));
     }
 
-    private bool ReadsWhole(List<DataFile> files)
+    /// <summary>
+    /// Whether these files alone made an item that had <paramref name="field"/>. Only the final merge refuses anyone.
+    /// </summary>
+    private bool ReadsWhole(List<DataFile> files, string field)
     {
+        var data = Merger.Merge(files).Item;
         try
         {
-            Read(new(item.Id), Merger.Merge(files).Item);
+            Read(new(item.Id), data);
             return true;
         }
-        catch (ItemRefusal refusal)
+        catch (ItemRefusal refusal) when (refusal.Kind != RefusalKind.Missing)
         {
-            // Refused for another reason, it still has its fields.
-            return refusal.Kind != RefusalKind.Missing;
+            // The reader stopped at a value: it says nothing of the fields it had not reached.
+            return data.Holds(field);
         }
+        catch (Exception)
+        {
+            return false;
+        }
+    }
+
+    // An item replaced whole, by code or by the files that follow code.
+    private void LogReplaced(string? by)
+    {
+        if (item.Result is { } old)
+            log.Add(ModMessages.Override(point.Id, item.Id, [], Name(by), [Name(old.Mod)]));
     }
 
     private void Report(List<DataFile> files, List<Changes> changes)
     {
-        if (item.Result is { } old)
-        {
-            log.Add(ModMessages.Override(
-                point.Id, item.Id, [], files[0].Mod, [Name(old.Data is null ? old.CodeMod : old.Data.Mod)]));
-        }
-
+        LogReplaced(files[0].Mod);
         var givers = new List<string> { files[0].Mod };
         foreach (var change in changes)
         {

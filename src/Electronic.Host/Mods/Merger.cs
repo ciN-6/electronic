@@ -37,10 +37,10 @@ internal static class Merger
         return (item, all);
     }
 
-    private static bool Apply(MergedObject target, JsonElement patch, DataFile file, string prefix, Changes changes)
+    private static bool Apply(MergedObject target, JsonElement change, DataFile file, string prefix, Changes changes)
     {
         var given = false;
-        foreach (var member in patch.EnumerateObject())
+        foreach (var member in change.EnumerateObject())
         {
             var path = prefix + member.Name;
             var old = target.Fields.GetValueOrDefault(member.Name);
@@ -53,6 +53,7 @@ internal static class Merger
                 }
 
                 target.Fields.Remove(member.Name);
+                target.TakenOut[member.Name] = new() { Mod = file.Mod, File = file.Path, Value = member.Value };
             }
             else if (member.Value.ValueKind == JsonValueKind.Object && old is MergedObject child)
             {
@@ -60,7 +61,10 @@ internal static class Merger
                 continue;
             }
             else
+            {
                 target.Fields[member.Name] = New(member.Value, file, inList: false);
+                target.TakenOut.Remove(member.Name);
+            }
 
             given = true;
             changes.Fields.Add(path);
