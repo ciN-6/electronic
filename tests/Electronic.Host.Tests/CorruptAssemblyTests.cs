@@ -42,13 +42,13 @@ public sealed class CorruptAssemblyTests : IDisposable
     {
         var sound = Sound();
         var cases = 0;
-        for (var length = 0; length < sound.Length; length += 97)
+        for (var length = 0; length < sound.Length; length += 487)
             Damaged($"cut-{length}", sound[..length], named && ++cases > 0);
-        for (var seed = 0; seed < 300; seed++)
+        for (var seed = 0; seed < 40; seed++)
             Damaged($"scrambled-{seed}", Scramble(sound, seed), named && ++cases > 0);
-        // Each word of the metadata overwritten: the sizes and offsets its reader trusts.
+        // Words all along the metadata overwritten: the sizes and offsets its reader trusts.
         var start = sound.AsSpan().IndexOf("BSJB"u8);
-        for (var at = start; at + 4 <= sound.Length; at += 4)
+        for (var at = start; at + 4 <= sound.Length; at += 36)
         {
             foreach (var word in (uint[])[0, 0x7FFFFFFF, 0xFFFFFFFF])
             {

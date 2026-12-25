@@ -9,7 +9,7 @@ Mods run in **full trust**. Installing one is installing a program, and the game
 Added for V2. `Docs/Spec/v2.md` gives the form of the manifest and of the folders.
 
 - **A mod builds on another through its contract**, a public assembly apart from its private one. The loader gives a mod the contracts of the host and of the mods it depends on, each loaded once, and never a private assembly.
-- **A contract opens extension points**; other mods add items to them, in code or with data files. The first versions open only what the first slice uses.
+- **A contract publishes extension points**, which its mod opens; other mods add items to them, in code or with data files. The first versions open only what the first slice uses.
 - **Only a major version breaks a contract, before 1.0 as after.** A mod is accepted when the major version is the same and the minor version installed is at least the one it asks for. The host's contract for panels has a version of its own, because it follows Avalonia's.
 - **The modder chooses the load order**, with `dependencies` and `loadAfter`; between two mods that do not name each other, their ids decide. Mods that name each other in a circle are refused.
 - **An item has no prefix: its kind and its name are its identity.** `parts/lcd-8x1.json` in a mod changes the `parts/lcd-8x1.json` of a mod loaded before it.
