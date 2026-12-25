@@ -433,7 +433,7 @@ The panel of the desktop the player last clicked or typed in, even on its backgr
 _Avoid_: Focused panel, selected panel, current panel
 
 **Mod**:
-A package that adds to the program, changes what other mods brought or takes things out of it: parts with their grades, panels, game modes, validations, techs. The game itself is one, the `core` mod, and nothing in it works in a way another mod could not. Each playthrough chooses its mods; whatever a mod took away or a missing mod brought stays in the playthrough, unused, until it comes back.
+A package that adds to the program, changes what other mods brought or takes things out of it: parts with their grades, panels, game modes, validations, techs. The game itself is one, the `core` mod, and nothing in it works in a way another mod could not. Each playthrough chooses its mods, when it starts or later from the main menu; whatever a mod took away or a missing mod brought stays in the playthrough, unused, until it comes back.
 _Avoid_: Plugin, addon, extension, DLC
 
 **Load order**:
