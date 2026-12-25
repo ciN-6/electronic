@@ -1,6 +1,6 @@
 ## Before writing code
 
-Read `Docs/v2.md`: what the host owns, what is left to mods, how mods build on each other, and the first slice. Terms come from `CONTEXT.md`, reasons from `Docs/adr/`. ADRs 0002, 0006, 0007 and 0011 are V1's and await their amendment or replacement: where one disagrees with `Docs/v2.md`, `Docs/v2.md` wins.
+Read `Docs/v2.md`: what the program owns, where each kind of object goes, what is left to mods, how mods build on each other, and the first slice. Terms come from `CONTEXT.md`, reasons from `Docs/adr/`. ADRs 0002, 0006, 0007 and 0011 are V1's and await their amendment or replacement: where one disagrees with `Docs/v2.md`, `Docs/v2.md` wins.
 
 V1 is the repository `6502-builder`, beside this one. Code is brought over from it piece by piece, when a step needs it, with its tests; the commit message names the V1 commit it came from.
 
@@ -12,7 +12,7 @@ Each rule says why. There is no code yet: the tests and the determinism analyzer
 - **English** for code, comments, commits and ADRs; **French** for tickets.
 - **Texts that teach stay in the workshop.** Tech explanations, Hints and Datasheets never mention Ben Eater or his videos, nor that the player is in a game or a simulation. State a limit as a fact about the build, or leave it to `Docs/`. *Why:* the author wants them to read as a real workshop's documents.
 - **Test first** (skill `tdd`), the view included. *Why:* everything runs under `dotnet test`, the view through `Avalonia.Headless` with no window.
-- **The host knows no mod.** No id of a part, panel, tech or validation in its code. *Why:* the host is a platform, and the game is a set of mods like any other.
+- **The program knows no mod.** No id of a part, panel, tech or validation in the code of `src/`. *Why:* the program is a platform, and the game is a mod like any other.
 - **Mods go through contracts.** A mod uses only the host's contracts and those of the mods it depends on, never another mod's private assembly; when a contract lacks something, extend the contract. *Why:* any mod must be able to do whatever the game's mods do (ADR-0006).
 - **The logic thread speaks in keys.** Emit message keys and typed arguments; the presentation and the view translate and format. *Why:* switching language re-translates everything already shown.
 - **The simulation loop is allocation-free and LINQ-free.** Allocate at recompilation only. *Why:* the garbage collector pauses every managed thread, the UI thread included; CI checks zero allocations.
