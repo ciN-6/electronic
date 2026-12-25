@@ -6,6 +6,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="Electronic.Simulation.Tests" />
+    <InternalsVisibleTo Include="Electronic.Allocation.Tests" />
   </ItemGroup>
 
 </Project>

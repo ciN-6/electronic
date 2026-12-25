@@ -7,13 +7,13 @@ namespace Electronic.Simulation.Tests;
 /// A small processor: an address counter and a data latch. Pins: 1 clock, 2-9 address, 10-17 data, 18 read (1) or write (0).
 /// At each falling edge it latches the data bus of the cycle that ends, then puts out the next one.
 /// </summary>
-internal sealed class Processor : IChip
+internal sealed class Processor(int room = 0) : IChip
 {
     private PinGroup _clock, _address, _data, _read;
     private int _cycle;
 
     /// <summary>The bus cycles seen: address, data as latched, read or not.</summary>
-    public List<(long Time, int Address, int Data, bool Read)> Cycles { get; } = [];
+    public List<(long Time, int Address, int Data, bool Read)> Cycles { get; } = new(room);
 
     public static int AddressOf(int cycle) => (cycle * 37 + cycle / 5 * 11) & 0xFF;
 
@@ -99,15 +99,15 @@ public enum Wiring
 /// <summary>The processor, a ROM above 0x80, a RAM below and the inverter that selects the ROM, on one bus.</summary>
 internal static class BusRig
 {
-    public static (Rig Rig, Processor Processor, int[] Address, int[] Data) Build(Wiring wiring, int romDelay = 150, bool clocked = true)
+    public static (Rig Rig, Processor Processor, int[] Address, int[] Data) Build(Wiring wiring, int romDelay = 150, int room = 0)
     {
         var rig = new Rig();
         var (clock, read, notHigh) = (rig.Net(), rig.Net(), rig.Net());
         var address = rig.Nets(8);
         var data = rig.Nets(8);
-        if (clocked) rig.Drive(new Clock(500), clock);
+        rig.Drive(new Clock(500), clock);
 
-        var processor = new Processor();
+        var processor = new Processor(room);
         rig.Add(TestParts.Chip(1, 17), processor, [clock, .. address, .. data, read, rig.Vcc, rig.Gnd]);
         rig.Chip(new Inverter(delay: 15), [address[7]], [notHigh]);
 

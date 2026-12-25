@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- A Microsoft Testing Platform executable. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <!-- The zero-allocation guard runs fully optimised code from the first call. -->
+    <TieredCompilation>false</TieredCompilation>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3.mtp-v2" Version="3.2.2" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Electronic.Simulation/Electronic.Simulation.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The bus of the engine's tests, shared with the guard. -->
+    <Compile Include="../Electronic.Simulation.Tests/BusChips.cs" Link="Shared/BusChips.cs" />
+    <Compile Include="../Electronic.Simulation.Tests/Rig.cs" Link="Shared/Rig.cs" />
+    <Compile Include="../Electronic.Simulation.Tests/TestChips.cs" Link="Shared/TestChips.cs" />
+    <Compile Include="../Electronic.Simulation.Tests/TestParts.cs" Link="Shared/TestParts.cs" />
+  </ItemGroup>
+
+</Project>
