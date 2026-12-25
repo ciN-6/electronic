@@ -21,6 +21,7 @@ internal sealed class Stepper
     private readonly DigitalNets _digital;
     private readonly SolverGroups _groups;
     private readonly Solver _solver;
+    private readonly JoinedNets _joined;
     private readonly Reports _reports;
     private readonly bool _reverseTies;
 
@@ -40,6 +41,7 @@ internal sealed class Stepper
         _digital = new DigitalNets(circuit, _watch, time);
         _groups = new SolverGroups(circuit);
         _solver = new Solver(circuit, _groups, _rails);
+        _joined = new JoinedNets(circuit.Nets);
         _writes = new GroupState[circuit.Groups.Length];
         _delayed = new ChipState[circuit.Chips.Length];
         _requests = new ChipState[circuit.Chips.Length];
@@ -233,6 +235,7 @@ internal sealed class Stepper
         }
         for (var g = 0; g < _groups.Count; g++)
             _solver.Solve(g, now);
+        _joined.Share();
         for (var n = 0; n < nets.Length; n++)
             _digital.UpdateBits(nets[n]);
         for (var n = 0; n < nets.Length; n++)

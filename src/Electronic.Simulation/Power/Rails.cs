@@ -70,7 +70,10 @@ internal sealed class Rails
 
         var nets = _circuit.Nets;
         for (var n = 0; n < nets.Length; n++)
+        {
             nets[n].Vertex = _vertices.Find(n);
+            nets[n].Merged = nets[nets[n].Vertex];
+        }
     }
 
     private void ListEdges()

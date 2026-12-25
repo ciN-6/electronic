@@ -133,7 +133,8 @@ internal sealed class ChipState : IPinDeclarations, IPinAccess
         var level = pin.View.LevelAt(_time.Now, thresholds.LowVolts, thresholds.HighVolts);
         if (level != View.Undefined) return level;
 
-        // Noise: from the seed, the net and the instant, so that every chip sees the same.
+        // Noise: from the seed, the net and the instant, so that every chip sees the same, on every net joined to this one.
+        net = net.Merged;
         var noise = net.PrivatePin == 0
             ? Noise.Hash(_seed, (ulong)net.Index, (ulong)_time.Now)
             : Noise.Hash(_seed, (ulong)net.PrivatePart, (ulong)net.PrivatePin, (ulong)_time.Now);

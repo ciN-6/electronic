@@ -49,6 +49,11 @@ internal sealed class Net
 
     // Where the rails leave it.
     public int Vertex;
+
+    /// <summary>
+    /// The net its noise is drawn from: the one of lowest index among those closed contacts join it to, itself when alone.
+    /// </summary>
+    public Net Merged = null!;
     public bool IsHeld;
     public int Island = -1;
     public double Potential;
