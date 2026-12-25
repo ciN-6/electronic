@@ -61,7 +61,7 @@ Commit `d9982ee`. Memory chips are added on both buses, never selected: each lis
 | 5 | 712 kHz | 288 kHz | 62 |
 | 10 | 558 kHz | 186 kHz | 93 |
 
-The time per cycle grows in a straight line, about 0.4 us per chip with replayed edges. What costs is the number of pins that see an edge, since each one is an event of its own; a chip on which nothing moves costs next to nothing. Two things were not tried: handling the pins of a net that cross together as one event, and not waking a chip that is not selected.
+The time per cycle grows in a straight line, about 0.4 us per chip with replayed edges. What costs is the number of pins that see an edge, since each one is an event of its own; a chip on which nothing moves costs next to nothing. [Grouped buses and sleeping chips](#grouped-buses-and-sleeping-chips) remove most of this growth where digital nets skip the solver; they were not tried with replayed edges.
 
 What it does not cover:
 
@@ -69,6 +69,29 @@ What it does not cover:
 - **Analog parts with a slow state**, such as a charge pump, whose starting voltage changes on every cycle. See [From event to event](#from-event-to-event).
 - **Edges that cut a curve at an arbitrary moment**, such as two clocks with no relation between them on one net. Each cut would be a new curve; the cache needs a limit and a way back to the solver.
 - One program only, a short loop.
+
+## Grouped buses and sleeping chips
+
+Same branch, commit `787971f`, in C#. Digital nets skip the solver, 8 LEDs. Two changes:
+
+- **Grouped buses.** Nets driven by the same chips travel as one number and one event. The engine finds them when the circuit is compiled: here 17 address and control lines, 8 data lines, 2 select lines. A net with a pin that acts on an edge, such as a clock, is never grouped, nor is a net with an analog part.
+- **Sleep.** A memory chip that is not selected, with its outputs off, is not woken by the bus.
+
+Median of 5 runs of 0.4 s, alternating. The chips added are memory chips on both buses, never selected.
+
+| Chips added | One wire at a time | Sleep only | Grouped only | **Both** |
+|---|---|---|---|---|
+| 0 | 904 kHz | 973 kHz | 1336 kHz | **1408 kHz** |
+| 2 | 811 kHz | 910 kHz | 1228 kHz | **1406 kHz** |
+| 5 | 688 kHz | 863 kHz | 1028 kHz | **1394 kHz** |
+| 10 | 539 kHz | 758 kHz | 859 kHz | **1358 kHz** |
+| 20 | 367 kHz | 607 kHz | 584 kHz | **1296 kHz** |
+
+- **A bigger build hardly slows down any more:** 8 % with 20 chips added, against 59 %.
+- **The behaviour is the same.** Over 20 000 cycles, every bus cycle is the same with and without each change, on five wirings, two of them wrong on purpose (two address wires crossed at the ROM) and two with a LED on an address line.
+- **A net that rings goes to the solver only if a pin acts on its edges.** With 20 chips added, the data lines grew long enough to ring. Sending them to the solver dropped the speed to 1 kHz. They are only read once settled, so they keep their digital path and take the delay after which they are stable; the bus cycles were the same as with the solver over 300 cycles.
+
+What it does not cover: chips that are selected in turn, two chips driving the same line at once, and lines of a group that arrive at slightly different times (they share the longest delay).
 
 ## From event to event
 
