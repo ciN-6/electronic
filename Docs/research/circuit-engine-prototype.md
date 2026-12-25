@@ -28,6 +28,28 @@ Ryzen 7 5800X, one thread, Release, .NET 10, median of 3 runs of 1 s, one versio
 3. **The shortcut reaches about 1 MHz, but only while the analog parts are quiet.** Three unknowns and two diodes that switch on every cycle bring it from 917 to 29 kHz. Fast analog parts are the real difficulty, whichever way is chosen.
 4. **The shortcut allocated nothing in the loop.** Each digital net's delay was measured once by the solver, when the circuit was compiled.
 
+## The solver in C++
+
+Same branch, commit `0372f52`. Only the solver's step is in C++, in a DLL that works on the arrays of the C# program; the chips, the nets and the event queue stay in C#. It is a line-for-line port, built with GCC 13 (`-O3`, AVX2).
+
+Both solvers gave **the same voltages to the last bit** on the six builds below, after the same number of steps. That holds on this computer, with both taking `exp`, `log` and `cbrt` from Windows.
+
+| Version | C# | C++ | Gain | Time spent in the solver |
+|---|---|---|---|---|
+| Digital nets skip, 8 LEDs | 910 kHz | 958 kHz | 1.05 | 23 % |
+| Same, and a charge pump at 1 MHz | 31.2 kHz | 35.1 kHz | 1.13 | 85 % |
+| Every net solved, one capacitance per net | 17.2 kHz | 19.2 kHz | 1.12 | 66 % |
+| Every net solved, wire inductance | 4.45 kHz | 5.12 kHz | 1.15 | 79 % |
+| Every net solved, real supplies | 0.09 kHz | 0.14 kHz | 1.5 | 99 % |
+| Same, no LED | 0.21 kHz | 0.33 kHz | 1.6 | 97 % |
+
+Median of 5 runs of 0.6 s each, the two solvers alternating. The last column is measured on the C++ version and includes the cost of the measure itself, so it is a little high.
+
+- **The language is not what limits the engine.** C++ gains 5 to 15 % on small groups and about 50 to 60 % on the one large group.
+- An empty call into the DLL takes about 3 ns: the border between the two languages costs nothing that matters.
+- Freer compiler options (Zen 3, fused multiply-add) did not help.
+- A solver redesigned for vector instructions was not tried, in either language.
+
 ## The solver against known circuits
 
 | Circuit | Gap with the exact answer |
