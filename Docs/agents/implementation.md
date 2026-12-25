@@ -44,7 +44,7 @@ The sub-tickets are a **task graph**, and its **frontier** is every sub-ticket n
 This applies to every main ticket, with sub-tickets or without.
 
 1. **Review the code**, once, over the whole stack: skill `code-review` from `main` to the top, with the main ticket and its sub-tickets as the spec. One `sonnet` subagent fixes each finding in the layer that owns the code; then rebase the layers above it and `gh stack push`. Done when each finding is fixed or answered with a reason, and the suite is green at the top.
-2. **Review the permanent specs**: every document of `Docs/Spec/`, ADRs included, and `CONTEXT.md`. Compare each with what the stack now does.
+2. **Review the permanent specs**: every document of `Docs/Spec/`, `CONTEXT.md` and every ADR in `Docs/adr/`. Compare each with what the stack now does.
    - The text is out of date or silent: update it in a last layer, on a branch named after the main ticket.
    - The code contradicts a decision: ask the author which of the two changes.
 

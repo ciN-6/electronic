@@ -1,6 +1,6 @@
 # Parasites à 1 MHz : fronts, ringing, ground bounce, découplage
 
-Recherche pour le ticket #396 (carte #395), faite le 2026-12-23. Elle calibre les parasites de l'[ADR-0002](../Spec/adr/0002-local-analog-models-no-general-solver.md).
+Recherche pour le ticket #396 (carte #395), faite le 2026-12-23. Elle calibre les parasites de l'[ADR-0002](../adr/0002-local-analog-models-no-general-solver.md).
 
 Chaque nombre est marqué **publié** (lu dans un document d'un fabricant, liste sous [Sources](#sources), citée `[n]`), **dérivé** (calculé à partir de nombres publiés) ou **estimé** (hypothèse de ce document, qu'aucun fabricant ne donne). Rien n'a été mesuré sur du matériel.
 
