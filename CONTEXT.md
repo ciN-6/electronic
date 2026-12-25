@@ -264,12 +264,24 @@ A device beside the breadboard that writes a programmable chip: the player moves
 _Avoid_: Burner, flasher
 
 **Net**:
-A set of points in the build joined by bare metal (breadboard strips, rails, wires, the legs a part joins inside it), which are therefore always at the same level. A switch or a push-button joins its two sides into one net while it is closed or pressed. A resistor or an LED joins two different nets; it does not merge them: a resistor only brings the level of one side, weak, to the other side when nothing drives it strongly, as a pull-up does. Burnt out, neither joins anything any more.
+A set of points in the build joined by bare metal (breadboard strips, rails, wires, the legs a part joins inside it), which are therefore always at the same level. A switch or a push-button joins its two sides into one net while it is closed or pressed. A resistor or an LED joins two different nets; it does not merge them: a resistor pulls each side towards the voltage of the other, the harder the fewer its ohms, as a pull-up does. Burnt out, neither joins anything any more.
 _Avoid_: Node, wire, connection
 
 **Analog net**:
-A net whose level is a voltage, at any value and not only near 0 V or 5 V, because a part that only makes sense in volts sets or reads it: a potentiometer, an LED, or a chip pin that takes a voltage, such as the LCD's V0. Digital chips still read it as 0 near ground and 1 near 5 V; in between it is undefined to them.
+A net whose level is a voltage, at any value and not only near 0 V or 5 V, because a part that only makes sense in volts sets or reads it: a potentiometer, an LED, or a chip pin that takes a voltage, such as the LCD's V0. Digital chips still read it as 0 near ground and 1 near 5 V; in between it is an **undefined level** to them.
 _Avoid_: Voltage net, analog signal
+
+**Floating net**:
+A net that nothing drives: no output, no supply, no resistor that brings it a voltage. It keeps its last voltage for a moment, then has an **undefined level**; one never driven since the power went on has none to keep.
+_Avoid_: Open net, disconnected net, high impedance
+
+**Undefined level**:
+What a chip meets on a net it can read neither as 0 nor as 1, because the net floats or its voltage lies between the two. The chip reads noise, a 0 or a 1 that changes from one instant to the next and comes from the **Seed**; all the chips reading the net at one instant see the same. Noise never makes an edge.
+_Avoid_: Unknown, X, random level
+
+**Contention**:
+Two outputs driving one net to opposite levels, or an output driving a net against a supply joined to it by bare metal. The net takes a voltage between the two, nearer the stronger one, or the supply's own; the pins in contention give their chips **Heat**. An output pulling against a resistor or an LED is not in contention.
+_Avoid_: Conflict, bus fight, short circuit (reserved for supplies)
 
 **Analog element**:
 What inside a part makes the nets of its pins analog: a voltage behind a resistance on one pin, which the part's chip may change; a one-way element between two pins, which lets current through from its anode to its cathode only, above a threshold, as an LED does; or a resistance between two pins that a knob sets, as a potentiometer's two halves. A part may have several.
@@ -285,7 +297,7 @@ What holds a fixed voltage between its two terminals, whatever the current: 5 V 
 _Avoid_: Power source, power supply (the instrument)
 
 **Heat**:
-How far a chip has come, from 0 to 100 %, towards burning out from driving a line against another driver. Only a part in a DIP package with outputs has any: a module, an LCD or an instrument in contention heats the chip it fights, never itself. It rises while pins of the chip do, the faster the more of them, and falls back while none does, settling according to the share of the time spent so; cutting the power clears it. At 100 % the chip burns out: it drives none of its pins and does nothing more. Of chips that would burn out at the same instant for the same contention, only one does, drawn from the **Seed**. What the heat has damaged stays damaged once it has fallen (**Damaged chip**).
+How far a chip has come, from 0 to 100 %, towards burning out from the **contention** of its pins. Only a part in a DIP package with outputs has any: a module, an LCD or an instrument in contention heats the chip it fights, never itself. It rises while pins of the chip do, the faster the more of them, and falls back while none does, settling according to the share of the time spent so; cutting the power clears it. At 100 % the chip burns out: it drives none of its pins and does nothing more. Of chips that would burn out at the same instant for the same contention, only one does, drawn from the **Seed**. What the heat has damaged stays damaged once it has fallen (**Damaged chip**).
 _Avoid_: Overload, temperature, wear
 
 **Damaged chip**:
