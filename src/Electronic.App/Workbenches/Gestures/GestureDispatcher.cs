@@ -14,6 +14,7 @@ internal sealed class GestureDispatcher(WorkbenchState state, IReadOnlyList<IGes
         new RightClickGesture(state),
         new PanGesture(state.Camera),
         new PlaceGesture(state, placer),
+        new ControlGesture(state),
         new MoveGesture(state),
         new WireGesture(state, placer),
         new SelectGesture(state),

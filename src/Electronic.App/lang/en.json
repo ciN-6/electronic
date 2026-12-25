@@ -1,8 +1,10 @@
 {
   "app.title": "Electronic",
   "app.parts-list": "Parts",
+  "app.power": "Power",
   "app.part-at-grade": "{part} — {grade}",
   "app.drawing-failed": "The drawing of the part {part} failed, its package alone is drawn: {type}: {message}",
+  "app.light-failed": "The light of the part {part} failed and is no longer drawn: {type}: {message}",
   "report.shipped-folder": "Mods shipped with the program: {folder}",
   "report.player-folder": "Your mods: {folder}",
   "report.no-player-folder": "Your mods folder could not be made: {message}",

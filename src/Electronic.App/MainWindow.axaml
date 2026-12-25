@@ -29,15 +29,28 @@
       </DockPanel>
     </Border>
 
-    <Panel Grid.Column="1" ClipToBounds="True">
-      <w:WorkbenchView x:Name="Workbench" />
-      <Border x:Name="Refusal" Classes="notice" IsVisible="False" IsHitTestVisible="False"
-              HorizontalAlignment="Center" VerticalAlignment="Center">
-        <TextBlock x:Name="RefusalText" />
+    <DockPanel Grid.Column="1">
+      <Border DockPanel.Dock="Top" Padding="12,6" Background="{DynamicResource PanelBackgroundBrush}"
+              BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="0,0,0,2">
+        <!-- Not focusable: the space bar pans the workbench. -->
+        <ToggleButton x:Name="PowerSwitch" Classes="power" Focusable="False" />
       </Border>
-      <Border x:Name="Failure" Classes="notice" IsVisible="False" HorizontalAlignment="Center" VerticalAlignment="Top">
-        <TextBlock x:Name="FailureText" />
-      </Border>
-    </Panel>
+      <Panel ClipToBounds="True">
+        <w:WorkbenchView x:Name="Workbench" />
+        <Border x:Name="Refusal" Classes="notice" IsVisible="False" IsHitTestVisible="False"
+                HorizontalAlignment="Center" VerticalAlignment="Center">
+          <TextBlock x:Name="RefusalText" />
+        </Border>
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Top">
+          <Border x:Name="Failure" Classes="notice" IsVisible="False">
+            <TextBlock x:Name="FailureText" />
+          </Border>
+          <!-- What happened to the build while it ran: a part burnt out, the power cut. -->
+          <Border x:Name="Notice" Classes="notice" IsVisible="False" IsHitTestVisible="False">
+            <TextBlock x:Name="NoticeText" />
+          </Border>
+        </StackPanel>
+      </Panel>
+    </DockPanel>
   </Grid>
 </Window>

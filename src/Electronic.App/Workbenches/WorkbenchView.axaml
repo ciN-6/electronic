@@ -9,7 +9,9 @@
     <Panel x:Name="Layers" RenderTransformOrigin="0,0" IsHitTestVisible="False">
       <w:GridLayer x:Name="GridLines" />
       <w:BuildLayer x:Name="Build" />
+      <w:LightLayer x:Name="Lights" />
       <w:PreviewLayer x:Name="PreviewParts" Opacity="0.7" />
+      <w:SmokeLayer x:Name="Smokes" />
       <w:EffectsLayer x:Name="Effects" />
     </Panel>
   </Panel>

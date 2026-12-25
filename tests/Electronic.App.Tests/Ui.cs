@@ -8,6 +8,7 @@ using Electronic.App.Workbenches;
 using Electronic.Contract;
 using Electronic.Host;
 using Electronic.Host.Builds;
+using Electronic.Host.Logic;
 
 namespace Electronic.App.Tests;
 
@@ -21,6 +22,7 @@ internal sealed class Ui
     private static readonly TimeSpan FrameTime = TimeSpan.FromMilliseconds(100);
 
     private readonly HandClock _clock = new();
+    private readonly ILogicChannels _channels;
 
     public Ui(Playthrough playthrough, IReadOnlyDictionary<string, string> texts)
         : this(playthrough, new MessageFormatter(AppTexts.Override(AppTexts.Read(AppTexts.File(AppContext.BaseDirectory)), texts)))
@@ -28,15 +30,28 @@ internal sealed class Ui
     }
 
     public Ui(Playthrough playthrough, MessageFormatter formatter)
+        : this(playthrough, formatter, new SteppedLogic(playthrough))
     {
-        Logic = new(playthrough);
+    }
+
+    /// <summary>The window over a logic of the test's own.</summary>
+    public Ui(Playthrough playthrough, IReadOnlyDictionary<string, string> texts, ILogicChannels logic)
+        : this(playthrough, new MessageFormatter(AppTexts.Override(AppTexts.Read(AppTexts.File(AppContext.BaseDirectory)), texts)),
+            logic)
+    {
+    }
+
+    private Ui(Playthrough playthrough, MessageFormatter formatter, ILogicChannels logic)
+    {
+        _channels = logic;
         Formatter = formatter;
-        Window = new(Logic, playthrough, Formatter, _clock, Log.Add);
+        Window = new(logic, playthrough, Formatter, _clock, Log.Add);
         Window.Show();
         Frames(3);
     }
 
-    public SteppedLogic Logic { get; }
+    /// <summary>The real logic, stepped; only when the test gave none of its own.</summary>
+    public SteppedLogic Logic => (SteppedLogic)_channels;
 
     public MessageFormatter Formatter { get; }
 
@@ -60,7 +75,7 @@ internal sealed class Ui
     public void Frame()
     {
         _clock.Advance(FrameTime);
-        Logic.Step();
+        (_channels as SteppedLogic)?.Step();
         AvaloniaHeadlessPlatform.ForceRenderTimerTick();
         Window.RequestAnimationFrame(_ => { });
         Dispatcher.UIThread.RunJobs();
