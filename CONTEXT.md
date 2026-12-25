@@ -140,16 +140,20 @@ _Avoid_: Career, save, slot, profile, game
 The player's computer, where they deal with everything that is not built: the editor and the consoles, buying parts and grades, customers and their orders, the tech tree with its records and hints. It is not a place apart from the workbench: each of these is a panel kept in a drawer around the workbench on screen.
 _Avoid_: Workstation, desk, menu, PC
 
+**Panel**:
+What a tab of a **drawer** shows: one tool of the desktop, such as the Shop or the Editor, or the **face** of an instrument. A mod brings it and says when the playthrough has it, such as the Editor once a tech opens it; the program places it. A panel the playthrough no longer has, such as the face of an instrument taken off the build, loses its tab and finds its place again when it comes back. Most have one copy; a panel such as the Datasheet has one for each thing it shows, each with its own tab, so that several are read side by side.
+_Avoid_: Window, pane, view, widget
+
 **Drawer**:
 One of the four edges of the screen around the workbench (left, right, top, bottom) that holds panels as tabs, in one or more tab groups side by side along its edge: the desktop's panels, the control panel among them, and the enlarged faces of instruments. It folds away and can be resized as a whole, all its tab groups at once, and the player drags a tab from one drawer to another. Where each panel sits is part of the playthrough.
 _Avoid_: Dock, sidebar, pane, tray
 
 **View menu**:
-The menu of the top bar that lists every panel of the desktop the playthrough has, apart from Datasheets, ticking those open. Choosing a ticked one highlights it; choosing another reopens it where it was. The player closes a panel from its tab, and a closed panel stays closed until they reopen it or an action needs it.
+The menu of the top bar that lists every panel of the desktop the playthrough has, apart from Datasheets, ticking those open. Choosing a ticked one closes it; choosing another reopens it where it was. The player also closes a panel from its tab, and a closed panel stays closed until they reopen it or an action needs it.
 _Avoid_: Panel list, window menu
 
 **Datasheet menu**:
-The menu of the top bar, next to the View menu, that lists the Datasheets of the parts the player knows, ticking those open. Choosing a ticked one highlights its Datasheet; choosing another opens it. Greyed when the player knows no part.
+The menu of the top bar, next to the View menu, that lists the Datasheets of the parts the player knows, ticking those open. Choosing a ticked one closes its Datasheet; choosing another opens it, as a tab of the group the last one opened is in, and the player drags it beside another to read both. Greyed when the player knows no part.
 _Avoid_: Part list, Datasheet picker
 
 **Section**:

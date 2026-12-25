@@ -4,7 +4,8 @@ The host's contract for panels, apart so that a mod with only parts never refere
 
 **Goes here**
 
-- What a panel is: its id, title key, default drawer, view model and view.
+- What a panel is: its id, title key, default drawer, when it is there and its view.
+- What the program gives it: the state, the commands, the texts, the look.
 
 **Does not go here**
 

@@ -1,0 +1,30 @@
+# Mods write their panels with Avalonia, and only show and ask
+
+A **panel** comes from a mod, `core` included, and is a real Avalonia control in a tab the program places (ADR-0010, ADR-0011). The program knows its id, its title, its default drawer and whether the playthrough has it, and nothing of what it shows.
+
+- **The types of panels are in a contract apart**, `Electronic.Contract.Panels`, with a version of its own that follows Avalonia's: a new major version of Avalonia refuses the mods that have panels and no other (ADR-0006).
+- **A panel shows the state and sends commands.** It never changes anything itself. When a command is refused, the program shows the message, as for its own commands.
+- **It is made the first time it is shown and kept until the session ends**, closed or not. What the player typed in the Shop's search is still there when they come back.
+- **It saves nothing itself.** What must outlive the session, such as the tech the Instruction panel shows, is in the state its mod already saves, and changes by a command.
+- **The program provides the look**: Avalonia's usual controls already in the roles of the **palette**, the drawing of a part, and an explanation laid out. A panel paints its own drawings with the roles, never with a colour of its own, and a mod adds no role.
+- **Texts are asked for by key** and follow the language without the panel being made again.
+- **A panel that throws shows its error in its tab**, with the name of its mod and a button that makes it again. The rest goes on, whether it threw while it was made or later, on a click.
+
+## Considered options
+
+- **A neutral toolkit of our own**: mods would not depend on Avalonia's versions, but one rich enough for the Editor or the oscilloscope is a project in itself.
+- **A panel described by data**: safe and stable, for lists and buttons only.
+- **A panel made again each time it opens**: less memory, but the player loses what they were doing by closing a tab.
+- **A small save for each panel**: the mod writes less, but there would be two ways to save, and two versions to migrate.
+- **Closing the playthrough when a panel throws after it was made**: simpler, but the game's state is on the logic thread, which a panel does not touch.
+- **Roles added by mods**: a palette written before the mod would have no colour for them.
+
+## Consequences
+
+- An instrument's face is a panel like the others and obeys the same rules.
+- An error on a click or while drawing reaches the program through Avalonia's dispatcher, which does not say which panel it came from. The program finds it from the assemblies in the stack trace. When it cannot tell, the playthrough closes without saving over the last good file. The dispatcher's event was read in the source of Avalonia 12.2.1; finding the panel is still to be tried.
+- An infinite loop in a panel hangs the window, as in a part (ADR-0006).
+- A mod replaces a panel of another by giving one with the same id. It takes the place of the first in the layout.
+- Taking a part in **hand** and pointing at one on the workbench are asked of the program, which owns the workbench.
+
+Decided in [Le contrat des panneaux](https://github.com/ciN-6/electronic/issues/16).
