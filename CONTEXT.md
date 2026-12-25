@@ -32,6 +32,10 @@ _Avoid_: Probe, sensor, port
 The half of a validation that reads its interface part as the build runs and says what it sees: a trial may start, a work unit, or a gap that breaks the trial, which it keeps as what it expected and what it received, for the hints. It is silent: what it says goes to the rules, never to the player.
 _Avoid_: Checker, grader, oracle
 
+**Run observer**:
+What a mod gives the program to watch parts it names while the build runs: it reads what they show and changes nothing. A **judge** watches its interface part through one; the program itself knows no validation.
+_Avoid_: Listener, watcher, probe, hook
+
 **Work unit**:
 One correct answer the build gives to a validation.
 _Avoid_: Point, task
