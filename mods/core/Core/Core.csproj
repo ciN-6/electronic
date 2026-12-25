@@ -7,4 +7,9 @@
     <PackageReference Include="Avalonia" Version="12.2.1" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Checked by exactly what checks any mod: the analyzer runs on it, not as a library. Panels/ is exempt (.editorconfig). -->
+    <ProjectReference Include="../../../modding/Electronic.Analyzers/Electronic.Analyzers.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
 </Project>

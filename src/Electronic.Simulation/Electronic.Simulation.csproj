@@ -4,4 +4,9 @@
     <ProjectReference Include="../../modding/Electronic.Contract/Electronic.Contract.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- The engine is deterministic: the analyzer runs on it, not as a library. -->
+    <ProjectReference Include="../../modding/Electronic.Analyzers/Electronic.Analyzers.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
 </Project>

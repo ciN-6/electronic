@@ -18,6 +18,7 @@
     <Project Path="tools/Electronic.Structure/Electronic.Structure.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Electronic.Analyzers.Tests/Electronic.Analyzers.Tests.csproj" />
     <Project Path="tests/Electronic.Architecture.Tests/Electronic.Architecture.Tests.csproj" />
   </Folder>
 </Solution>
