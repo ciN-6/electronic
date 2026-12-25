@@ -7,4 +7,9 @@
     <PackageReference Include="Avalonia" Version="12.2.1" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Fails the build when a folder sees another. Never shipped. -->
+    <ProjectReference Include="../../../tools/Electronic.Structure/Electronic.Structure.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
 </Project>
