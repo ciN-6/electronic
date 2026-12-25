@@ -6,6 +6,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="Core.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="../Core.Contract/Core.Contract.csproj" />
     <ProjectReference Include="../../../modding/Electronic.Contract/Electronic.Contract.csproj" />
     <ProjectReference Include="../../../modding/Electronic.Contract.Panels/Electronic.Contract.Panels.csproj" />

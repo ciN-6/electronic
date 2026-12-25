@@ -14,16 +14,23 @@ public sealed class ShippedPartsTests : IDisposable
     public void Dispose() => _player.Dispose();
 
     [Fact]
-    public void Core_brings_its_five_parts_and_their_names()
+    public void Core_brings_its_nine_parts_and_their_names()
     {
         var mods = Load();
 
         var parts = mods.Items(HostPoints.Parts);
-        Assert.Equal(["breadboard", "led", "resistor-1k", "resistor-220", "wire"], parts.Select(part => part.Id).Order(StringComparer.Ordinal));
+        Assert.Equal(["breadboard", "clock-module", "led", "power-module", "push-button", "resistor-1k", "resistor-220", "w65c02s", "wire"], parts.Select(part => part.Id).Order(StringComparer.Ordinal));
         Assert.All(parts, part => Assert.Contains(part.Item.NameKey, mods.Texts["en"].Keys));
-        // The wire is its package; the others draw themselves.
+        // The wire is its package; the others have a class, which draws them or makes their chip.
         Assert.All(parts, part => Assert.Equal(part.Id == "wire", part.Item.Part is null));
         Assert.Equal(830, parts.Single(part => part.Id == "breadboard").Item.Holes.Count);
+        // Those with a chip make one, and their data says what it needs to run.
+        Assert.All(parts, part =>
+        {
+            var chip = part.Item.Part?.CreateChip();
+            Assert.Equal(part.Id is "clock-module" or "w65c02s", chip is not null);
+            Assert.Equal(chip is not null, part.Item.Electrical.Power is not null);
+        });
     }
 
     [Fact]
@@ -63,9 +70,13 @@ public sealed class ShippedPartsTests : IDisposable
             Assert.Equal(part.Holes, changed.Holes);
             Assert.Equal(part.Part?.GetType().FullName, changed.Part?.GetType().FullName);
             if (id != "led")
-                Assert.Equal(part.Grades, changed.Grades);
+                Assert.Equal(part.Grades.Select(Written), changed.Grades.Select(Written));
         }
     }
+
+    // A grade's open positions are a dictionary, which a record compares by reference.
+    private static string Written(GradeData grade) =>
+        $"{grade.Id} {grade.Price} {string.Join(',', grade.OpenPositions.Select(open => $"{open.Key}={open.Value}").Order(StringComparer.Ordinal))}";
 
     private LoadedMods Load() => ModLoader.Load(new(Path.Combine(ProgramOutput.Folder, "mods"), _player.Path)
     {

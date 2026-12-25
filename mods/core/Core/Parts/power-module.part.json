@@ -1,0 +1,14 @@
+// The board's power LED is a real element across the supply: (5 V - 2 V) / 300 ohms gives 10 mA, full brightness.
+{
+  "package": { "kind": "module", "pins": 2 },
+  "class": "Core.Parts.PowerModule",
+  "pins": ["+5V", "GND"],
+  "price": 3.00,
+  "supplies": { "main": { "plus": 1, "minus": 2, "volts": 5 } },
+  "oneWayElements": {
+    "light": {
+      "anode": 1, "cathode": 2, "thresholdVolts": 2, "ohms": 300,
+      "light": { "litAmperes": 0.001, "fullAmperes": 0.010 }
+    }
+  }
+}

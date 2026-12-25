@@ -4,6 +4,8 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
+    <!-- The allocation check of the chips counts what fully optimised code allocates, from the first call. -->
+    <TieredCompilation>false</TieredCompilation>
   </PropertyGroup>
 
   <ItemGroup>
@@ -14,6 +16,7 @@
   <ItemGroup>
     <ProjectReference Include="../../mods/core/Core/Core.csproj" />
     <ProjectReference Include="../../modding/Electronic.Contract/Electronic.Contract.csproj" />
+    <ProjectReference Include="../../modding/Electronic.Contract.Testing/Electronic.Contract.Testing.csproj" />
     <ProjectReference Include="../../src/Electronic.Host/Electronic.Host.csproj" />
   </ItemGroup>
 

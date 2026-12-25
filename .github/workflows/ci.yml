@@ -37,6 +37,17 @@ jobs:
         uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
+      # The CPU reference suites (Harte, Klaus Dormann), GPL and never committed: downloaded once, then cached.
+      - if: steps.code.outputs.changed
+        uses: actions/cache@v5
+        id: cpu-test-data
+        with:
+          path: tests/data
+          key: cpu-test-data-${{ hashFiles('tests/fetch-tests.sh') }}
+          enableCrossOsArchive: true
+      - if: steps.code.outputs.changed && steps.cpu-test-data.outputs.cache-hit != 'true'
+        shell: bash
+        run: sh tests/fetch-tests.sh
       - if: steps.code.outputs.changed
         run: dotnet build
       - if: steps.code.outputs.changed
