@@ -109,7 +109,7 @@ What the player calls a placed part, such as "Reset" for a push button: at most 
 _Avoid_: Label, title, nickname, tag, rename
 
 **Ghost part**:
-A part placed in a build that the game no longer knows as it was placed: its mod is missing from the playthrough, or a mod has changed its shape. It keeps its place and its wires, nothing is lost, but its workbench cannot be switched on until the player removes it or brings the mod back.
+A part placed in a build that the game no longer knows as it was placed: its mod is missing from the playthrough and no other brings the same part with the same shape, or a mod has changed its shape. It keeps its place and its wires, nothing is lost, but its workbench cannot be switched on until the player removes it or brings the mod back.
 _Avoid_: Missing part, unknown part, placeholder
 
 **Pending part**:
@@ -133,7 +133,7 @@ The copies of parts the player owns but has not placed, each at its grade. Every
 _Avoid_: Stock
 
 **Playthrough**:
-One game the player has going, in one **game mode**, from its start onward: its main build, the mods it runs with, where the panels of its drawers sit and which panels the player closed, and what its game mode and its mods keep, such as, in the Career, the products in progress, the records and unlocked techs, the money, the inventory and orders, and the explanation the Instruction panel shows. The player can keep several side by side. Quitting cuts the power: a playthrough comes back with every workbench switched off, so what only lived while the build ran, such as the contents of memory and the current trial, is gone. In French, and in the French menu, it is a « partie »; the English menu says "New game" and "Saved games".
+One game the player has going, in one **game mode**, from its start onward: the name the player gives it, its main build, the mods it runs with, where the panels of its drawers sit and which panels the player closed, and what its game mode and its mods keep, such as, in the Career, the products in progress, the records and unlocked techs, the money, the inventory and orders, and the explanation the Instruction panel shows. The player can keep several side by side. Quitting cuts the power: a playthrough comes back with every workbench switched off, so what only lived while the build ran, such as the contents of memory and the current trial, is gone. In French, and in the French menu, it is a « partie »; the English menu says "New game" and "Saved games".
 _Avoid_: Career, save, slot, profile, game
 
 **Desktop**:
