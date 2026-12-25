@@ -20,5 +20,7 @@
   <Folder Name="/tests/">
     <Project Path="tests/Electronic.Analyzers.Tests/Electronic.Analyzers.Tests.csproj" />
     <Project Path="tests/Electronic.Architecture.Tests/Electronic.Architecture.Tests.csproj" />
+    <Project Path="tests/Electronic.Contract.Tests/Electronic.Contract.Tests.csproj" />
+    <Project Path="tests/Electronic.Contract.Testing.Tests/Electronic.Contract.Testing.Tests.csproj" />
   </Folder>
 </Solution>
