@@ -54,8 +54,8 @@ internal sealed class Stepper
     /// <summary>The next instant something burns out, <see cref="long.MaxValue"/> with nothing on its way to.</summary>
     public long NextBurn { get; private set; } = long.MaxValue;
 
-    /// <summary>The chip that threw, if any: the run ends there.</summary>
-    public PartFault? Fault { get; set; }
+    /// <summary>The chip that threw, if any: the run ends there. Of several at that instant, the lowest part's.</summary>
+    public PartFault? Fault { get; private set; }
 
     public void List(ChipState chip) => _watch.List(chip);
 
@@ -68,7 +68,8 @@ internal sealed class Stepper
         if (NeedsRefresh) Refresh(note: true);
         else Settle();
         Schedule();
-        if (Fault is null) Wake();
+        Wake();
+        ReportFault();
         FindNextBurn();
     }
 
@@ -255,7 +256,8 @@ internal sealed class Stepper
         _time.Pass++;
         Refresh(note: false);
         Schedule();
-        if (Fault is null) Wake();
+        Wake();
+        ReportFault();
         FindNextBurn();
     }
 
@@ -319,7 +321,7 @@ internal sealed class Stepper
         {
             var chip = listed[_reverseTies ? count - 1 - i : i];
             chip.IsListed = false;
-            if (!chip.IsOn || Fault is not null) continue;
+            if (!chip.IsOn || chip.HasThrown) continue;
             try
             {
                 var pins = new Pins(chip);
@@ -337,10 +339,16 @@ internal sealed class Stepper
         }
     }
 
+    /// <summary>The other chips of the instant are still woken, so that which one is the fault does not depend on their order.</summary>
     public void Fail(ChipState chip, Exception exception)
     {
-        if (Fault is not null) return;
-        Fault = new PartFault(chip.Part.Id, exception, _time.Now);
-        _reports.Add(new SimulationReport(SimulationReportKind.PartFault, chip.Part.Id, 0, _time.Now));
+        chip.HasThrown = true;
+        if (Fault is null || chip.Part.Id < Fault.PartId) Fault = new PartFault(chip.Part.Id, exception, _time.Now);
+    }
+
+    /// <summary>One report, once the instant has said which chip it is: nothing runs after it.</summary>
+    private void ReportFault()
+    {
+        if (Fault is not null) _reports.Add(new SimulationReport(SimulationReportKind.PartFault, Fault.PartId, 0, _time.Now));
     }
 }

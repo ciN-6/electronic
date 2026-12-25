@@ -33,7 +33,7 @@ internal sealed class ChipState : IPinDeclarations, IPinAccess
 
     /// <summary>The ground it counted from in the circuit compiled before.</summary>
     public Net? FormerGround;
-    public bool IsOn, IsBurnt;
+    public bool IsOn, IsBurnt, HasThrown;
     public int Island = -1;
     public double HighRail, LowRail;
     public readonly FaultClock Overload = new();

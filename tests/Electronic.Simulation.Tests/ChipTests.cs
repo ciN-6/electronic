@@ -345,6 +345,45 @@ public sealed class ChipTests
         Assert.Single(engine.Reports.ToArray());
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Of_two_chips_that_throw_at_one_instant_the_lowest_part_is_the_fault(bool reverse)
+    {
+        var rig = new Rig();
+        var net = rig.Net();
+        rig.Drive(new Clock(100), net);
+        int Thrower() => rig.Chip(new TestChip(
+            pins => pins.Group([1], WakeOn.Rise),
+            (in Pins pins) =>
+            {
+                if (pins.Now > 0) throw new NotSupportedException();
+            }), [net], []);
+        var first = Thrower();
+        Thrower();
+        var probe = rig.Probe(net);
+        var engine = rig.Load(options: new EngineOptions { ReverseTies = reverse });
+
+        engine.Advance(1000);
+
+        Assert.Equal(first, engine.Fault!.PartId);
+        Assert.Equal(new SimulationReport(SimulationReportKind.PartFault, first, 0, 101), Assert.Single(engine.Reports.ToArray()));
+        Assert.Equal(101, probe.Seen[^1].Time);
+    }
+
+    [Fact]
+    public void A_lower_part_that_throws_at_PowerOn_is_the_fault_before_a_higher_one_that_throws_in_Declare()
+    {
+        var rig = new Rig();
+        var low = rig.Chip(new TestChip(_ => { }, (in Pins _) => { }, (in Pins _) => throw new NotSupportedException()), [], []);
+        rig.Chip(new TestChip(_ => throw new NotSupportedException(), (in Pins _) => { }), [], []);
+
+        var engine = rig.Load();
+
+        Assert.Equal(low, engine.Fault!.PartId);
+        Assert.Single(engine.Reports.ToArray());
+    }
+
     [Fact]
     public void A_control_moved_wakes_the_chip_at_no_delay_and_the_same_value_does_not()
     {
