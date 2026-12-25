@@ -8,6 +8,29 @@ public sealed class SolverTests
     private const double Exact = 1e-9;
 
     [Fact]
+    public void A_large_circuit_with_one_supply_makes_a_matrix_for_its_solved_nets_only()
+    {
+        var rig = new Rig();
+        for (var i = 0; i < 3; i++)
+        {
+            var anode = rig.Net();
+            rig.Resistor(220, rig.Vcc, anode);
+            rig.Led(anode, rig.Gnd);
+        }
+        rig.Nets(2000);
+        var circuit = rig.Build();
+        new SimulationEngine(seed: 1).Load(circuit); // what is allocated once for all engines
+        var engine = new SimulationEngine(seed: 1);
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        engine.Load(circuit);
+        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+        // A matrix of all the nets would take 32 MB by itself.
+        Assert.True(allocated < 8_000_000, $"{allocated} bytes allocated.");
+    }
+
+    [Fact]
     public void A_divider()
     {
         var rig = new Rig();

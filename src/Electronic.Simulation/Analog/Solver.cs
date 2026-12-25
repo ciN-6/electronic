@@ -7,7 +7,8 @@ namespace Electronic.Simulation.Analog;
 
 /// <summary>
 /// Nodal analysis of one group, without time steps (ADR-0028): resistances, fixed voltages and one-way elements. Then what
-/// conducts says what holds each net, from each ground that reads it. Everything is made once, for the largest group there can be.
+/// conducts says what holds each net, from each ground that reads it. Everything is made once, for the largest group there can
+/// be.
 /// </summary>
 internal sealed class Solver
 {
@@ -49,7 +50,9 @@ internal sealed class Solver
         _groups = groups;
         _rails = rails;
         var nodes = circuit.Nets.Length + circuit.Supplies.Length + 1;
-        var unknowns = circuit.Nets.Length + circuit.Supplies.Length + 1;
+        // With one supply at most there is no other island, so only a solved net or a rail can be unknown. The matrix grows
+        // with the square of this: sized by all the nets, it would be large for nothing.
+        var unknowns = circuit.Supplies.Length > 1 ? nodes : circuit.Nets.Count(net => net.IsSolved || net.IsRail);
         _unknownOfNode = new int[nodes];
         _unknownStamp = new int[nodes];
         _joinedStamp = new int[nodes];
