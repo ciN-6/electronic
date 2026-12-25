@@ -1,6 +1,6 @@
 # Circuit engine: what each level of physics costs
 
-Measured on 2026-12-25 with a throwaway prototype, branch `prototype/circuit-engine`, commit `7762304`. What was kept from it is in `Docs/v2.md`, under The simulation engine.
+Measured on 2026-12-25 with a throwaway prototype, branch `prototype/circuit-engine`, commit `7762304`. What was kept from it is in `Docs/Spec/v2.md`, under The simulation engine.
 
 ## What was measured
 

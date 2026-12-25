@@ -1,6 +1,6 @@
 ## Before writing code
 
-Read `Docs/v2.md`: what the program owns, where each kind of object goes, what is left to mods, how mods build on each other, and the first slice. Terms come from `CONTEXT.md`, reasons from `Docs/adr/`. ADRs 0002, 0006, 0007 and 0011 are V1's and await their amendment or replacement: where one disagrees with `Docs/v2.md`, `Docs/v2.md` wins.
+Read `Docs/Spec/v2.md`: what the program owns, where each kind of object goes, what is left to mods, how mods build on each other, and the first slice. Terms come from `CONTEXT.md`, reasons from `Docs/Spec/adr/`. ADRs 0002, 0006, 0007 and 0011 are V1's and await their amendment or replacement: where one disagrees with `Docs/Spec/v2.md`, `Docs/Spec/v2.md` wins.
 
 V1 is the repository `6502-builder`, beside this one. Code is brought over from it piece by piece, when a step needs it, with its tests; the commit message names the V1 commit it came from.
 
@@ -20,6 +20,7 @@ Each rule says why. There is no code yet: the tests and the determinism analyzer
 - **Deterministic parts.** Take time and randomness from the contract (simulated time, the seeded source). *Why:* replaying a seed and comparing records depend on it.
 - **Save format changes ship with a migration** and an old-version file in the tests, from the first published release (the first `v*` tag) on. Before it, the format changes freely: no player has a career to keep. *Why:* careers must survive every update (ADR-0005).
 - **Measure speed on a Release build.** *Why:* Debug turns off JIT optimisations.
+- **Permanent documentation lives in `Docs/Spec/`**, and nothing else does: `Docs/Spec/README.md` says what belongs there. *Why:* one folder to keep true, apart from notes that keep their date.
 - **Every change reaches `main` through a pull request.** Work on a branch, push it, open a PR; the author merges it. GitHub refuses a direct push to `main`, for everyone. *Why:* the author reviews each change on its own before it lands.
 - **Name a branch `<type>/<issue number>-<subject>`**, where the type is `feature`, `doc` or `fix` and the subject is a few English words joined by hyphens: `fix/42-led-polarity`. With no issue yet, create it first; rename a branch a tool named by itself before pushing it. *Why:* the name alone leads to the ticket.
 - **Implementation is orchestrated.** Asked to implement a ticket, with sub-tickets or not, follow `Docs/agents/implementation.md`: the main session orchestrates on Opus, `sonnet` subagents write the code and the tests, each sub-ticket is one pull request of a stack made with `gh stack`, and the code and the permanent specs are reviewed once, at the end, before the main ticket closes. *Why:* the most expensive model decides and checks, a cheaper one types; and the specs stay true only if each main ticket checks them.
@@ -38,4 +39,4 @@ The five canonical roles, each label named after its role. See `Docs/agents/tria
 
 ### Domain docs
 
-Single-context: one `CONTEXT.md` at the repo root and ADRs in `Docs/adr/`. See `Docs/agents/domain.md`.
+Single-context: one `CONTEXT.md` at the repo root and ADRs in `Docs/Spec/adr/`. See `Docs/agents/domain.md`.
