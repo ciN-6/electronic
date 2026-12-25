@@ -15,9 +15,32 @@ public sealed class WakingTests
                 _a = pins.Group([1], a, delayA);
                 _b = pins.Group([2], b, delayB);
             },
-            wake: (in Pins pins) => _wakes.Add(
-                $"{pins.Now}{(pins.Rose(_a) ? " rose" : "")}{(pins.Fell(_a) ? " fell" : "")}{(pins.TimeIsUp ? " time" : "")}")),
+            wake: (in Pins pins) =>
+            {
+                var told = a is WakeOn.Rise or WakeOn.Fall or WakeOn.Edge;
+                var edge = told && pins.Rose(_a) ? " rose" : told && pins.Fell(_a) ? " fell" : "";
+                _wakes.Add($"{pins.Now}{edge}{(pins.TimeIsUp ? " time" : "")}");
+            }),
             TestData.Gate, 1, 0);
+
+    [Theory]
+    [InlineData(WakeOn.Never)]
+    [InlineData(WakeOn.Change)]
+    public void Rose_and_Fell_are_refused_on_a_group_not_declared_with_an_edge(WakeOn wake)
+    {
+        PinGroup group = default;
+        _ = new ChipTestBench(
+            new LambdaChip(pins => group = pins.Group([1], wake), (in Pins pins) =>
+            {
+                // A ref struct cannot be caught by a lambda, so each call has its own try.
+                Exception? rose = null, fell = null;
+                try { pins.Rose(group); } catch (InvalidOperationException e) { rose = e; }
+                try { pins.Fell(group); } catch (InvalidOperationException e) { fell = e; }
+                Assert.NotNull(rose);
+                Assert.NotNull(fell);
+            }),
+            TestData.Gate);
+    }
 
     [Fact]
     public void Change_wakes_on_the_first_level_and_on_every_other_one()

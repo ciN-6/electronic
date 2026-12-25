@@ -437,9 +437,14 @@ public sealed class ChipTestBench : IPinDeclarations, IPinAccess
         return value;
     }
 
-    bool IPinAccess.Rose(int group) => _groups[group].EdgeAt == Now && _groups[group].Rising;
+    bool IPinAccess.Rose(int group) => EdgeGroup(group).EdgeAt == Now && _groups[group].Rising;
 
-    bool IPinAccess.Fell(int group) => _groups[group].EdgeAt == Now && !_groups[group].Rising;
+    bool IPinAccess.Fell(int group) => EdgeGroup(group).EdgeAt == Now && !_groups[group].Rising;
+
+    private Group EdgeGroup(int group) =>
+        _groups[group] is { Wake: WakeOn.Rise or WakeOn.Fall or WakeOn.Edge } declared
+            ? declared
+            : throw new InvalidOperationException("Rose and Fell are for a group declared with an edge.");
 
     void IPinAccess.Write(int group, int value, int driven, int after)
     {
