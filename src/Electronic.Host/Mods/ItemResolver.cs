@@ -78,12 +78,12 @@ internal sealed class ItemResolver(PointTable point, ItemEntry item, List<Messag
         {
             value = Read(read, data);
         }
-        catch (ItemRefusal refusal) when (refusal.Kind == RefusalKind.Missing)
+        catch (ItemRefusal refusal) when (refusal.Read == read && refusal.Kind == RefusalKind.Missing)
         {
             GivenOrBroken(files, refusal.Path);
             return;
         }
-        catch (ItemRefusal refusal)
+        catch (ItemRefusal refusal) when (refusal.Read == read)
         {
             var (mod, file) = (refusal.Node.Mod, refusal.Node.File);
             throw new ModFault(mod, refusal.Kind == RefusalKind.WrongValue
@@ -106,7 +106,7 @@ internal sealed class ItemResolver(PointTable point, ItemEntry item, List<Messag
     {
         try
         {
-            return ModCode.Run(point.Owner, data.File, () => point.Read(new FieldsView(read, data, "")));
+            return ModCode.Run(point.Owner, data.File, () => point.Read(new FieldsView(read, data, "")), read);
         }
         finally
         {

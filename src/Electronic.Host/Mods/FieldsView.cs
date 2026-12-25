@@ -7,25 +7,25 @@ internal sealed class FieldsView(ItemRead read, MergedObject node, string prefix
 {
     public override string Id => read.Id;
 
-    public override string Text(string field) => ItemRead.TextOf(Required(field), prefix + field);
+    public override string Text(string field) => read.TextOf(Required(field), prefix + field);
     public override string? OptionalText(string field) =>
-        Find(field) is { } found ? ItemRead.TextOf(found, prefix + field) : null;
+        Find(field) is { } found ? read.TextOf(found, prefix + field) : null;
 
-    public override int Integer(string field) => ItemRead.IntegerOf(Required(field), prefix + field);
+    public override int Integer(string field) => read.IntegerOf(Required(field), prefix + field);
     public override int? OptionalInteger(string field) =>
-        Find(field) is { } found ? ItemRead.IntegerOf(found, prefix + field) : null;
+        Find(field) is { } found ? read.IntegerOf(found, prefix + field) : null;
 
-    public override double Number(string field) => ItemRead.NumberOf(Required(field), prefix + field);
+    public override double Number(string field) => read.NumberOf(Required(field), prefix + field);
     public override double? OptionalNumber(string field) =>
-        Find(field) is { } found ? ItemRead.NumberOf(found, prefix + field) : null;
+        Find(field) is { } found ? read.NumberOf(found, prefix + field) : null;
 
-    public override decimal Decimal(string field) => ItemRead.DecimalOf(Required(field), prefix + field);
+    public override decimal Decimal(string field) => read.DecimalOf(Required(field), prefix + field);
     public override decimal? OptionalDecimal(string field) =>
-        Find(field) is { } found ? ItemRead.DecimalOf(found, prefix + field) : null;
+        Find(field) is { } found ? read.DecimalOf(found, prefix + field) : null;
 
-    public override bool Flag(string field) => ItemRead.FlagOf(Required(field), prefix + field);
+    public override bool Flag(string field) => read.FlagOf(Required(field), prefix + field);
     public override bool? OptionalFlag(string field) =>
-        Find(field) is { } found ? ItemRead.FlagOf(found, prefix + field) : null;
+        Find(field) is { } found ? read.FlagOf(found, prefix + field) : null;
 
     public override ItemFields Object(string field) => read.ObjectOf(Required(field), prefix + field);
     public override ItemFields? OptionalObject(string field) =>
@@ -41,8 +41,11 @@ internal sealed class FieldsView(ItemRead read, MergedObject node, string prefix
     public override IReadOnlyList<ItemValue>? OptionalList(string field) =>
         Find(field) is { } found ? read.ListOf(found, prefix + field) : null;
 
-    public override Exception Refuse(string field, Message reason) =>
-        new ItemRefusal(RefusalKind.Refused, prefix + field, node.Closest(field), reason);
+    public override Exception Refuse(string field, Message reason)
+    {
+        read.Use();
+        return new ItemRefusal(read, RefusalKind.Refused, prefix + field, node.Closest(field), reason);
+    }
 
     private MergedNode? Find(string field)
     {
@@ -52,7 +55,7 @@ internal sealed class FieldsView(ItemRead read, MergedObject node, string prefix
     }
 
     private MergedNode Required(string field) =>
-        Find(field) ?? throw new ItemRefusal(RefusalKind.Missing, prefix + field, node);
+        Find(field) ?? throw new ItemRefusal(read, RefusalKind.Missing, prefix + field, node);
 
     private List<KeyValuePair<string, ItemFields>> Named(MergedNode found, string path)
     {

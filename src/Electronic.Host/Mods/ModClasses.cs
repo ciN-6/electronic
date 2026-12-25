@@ -32,7 +32,7 @@ internal sealed class ModClasses(Assembly? panels)
         if (!typeof(IModClass).IsAssignableFrom(type))
             throw new ModFault(mod.Id, ModMessages.NotModClass(name), file);
         if (type.IsAbstract || type.ContainsGenericParameters || type.GetConstructor(Type.EmptyTypes) is null)
-            throw new ModFault(mod.Id, ModMessages.ClassNotMade(name, "no public parameterless constructor"), file);
+            throw new ModFault(mod.Id, ModMessages.ClassNotMade(name), file);
 
         // What its constructor throws refuses the mod as any exception of its code does.
         return (IModClass)Activator.CreateInstance(type)!;

@@ -40,7 +40,7 @@
   "mods.refused.unknown-reference": "It needs the assembly {assembly}, which is not there. Put it in the folder.",
   "mods.refused.class-absent": "Its assembly has no class {class}. Check the field class of mod.json.",
   "mods.refused.not-mod-class": "The class {class} is not a mod class: it must implement IModClass.",
-  "mods.refused.class-not-made": "The class {class} cannot be created: {message}",
+  "mods.refused.class-not-made": "The class {class} cannot be created: it needs a public constructor with no parameter, and can be neither abstract nor generic.",
   "mods.refused.exception": "Its code failed with {type}: {message}. Report it to its author.",
   "mods.refused.point-taken": "It opens the extension point {point}, which {other} already opened.",
   "mods.refused.folder-taken": "Its extension point {point} takes the data folder {folder}, which {other} already has.",

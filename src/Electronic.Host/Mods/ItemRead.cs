@@ -11,9 +11,12 @@ internal enum RefusalKind
 }
 
 /// <summary>How a reader's getters, or the reader itself, refuse a field.</summary>
-internal sealed class ItemRefusal(RefusalKind kind, string path, MergedNode node, Message? reason = null)
+internal sealed class ItemRefusal(ItemRead read, RefusalKind kind, string path, MergedNode node, Message? reason = null)
     : Exception($"{kind} field '{path}'.")
 {
+    /// <summary>The run of a reader that made it: thrown anywhere else, it is a mod's own exception.</summary>
+    public ItemRead Read { get; } = read;
+
     public RefusalKind Kind { get; } = kind;
     public string Path { get; } = path;
 
@@ -61,22 +64,22 @@ internal sealed class ItemRead(string id)
         return null;
     }
 
-    public static string TextOf(MergedNode node, string path) =>
+    public string TextOf(MergedNode node, string path) =>
         node is MergedValue { Value.ValueKind: JsonValueKind.String } v ? v.Value.GetString()! : throw Wrong(node, path);
 
-    public static int IntegerOf(MergedNode node, string path) =>
+    public int IntegerOf(MergedNode node, string path) =>
         node is MergedValue { Value.ValueKind: JsonValueKind.Number } v && v.Value.TryGetInt32(out var number)
             ? number : throw Wrong(node, path);
 
-    public static double NumberOf(MergedNode node, string path) =>
+    public double NumberOf(MergedNode node, string path) =>
         node is MergedValue { Value.ValueKind: JsonValueKind.Number } v && v.Value.TryGetDouble(out var number)
             ? number : throw Wrong(node, path);
 
-    public static decimal DecimalOf(MergedNode node, string path) =>
+    public decimal DecimalOf(MergedNode node, string path) =>
         node is MergedValue { Value.ValueKind: JsonValueKind.Number } v && v.Value.TryGetDecimal(out var number)
             ? number : throw Wrong(node, path);
 
-    public static bool FlagOf(MergedNode node, string path) =>
+    public bool FlagOf(MergedNode node, string path) =>
         node is MergedValue { Value.ValueKind: JsonValueKind.True or JsonValueKind.False } v
             ? v.Value.GetBoolean() : throw Wrong(node, path);
 
@@ -88,5 +91,5 @@ internal sealed class ItemRead(string id)
             ? [.. list.Items.Select((item, i) => new ValueView(this, item, $"{path}.{i}"))]
             : throw Wrong(node, path);
 
-    private static ItemRefusal Wrong(MergedNode node, string path) => new(RefusalKind.WrongValue, path, node);
+    private ItemRefusal Wrong(MergedNode node, string path) => new(this, RefusalKind.WrongValue, path, node);
 }

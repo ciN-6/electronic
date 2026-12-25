@@ -59,5 +59,5 @@ internal sealed class ModRegistry(ItemStore store, string? mod) : IModRegistry
             throw new InvalidOperationException("The registry is closed: a mod registers only during the first pass.");
     }
 
-    private ModFault Refuse(Message reason) => Fault ??= new(mod ?? ProgramName, reason);
+    private ModFault Refuse(Message reason) => Fault ??= new(mod, reason);
 }

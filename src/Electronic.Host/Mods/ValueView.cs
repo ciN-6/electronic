@@ -19,15 +19,16 @@ internal sealed class ValueView(ItemRead read, MergedNode node, string path) : I
         _ => throw new InvalidOperationException(),
     };
 
-    public override string Text() => ItemRead.TextOf(Used(), path);
-    public override int Integer() => ItemRead.IntegerOf(Used(), path);
-    public override double Number() => ItemRead.NumberOf(Used(), path);
-    public override decimal Decimal() => ItemRead.DecimalOf(Used(), path);
-    public override bool Flag() => ItemRead.FlagOf(Used(), path);
+    public override string Text() => read.TextOf(Used(), path);
+    public override int Integer() => read.IntegerOf(Used(), path);
+    public override double Number() => read.NumberOf(Used(), path);
+    public override decimal Decimal() => read.DecimalOf(Used(), path);
+    public override bool Flag() => read.FlagOf(Used(), path);
     public override ItemFields Object() => read.ObjectOf(Used(), path);
     public override IReadOnlyList<ItemValue> List() => read.ListOf(Used(), path);
 
-    public override Exception Refuse(Message reason) => new ItemRefusal(RefusalKind.Refused, path, node, reason);
+    public override Exception Refuse(Message reason) =>
+        new ItemRefusal(read, RefusalKind.Refused, path, Used(), reason);
 
     private MergedNode Used()
     {

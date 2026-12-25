@@ -27,6 +27,7 @@ public static class ModLoader
             }
             catch (ModFault fault) when (plan.Order.Find(mod => mod.Id == fault.Mod) is { } faulty)
             {
+                fault.Spent = true;
                 failed.Add(faulty, fault);
             }
         }

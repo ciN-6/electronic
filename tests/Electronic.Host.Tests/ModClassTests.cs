@@ -17,7 +17,11 @@ public sealed class ModClassTests : IDisposable
         _mods.Mod("alpha", TestMods.Code("Alpha"));
         _mods.Compile("alpha", "Alpha", source);
 
-        Assert.Equal("Test.Mod", _mods.Load().Refusal("alpha", why).Reason.Arg("class"));
+        var reason = _mods.Load().Refusal("alpha", why).Reason;
+
+        Assert.Equal("Test.Mod", reason.Arg("class"));
+        // The text of the key says it all: no sentence goes along, which no language would translate.
+        Assert.Equal(["class"], reason.Arguments.Select(argument => argument.Name));
     }
 
     [Theory]
@@ -90,6 +94,31 @@ public sealed class ModClassTests : IDisposable
         };
 
         Assert.Throws<NotSupportedException>(() => _mods.Load(program));
+    }
+
+    // "host" is an id a mod may have: a fault of the program is not that mod's.
+    [Fact]
+    public void A_fault_of_the_program_is_thrown_even_with_a_mod_called_host_installed()
+    {
+        _mods.Mod("host");
+        var first = true;
+        var program = new HostMod
+        {
+            // Once only: a loader that took it for the mod's would start again, and succeed.
+            Registering = registry =>
+            {
+                if (!first)
+                    return;
+
+                first = false;
+                registry.Add(HostMod.Things, "lamp", new Thing("Lamp", 1));
+                registry.Add(HostMod.Things, "lamp", new Thing("Lamp", 1));
+            },
+        };
+
+        var thrown = Assert.ThrowsAny<Exception>(() => _mods.Load(program));
+
+        Assert.Equal("ModFault", thrown.GetType().Name);
     }
 
     private sealed class Failing : Contract.IItemReader<int>

@@ -58,8 +58,7 @@ internal static class ModMessages
     public static Message ClassAbsent(string name) => Refused("class-absent", Raw("class", name));
     public static Message NotModClass(string name) => Refused("not-mod-class", Raw("class", name));
 
-    public static Message ClassNotMade(string name, string problem) =>
-        Refused("class-not-made", Raw("class", name), Raw("message", problem));
+    public static Message ClassNotMade(string name) => Refused("class-not-made", Raw("class", name));
 
     public static Message Exception(string type, string problem) =>
         Refused("exception", Raw("type", type), Raw("message", problem));
