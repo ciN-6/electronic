@@ -1,0 +1,11 @@
+<Project>
+
+  <!-- The mods shipped with the program: one Mod item each. A project that imports this gets them in mods/. -->
+  <ItemGroup>
+    <Mod Include="core" Folder="$(MSBuildThisFileDirectory)core"
+         Projects="$(MSBuildThisFileDirectory)core/Core.Contract/Core.Contract.csproj;$(MSBuildThisFileDirectory)core/Core/Core.csproj" />
+  </ItemGroup>
+
+  <Import Project="InstallMods.targets" />
+
+</Project>

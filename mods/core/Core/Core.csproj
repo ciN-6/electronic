@@ -1,10 +1,20 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <!-- The version of mod.json. -->
+  <PropertyGroup>
+    <Version>0.1.0</Version>
+  </PropertyGroup>
+
   <ItemGroup>
     <ProjectReference Include="../Core.Contract/Core.Contract.csproj" />
     <ProjectReference Include="../../../modding/Electronic.Contract/Electronic.Contract.csproj" />
     <ProjectReference Include="../../../modding/Electronic.Contract.Panels/Electronic.Contract.Panels.csproj" />
     <PackageReference Include="Avalonia" Version="12.2.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Fails the build when a folder sees another. Never shipped. -->
+    <ProjectReference Include="../../../tools/Electronic.Structure/Electronic.Structure.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
 </Project>

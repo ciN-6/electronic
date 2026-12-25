@@ -5,4 +5,9 @@
     <ProjectReference Include="../Electronic.Simulation/Electronic.Simulation.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Its tests check that the program has a text for every message of the loader. -->
+    <InternalsVisibleTo Include="Electronic.App.Tests" />
+  </ItemGroup>
+
 </Project>

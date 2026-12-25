@@ -465,7 +465,7 @@ The public types and rules a mod is written against, with a version of its own, 
 _Avoid_: API, SDK, interface
 
 **Extension point**:
-A named list that a contract opens and that mods add items to, in code or with data files, such as the techs or the panels.
+A named list that a contract publishes, that its mod opens and that mods add items to, in code or with data files, such as the techs or the panels.
 _Avoid_: Hook, registry, slot
 
 **Game mode**:

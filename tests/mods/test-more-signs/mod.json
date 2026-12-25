@@ -1,0 +1,9 @@
+{
+  "id": "test-more-signs",
+  "name": "More test signs",
+  "version": "0.1.0",
+  "host": "0.1.0",
+  "dependencies": { "test-signs": "0.1.0" },
+  "assembly": "TestMoreSigns.dll",
+  "class": "TestMoreSigns.MoreSignsMod"
+}

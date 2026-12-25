@@ -1,0 +1,151 @@
+<Project>
+
+  <!--
+    Builds mods and installs them in mods/<id>/ of the output of the importing project, without a reference that gives
+    it their assemblies. Import it after the items:
+      <Mod Include="id" Folder="the mod's folder" Projects="a.csproj;b.csproj" />
+    Projects are the mod's own; the folder of the mod that holds one is sources.
+    Installed: mod.json, the assemblies of those projects with their symbols, lang/ and the data folders (those of the
+    mod's folder that hold no project), and every <name>.part.json, .tech.json and .mode.json as parts/<name>.json,
+    techs/ or modes/, the name being what comes before its first dot. README.md files stay out. Two files for one
+    destination stop the build. A publish of the importing project installs them in its folder too.
+    A path may hold anything but a semicolon: property functions only see what lies below the mod's folder, quoted with
+    backticks, since an apostrophe would end a quoted argument.
+  -->
+  <ItemGroup>
+    <!-- A reference per project, so that a solution build orders them and builds each once. -->
+    <ProjectReference Include="@(Mod->Metadata('Projects'))" ReferenceOutputAssembly="false" Private="false"
+                      OutputItemType="ModAssembly" />
+  </ItemGroup>
+
+  <!-- No inputs nor outputs: an edited data file must be copied again. Once per mod. -->
+  <Target Name="InstallMods" AfterTargets="Build" Outputs="%(Mod.Identity)">
+    <ItemGroup>
+      <_ModFolder Remove="@(_ModFolder)" />
+      <_ModFolder Include="%(Mod.Folder)" />
+      <_ModOwn Remove="@(_ModOwn)" />
+      <_ModOwn Include="%(Mod.Projects)" />
+    </ItemGroup>
+    <PropertyGroup>
+      <_ModId>%(Mod.Identity)</_ModId>
+      <_ModSource>@(_ModFolder->'%(FullPath)')</_ModSource>
+      <_ModTarget>$(OutDir)mods/$(_ModId)</_ModTarget>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <!-- The assemblies, keyed by their project so that those of this mod can be picked out. -->
+      <_ModBuilt Remove="@(_ModBuilt)" />
+      <_ModBuilt Include="@(ModAssembly)">
+        <Dll>%(FullPath)</Dll>
+      </_ModBuilt>
+      <_ModByProject Remove="@(_ModByProject)" />
+      <_ModByProject Include="@(_ModBuilt->'%(MSBuildSourceProjectFile)')" />
+      <_ModForeign Remove="@(_ModForeign)" />
+      <_ModForeign Include="@(_ModByProject)" Exclude="@(_ModOwn->'%(FullPath)')" />
+      <_ModByProject Remove="@(_ModForeign)" />
+      <_ModDll Remove="@(_ModDll)" />
+      <_ModDll Include="@(_ModByProject->'%(Dll)')" />
+      <_ModPdb Remove="@(_ModPdb)" />
+      <_ModPdb Include="@(_ModDll->'%(RootDir)%(Directory)%(Filename).pdb')" />
+
+      <_ModProject Remove="@(_ModProject)" />
+      <_ModProject Include="$(_ModSource)/**/*.csproj" />
+      <_ModProjectTop Remove="@(_ModProjectTop)" />
+      <_ModProjectTop Include="@(_ModProject->'%(RecursiveDir)')" />
+      <_ModProjectTop Update="@(_ModProjectTop)">
+        <Top>$([System.String]::Copy(`%(Identity)`).Replace(`\`, `/`).Split(`/`)[0])</Top>
+      </_ModProjectTop>
+      <_ModSourceTop Remove="@(_ModSourceTop)" />
+      <_ModSourceTop Include="@(_ModProjectTop->'%(Top)')" />
+
+      <!-- Every file of the mod that may be data, with the first folder it lies in. -->
+      <_ModEntry Remove="@(_ModEntry)" />
+      <_ModEntry Include="$(_ModSource)/**/*" Exclude="$(_ModSource)/**/bin/**;$(_ModSource)/**/obj/**;$(_ModSource)/**/README.md" />
+      <_ModEntry Update="@(_ModEntry)">
+        <Top>$([System.String]::Copy(`%(RecursiveDir)`).Replace(`\`, `/`).Split(`/`)[0])</Top>
+      </_ModEntry>
+
+      <_ModData Remove="@(_ModData)" />
+      <_ModData Include="@(_ModEntry)" Condition="'%(Top)' != ''" />
+
+      <_ModSuffixed Remove="@(_ModSuffixed)" />
+      <_ModSuffixed Include="$(_ModSource)/**/*.part.json" Exclude="$(_ModSource)/**/bin/**;$(_ModSource)/**/obj/**">
+        <Into>parts</Into>
+      </_ModSuffixed>
+      <_ModSuffixed Include="$(_ModSource)/**/*.tech.json" Exclude="$(_ModSource)/**/bin/**;$(_ModSource)/**/obj/**">
+        <Into>techs</Into>
+      </_ModSuffixed>
+      <_ModSuffixed Include="$(_ModSource)/**/*.mode.json" Exclude="$(_ModSource)/**/bin/**;$(_ModSource)/**/obj/**">
+        <Into>modes</Into>
+      </_ModSuffixed>
+      <_ModSuffixed Update="@(_ModSuffixed)">
+        <Id>$([System.String]::Copy(`%(Filename)`).Split(`.`)[0])</Id>
+      </_ModSuffixed>
+      <_ModData Remove="@(_ModSuffixed)" />
+    </ItemGroup>
+
+    <!-- A folder that holds a project is sources, not data. -->
+    <PropertyGroup>
+      <_ModSourceTops>;@(_ModSourceTop);</_ModSourceTops>
+    </PropertyGroup>
+    <ItemGroup>
+      <_ModData Remove="@(_ModData)" Condition="$([System.String]::Copy(`$(_ModSourceTops)`).Contains(`;%(_ModData.Top);`))" />
+
+      <!-- Everything to install, each with where it goes. -->
+      <_ModFile Remove="@(_ModFile)" />
+      <_ModFile Include="$(_ModSource)/mod.json;@(_ModDll)" />
+      <_ModFile Include="@(_ModPdb)" Condition="Exists('%(Identity)')" />
+      <_ModFile Update="@(_ModFile)">
+        <Destination>%(Filename)%(Extension)</Destination>
+      </_ModFile>
+      <_ModData Update="@(_ModData)">
+        <Destination>%(RecursiveDir)%(Filename)%(Extension)</Destination>
+      </_ModData>
+      <!-- The separator of the system, as in RecursiveDir: the two are compared. -->
+      <_ModSuffixed Update="@(_ModSuffixed)">
+        <Destination>%(Into)$([System.IO.Path]::DirectorySeparatorChar)%(Id).json</Destination>
+      </_ModSuffixed>
+      <!-- A name that starts with its dot has no id: the loader would skip it. -->
+      <_ModSuffixed Remove="@(_ModSuffixed)" Condition="'%(Id)' == ''" />
+
+      <_ModCopy Remove="@(_ModCopy)" />
+      <_ModCopy Include="@(_ModFile);@(_ModData);@(_ModSuffixed)" />
+      <!-- A property written inside a transform would end it at its first apostrophe: hence a metadata. -->
+      <_ModCopy Update="@(_ModCopy)">
+        <Into>$(_ModTarget)/%(Destination)</Into>
+      </_ModCopy>
+    </ItemGroup>
+
+    <Error Condition="'@(_ModCopy->Count())' != '1'"
+           Text="Mod $(_ModId): two files go to %(_ModCopy.Destination): @(_ModCopy->'%(FullPath)', ' and ')" />
+
+    <RemoveDir Directories="$(_ModTarget)" />
+    <Copy SourceFiles="@(_ModCopy)" DestinationFiles="@(_ModCopy->'%(Into)')" />
+  </Target>
+
+  <!-- A publish does not take what a target added to the output. -->
+  <Target Name="PublishMods" AfterTargets="Publish" Outputs="%(Mod.Identity)">
+    <PropertyGroup>
+      <_ModId>%(Mod.Identity)</_ModId>
+    </PropertyGroup>
+    <ItemGroup>
+      <_ModInstalled Remove="@(_ModInstalled)" />
+      <_ModInstalled Include="$(OutDir)mods/$(_ModId)/**/*" />
+      <_ModBuildFolder Remove="@(_ModBuildFolder)" />
+      <_ModBuildFolder Include="$(OutDir)mods/$(_ModId)" />
+      <_ModPublishFolder Remove="@(_ModPublishFolder)" />
+      <_ModPublishFolder Include="$(PublishDir)mods/$(_ModId)" />
+    </ItemGroup>
+    <!-- A publish into the build folder has them already, and must not remove them. -->
+    <PropertyGroup>
+      <_ModPublishInPlace Condition="'@(_ModBuildFolder->'%(FullPath)')' == '@(_ModPublishFolder->'%(FullPath)')'">true</_ModPublishInPlace>
+    </PropertyGroup>
+    <RemoveDir Condition="'$(_ModPublishInPlace)' != 'true'" Directories="$(PublishDir)mods/$(_ModId)" />
+    <Copy Condition="'$(_ModPublishInPlace)' != 'true'" SourceFiles="@(_ModInstalled)"
+          DestinationFolder="$(PublishDir)mods/$(_ModId)/%(_ModInstalled.RecursiveDir)" />
+    <PropertyGroup>
+      <_ModPublishInPlace />
+    </PropertyGroup>
+  </Target>
+
+</Project>
