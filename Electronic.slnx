@@ -14,6 +14,9 @@
     <Project Path="mods/core/Core.Contract/Core.Contract.csproj" />
     <Project Path="mods/core/Core/Core.csproj" />
   </Folder>
+  <Folder Name="/mods/sandbox/">
+    <Project Path="mods/sandbox/Sandbox/Sandbox.csproj" />
+  </Folder>
   <Folder Name="/tools/">
     <Project Path="tools/Electronic.Structure/Electronic.Structure.csproj" />
   </Folder>
@@ -21,8 +24,10 @@
     <Project Path="tests/mods/test-signs/TestSigns.Contract/TestSigns.Contract.csproj" />
     <Project Path="tests/mods/test-signs/TestSigns/TestSigns.csproj" />
     <Project Path="tests/mods/test-more-signs/TestMoreSigns/TestMoreSigns.csproj" />
+    <Project Path="tests/mods/test-parts/TestParts/TestParts.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Core.Tests/Core.Tests.csproj" />
     <Project Path="tests/Electronic.App.Tests/Electronic.App.Tests.csproj" />
     <Project Path="tests/Electronic.Architecture.Tests/Electronic.Architecture.Tests.csproj" />
     <Project Path="tests/Electronic.Contract.Tests/Electronic.Contract.Tests.csproj" />

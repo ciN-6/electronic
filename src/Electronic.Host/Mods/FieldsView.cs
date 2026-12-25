@@ -41,6 +41,13 @@ internal sealed class FieldsView(ItemRead read, MergedObject node, string prefix
     public override IReadOnlyList<ItemValue>? OptionalList(string field) =>
         Find(field) is { } found ? read.ListOf(found, prefix + field) : null;
 
+    public override ItemClass<T> Class<T>(string field) => read.ClassOf<T>(Required(field), prefix + field);
+    public override ItemClass<T>? OptionalClass<T>(string field) =>
+        Find(field) is { } found ? read.ClassOf<T>(found, prefix + field) : null;
+
+    /// <summary>Whether a mod's <c>null</c> left the field out.</summary>
+    public bool TookOut(string field) => node.TakenOut.ContainsKey(field);
+
     public override Exception Refuse(string field, Message reason)
     {
         read.Use();

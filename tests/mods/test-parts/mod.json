@@ -1,0 +1,9 @@
+{
+  "id": "test-parts",
+  "name": "Test parts",
+  "description": "Adds a part, with data, a drawing and a text, for the tests of the parts.",
+  "version": "0.1.0",
+  "host": "0.1.0",
+  "assembly": "TestParts.dll",
+  "class": "TestParts.PartsMod"
+}

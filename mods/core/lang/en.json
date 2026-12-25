@@ -1,0 +1,7 @@
+{
+  "part.breadboard": "Breadboard",
+  "part.wire": "Jumper wire",
+  "part.resistor-220": "Resistor, 220 Ω",
+  "part.resistor-1k": "Resistor, 1 kΩ",
+  "part.led": "LED, red"
+}

@@ -1,0 +1,75 @@
+using Electronic.Contract;
+using Electronic.Contract.Panels;
+using Electronic.Host;
+using Electronic.Host.Mods;
+using Electronic.Tests;
+
+namespace Electronic.Integration.Tests;
+
+/// <summary>What the shipped mods give the program, through the points of the host.</summary>
+public sealed class ShippedPartsTests : IDisposable
+{
+    private readonly TemporaryFolder _player = new("integration-");
+
+    public void Dispose() => _player.Dispose();
+
+    [Fact]
+    public void Core_brings_its_five_parts_and_their_names()
+    {
+        var mods = Load();
+
+        var parts = mods.Items(HostPoints.Parts);
+        Assert.Equal(["breadboard", "led", "resistor-1k", "resistor-220", "wire"], parts.Select(part => part.Id).Order(StringComparer.Ordinal));
+        Assert.All(parts, part => Assert.Contains(part.Item.NameKey, mods.Texts["en"].Keys));
+        // The wire is its package; the others draw themselves.
+        Assert.All(parts, part => Assert.Equal(part.Id == "wire", part.Item.Part is null));
+        Assert.Equal(830, parts.Single(part => part.Id == "breadboard").Item.Holes.Count);
+    }
+
+    [Fact]
+    public void Sandbox_brings_its_game_mode_which_allows_everything()
+    {
+        var mods = Load();
+
+        var mode = Assert.Single(mods.Items(HostPoints.GameModes));
+        Assert.Equal("sandbox", mode.Id);
+        Assert.Contains(mode.Item.NameKey, mods.Texts["en"].Keys);
+        var rules = mode.Item.Class.Create();
+        Assert.False(rules.Available.HasLimit);
+        Assert.Null(rules.Exchange(new([new("led", PartData.StandardGradeId)], [])));
+    }
+
+    [Fact]
+    public void A_mod_changes_the_price_of_the_led_of_core_and_nothing_else()
+    {
+        var before = Load().Items(HostPoints.Parts).ToDictionary(part => part.Id, part => part.Item);
+        var folder = Directory.CreateDirectory(Path.Combine(_player.Path, "dear-leds", "parts")).Parent!.FullName;
+        File.WriteAllText(Path.Combine(folder, "mod.json"), """
+            { "id": "dear-leds", "name": "Dear LEDs", "version": "1.0.0", "host": "0.1.0", "loadAfter": ["core"] }
+            """);
+        File.WriteAllText(Path.Combine(folder, "parts", "led.json"), """{ "price": 2 }""");
+
+        var mods = Load();
+
+        Assert.Empty(mods.Refused);
+        var after = mods.Items(HostPoints.Parts).ToDictionary(part => part.Id, part => part.Item);
+        Assert.Equal(before.Keys.Order(StringComparer.Ordinal), after.Keys.Order(StringComparer.Ordinal));
+        Assert.Equal([new("standard", 2m)], after["led"].Grades);
+        foreach (var (id, part) in before)
+        {
+            var changed = after[id];
+            Assert.Equal(part.Package, changed.Package);
+            Assert.Equal(part.Pins, changed.Pins);
+            Assert.Equal(part.Holes, changed.Holes);
+            Assert.Equal(part.Part?.GetType().FullName, changed.Part?.GetType().FullName);
+            if (id != "led")
+                Assert.Equal(part.Grades, changed.Grades);
+        }
+    }
+
+    private LoadedMods Load() => ModLoader.Load(new(Path.Combine(ProgramOutput.Folder, "mods"), _player.Path)
+    {
+        Program = new HostRegistration(),
+        PanelsContract = typeof(IPanel).Assembly,
+    });
+}

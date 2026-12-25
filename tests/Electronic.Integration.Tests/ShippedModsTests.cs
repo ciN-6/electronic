@@ -1,10 +1,11 @@
 using Electronic.Contract.Panels;
+using Electronic.Host;
 using Electronic.Host.Mods;
 using Electronic.Tests;
 
 namespace Electronic.Integration.Tests;
 
-/// <summary>The real <c>core</c>, as the build of the program installs it, through the loader.</summary>
+/// <summary>The real <c>core</c> and <c>sandbox</c>, as the build of the program installs it, through the loader.</summary>
 public sealed class ShippedModsTests : IDisposable
 {
     private readonly TemporaryFolder _player = new("integration-");
@@ -12,24 +13,25 @@ public sealed class ShippedModsTests : IDisposable
     public void Dispose() => _player.Dispose();
 
     [Fact]
-    public void The_shipped_core_loads()
+    public void The_shipped_core_and_sandbox_load()
     {
         var mods = Load();
 
-        var core = Assert.Single(mods.Mods);
-        Assert.Equal(("core", "0.1.0", true), (core.Manifest.Id, core.Manifest.Version.Text, core.Shipped));
+        Assert.Equal(
+            [("core", "0.1.0", true), ("sandbox", "0.1.0", true)],
+            mods.Mods.Select(mod => (mod.Manifest.Id, mod.Manifest.Version.Text, mod.Shipped)));
         Assert.Empty(mods.Refused);
         Assert.Empty(mods.Log);
     }
 
     [Fact]
-    public void A_faulty_mod_beside_it_is_refused_and_core_still_loads()
+    public void A_faulty_mod_beside_them_is_refused_and_they_still_load()
     {
         ProgramOutput.AddFaultyMod(_player.Path);
 
         var mods = Load();
 
-        Assert.Equal("core", Assert.Single(mods.Mods).Manifest.Id);
+        Assert.Equal(["core", "sandbox"], mods.Mods.Select(mod => mod.Manifest.Id));
         var faulty = Assert.Single(mods.Refused);
         Assert.Equal(("faulty", "mods.refused.missing-assembly"), (faulty.Id, faulty.Reason.Key));
     }
@@ -44,10 +46,12 @@ public sealed class ShippedModsTests : IDisposable
             ["Core.Contract.dll", "Core.dll"],
             Directory.GetFiles(core, "*.dll", SearchOption.AllDirectories).Select(Path.GetFileName).Order(StringComparer.Ordinal));
         Assert.Empty(Directory.GetFiles(ProgramOutput.Folder, "Core.*"));
+        Assert.Empty(Directory.GetFiles(ProgramOutput.Folder, "Sandbox.*"));
     }
 
     private LoadedMods Load() => ModLoader.Load(new(Path.Combine(ProgramOutput.Folder, "mods"), _player.Path)
     {
+        Program = new HostRegistration(),
         PanelsContract = typeof(IPanel).Assembly,
     });
 }

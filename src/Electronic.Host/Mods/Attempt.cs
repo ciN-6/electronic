@@ -30,9 +30,11 @@ internal sealed class Attempt
             _texts.Read(mod.Id, mod.Folder, Log);
         }
 
-        ItemResolver.Resolve(Store, Log);
+        var itemClasses = new ItemClasses(classes, order);
+        ItemResolver.Resolve(Store, itemClasses, Log);
         foreach (var (mod, made) in _classes)
             Check(mod, made);
+        itemClasses.EndLoading();
     }
 
     private void Register(ModCandidate? mod, IModClass made)

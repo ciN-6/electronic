@@ -27,7 +27,7 @@ internal sealed class ItemRefusal(ItemRead read, RefusalKind kind, string path, 
 }
 
 /// <summary>One run of a reader over an item: what it asked for, so that the rest can be told unknown.</summary>
-internal sealed class ItemRead(string id)
+internal sealed class ItemRead(string point, string id, ItemClasses classes)
 {
     private readonly HashSet<(MergedObject, string)> _asked = [];
     private bool _over;
@@ -90,6 +90,10 @@ internal sealed class ItemRead(string id)
         node is MergedList list
             ? [.. list.Items.Select((item, i) => new ValueView(this, item, $"{path}.{i}"))]
             : throw Wrong(node, path);
+
+    public ItemClass<T> ClassOf<T>(MergedNode node, string path)
+        where T : class =>
+        classes.Find<T>(point, Id, path, node, TextOf(node, path));
 
     private ItemRefusal Wrong(MergedNode node, string path) => new(this, RefusalKind.WrongValue, path, node);
 }

@@ -4,6 +4,8 @@
   <ItemGroup>
     <Mod Include="core" Folder="$(MSBuildThisFileDirectory)core"
          Projects="$(MSBuildThisFileDirectory)core/Core.Contract/Core.Contract.csproj;$(MSBuildThisFileDirectory)core/Core/Core.csproj" />
+    <Mod Include="sandbox" Folder="$(MSBuildThisFileDirectory)sandbox"
+         Projects="$(MSBuildThisFileDirectory)sandbox/Sandbox/Sandbox.csproj" />
   </ItemGroup>
 
   <Import Project="InstallMods.targets" />
