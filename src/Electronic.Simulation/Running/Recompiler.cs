@@ -34,7 +34,7 @@ internal static class Recompiler
             else
             {
                 kept.Add(part);
-                if (!part.Controls.SequenceEqual(wired.Controls)) moved.Add(part);
+                if (!part.Controls.SequenceEqual(ControlsOf(wired))) moved.Add(part);
             }
             parts[p] = part;
         }
@@ -51,10 +51,13 @@ internal static class Recompiler
         return parts;
     }
 
+    private static int[] ControlsOf(CircuitPart wired) =>
+        wired.Controls.Count == 0 ? new int[wired.Data.ControlCount] : [.. wired.Controls];
+
     /// <summary>What the host says of the part: its controls, and what of it is burnt already.</summary>
     private static void Apply(PartState part, CircuitPart wired, long now)
     {
-        part.Controls = [.. wired.Controls];
+        part.Controls = ControlsOf(wired);
         foreach (var rank in wired.BurntElements)
             part.Elements[rank].Burn(now);
         if (!wired.IsBurnt) return;

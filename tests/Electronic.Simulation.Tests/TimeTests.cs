@@ -25,7 +25,7 @@ public sealed class TimeTests
                 pins.Write(output, 1, after: int.MaxValue);
             });
         var id = rig.Chip(chip, [], [rig.Net()]);
-        rig.With(id, part => part with { Controls = [0] });
+        rig.Controls(id, 0);
         var engine = rig.Load();
         engine.Advance(10);
         engine.SetControl(id, 0, 1);

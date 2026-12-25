@@ -21,7 +21,7 @@ public sealed class WakingTests
                 var edge = told && pins.Rose(_a) ? " rose" : told && pins.Fell(_a) ? " fell" : "";
                 _wakes.Add($"{pins.Now}{edge}{(pins.TimeIsUp ? " time" : "")}");
             }),
-            TestData.Gate, 1, 0);
+            TestData.Switched);
 
     [Theory]
     [InlineData(WakeOn.Never)]
@@ -189,7 +189,7 @@ public sealed class WakingTests
                 if (pins.Control(0) == 1) pins.Write(y, 1, 100);
                 if (pins.Control(0) == 2) pins.Write(y, 0, 200);
             }),
-            TestData.Gate, 1, 0);
+            TestData.Switched);
 
         bench.SetControl(0, 1);
         bench.SetControl(0, 2);
@@ -237,7 +237,7 @@ public sealed class WakingTests
                 if (pins.Control(0) == 1) pins.WakeIn(100);
                 if (pins.Control(0) == 2) pins.WakeIn(30);
             }),
-            TestData.Gate, 1, 0);
+            TestData.Switched);
         bench.SetControl(0, 1);
         bench.SetControl(0, 2);
         bench.SetControl(0, 0);
@@ -260,7 +260,7 @@ public sealed class WakingTests
                 wakes.Add((pins.Now, pins.TimeIsUp));
                 if (pins.Control(0) == 1) pins.WakeIn(long.MaxValue);
             }),
-            TestData.Gate, 1, 0);
+            TestData.Switched);
         bench.SetControl(0, 1);
         wakes.Clear();
 

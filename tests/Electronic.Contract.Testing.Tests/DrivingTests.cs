@@ -108,7 +108,7 @@ public sealed class DrivingTests
                 pins => y = pins.Group([3]),
                 wake: (in Pins pins) => read = pins.Read(y),
                 powerOn: (in Pins pins) => pins.Write(y, 1)),
-            TestData.Gate, 1, 0);
+            TestData.Switched);
         bench.Advance(1);
 
         bench.SetControl(0, 1);
@@ -168,7 +168,7 @@ public sealed class DrivingTests
                         Assert.Equal(value, pins.Read(inputs));
                     reads.Add(value);
                 }),
-            TestData.Gate, seed, 0);
+            TestData.Switched, seed);
 
         for (var i = 1; i <= 64; i++)
         {
@@ -216,7 +216,7 @@ public sealed class DrivingTests
                 if (pins.Control(0) == 1)
                     throw new NotSupportedException();
             }),
-            TestData.Gate, 1, 0);
+            TestData.Switched);
 
         Assert.Throws<NotSupportedException>(() => bench.SetControl(0, 1));
     }
@@ -224,7 +224,7 @@ public sealed class DrivingTests
     [Fact]
     public void Nothing_allocates_after_construction()
     {
-        var bench = new ChipTestBench(new FlipFlop(), TestData.Gate, 1, 0);
+        var bench = new ChipTestBench(new FlipFlop(), TestData.Switched);
         var port = new ChipTestBench(new Port(), Port.Data);
         var divider = new ChipTestBench(new Divider(), TestData.Of(PinKind.Output));
         Exercise(bench, port, divider);

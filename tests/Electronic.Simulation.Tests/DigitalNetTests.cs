@@ -320,7 +320,7 @@ public sealed class DigitalNetTests
         rig.Add(TestParts.Supply(1.4), null, rig.Gnd, below);
         rig.Resistor(100, net, rig.Vcc);
         var lever = rig.Add(TestParts.Chip(0, 1), new Lever(), net, power, below);
-        rig.With(lever, part => part with { Controls = [2] });
+        rig.Controls(lever, 2);
         var probe = new Probe();
         rig.Add(TestParts.Chip(1, 0), probe, net, power, below);
         var engine = rig.Load();

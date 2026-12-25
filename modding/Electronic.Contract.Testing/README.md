@@ -13,7 +13,7 @@ Assert.Equal(0, bench.Read(3));
 
 - A clock is two calls to `Drive`, each followed by `Advance`. The first level a pin ever has is no edge: drive the clock to 0 first.
 - To run a processor against its memory, read its address pins after each edge and `Drive` or `Release` its data pins from the test.
-- A button or a selector of the part is `SetControl`. A chip with controls that no contact names takes their first values in the constructor: `new ChipTestBench(chip, data, seed: 1, 0, 0)`.
+- A button or a selector of the part is `SetControl`. The part's data says how many controls there are (`ControlCount`). They start at 0, or where the constructor says, a value for each: `new ChipTestBench(chip, data, seed: 1, 1, 0)`.
 - To check that a chip allocates nothing, count with `GC.GetAllocatedBytesForCurrentThread`, turn `TieredCompilation` off, and keep lists of pins in fields: a Debug build may allocate one written in place.
 
 The bench has no nets, resistors, LEDs or supplies, and follows the rules of the program for pin groups, delays, edges, undefined levels and power.

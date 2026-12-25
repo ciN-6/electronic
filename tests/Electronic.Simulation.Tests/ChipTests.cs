@@ -94,7 +94,7 @@ public sealed class ChipTests
         var seen = new List<(long, bool)>();
         PinGroup pin = default;
         var chip = rig.Chip(new TestChip(p => pin = p.Group([1], WakeOn.Rise), (in Pins p) => seen.Add((p.Now, p.Rose(pin)))), [net], []);
-        rig.With(chip, part => part with { Controls = [0] });
+        rig.Controls(chip, 0);
         var engine = rig.Load();
         engine.Advance(10);
         engine.SetControl(lever, 0, 1);
@@ -403,7 +403,7 @@ public sealed class ChipTests
         var seen = new List<int>();
         var chip = new TestChip(_ => { }, (in Pins pins) => seen.Add(pins.Control(0)));
         var id = rig.Chip(chip, [], []);
-        rig.With(id, part => part with { Controls = [3] });
+        rig.Controls(id, 3);
         var engine = rig.Load();
 
         engine.SetControl(id, 0, 3);
@@ -413,5 +413,42 @@ public sealed class ChipTests
         Assert.Equal(0, engine.Now);
         Assert.Throws<ArgumentException>(() => engine.SetControl(99, 0, 1));
         Assert.Throws<ArgumentException>(() => engine.SetControl(id, 1, 1));
+    }
+
+    [Fact]
+    public void A_part_has_the_controls_its_data_says_at_0_when_the_circuit_gives_none()
+    {
+        var rig = new Rig();
+        var seen = new List<int>();
+        var chip = new TestChip(_ => { }, (in Pins pins) => seen.Add(pins.Control(1)));
+        var id = rig.Add(TestParts.Chip(0, 0) with { ControlCount = 2 }, chip, rig.Vcc, rig.Gnd);
+        var engine = rig.Load();
+
+        engine.SetControl(id, 1, 7);
+
+        Assert.Equal([0, 7], seen);
+        Assert.Throws<ArgumentException>(() => engine.SetControl(id, 2, 1));
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(3)]
+    public void A_part_is_given_a_value_for_each_of_its_controls_or_none(int values)
+    {
+        var rig = new Rig();
+        var id = rig.Add(TestParts.Chip(0, 0) with { ControlCount = 2 }, null, rig.Vcc, rig.Gnd);
+        rig.With(id, part => part with { Controls = new int[values] });
+
+        Assert.Throws<ArgumentException>(() => rig.Load());
+    }
+
+    [Fact]
+    public void A_contact_names_a_control_the_part_has()
+    {
+        var rig = new Rig();
+        var id = rig.Add(TestParts.Button() with { ControlCount = 0 }, null, rig.Vcc, rig.Gnd);
+        rig.With(id, part => part with { Controls = [0] });
+
+        Assert.Throws<ArgumentException>(() => rig.Load());
     }
 }

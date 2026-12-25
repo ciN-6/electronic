@@ -31,6 +31,7 @@ internal static class TestParts
     public static ElectricalData Button() => new()
     {
         Pins = Passive(2),
+        ControlCount = 1,
         Contacts = [new(1, 2, control: 0)],
     };
 

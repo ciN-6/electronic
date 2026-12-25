@@ -67,12 +67,13 @@ public sealed class ChipTestBench : IPinDeclarations, IPinAccess
 
     /// <summary>Declares the chip, then powers it on at time 0.</summary>
     /// <param name="chip">The chip under test.</param>
-    /// <param name="data">The part's data. Only its pins count; its contacts tell how many controls there are.</param>
+    /// <param name="data">The part's data. Only its pins and how many controls it has count.</param>
     /// <param name="seed">The seed of the noise and of the chip's random source.</param>
     /// <param name="controls">
-    /// Where the controls are set, by rank. The part has as many as are given here, or as its contacts name if more, those
-    /// starting at 0: give a 0 for each control of a chip that no contact names.
+    /// Where the controls are set at first, by rank: one value for each of <see cref="ElectricalData.ControlCount"/>, or none,
+    /// for all at 0.
     /// </param>
+    /// <exception cref="ArgumentException">The part has another number of controls.</exception>
     public ChipTestBench(IChip chip, ElectricalData data, ulong seed = 1, params ReadOnlySpan<int> controls)
     {
         ArgumentNullException.ThrowIfNull(chip);
@@ -89,10 +90,9 @@ public sealed class ChipTestBench : IPinDeclarations, IPinAccess
             _pins[i] = new Pin { Number = pin.Number, Kind = pin.Kind, Group = None, Outside = None, Chip = None, Last = None };
         }
 
-        var count = controls.Length;
-        foreach (var contact in data.Contacts)
-            count = Math.Max(count, contact.Control + 1);
-        _controls = new int[count];
+        if (controls.Length != 0 && controls.Length != data.ControlCount)
+            throw new ArgumentException($"The part has {data.ControlCount} controls, {controls.Length} values given.", nameof(controls));
+        _controls = new int[data.ControlCount];
         controls.CopyTo(_controls);
 
         _declaring = true;

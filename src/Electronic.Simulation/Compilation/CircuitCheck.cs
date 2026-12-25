@@ -34,8 +34,10 @@ internal static class CircuitCheck
             if (!numbers.Contains(pin))
                 throw Error(part, $"joins pin {pin}, which it lacks");
 
+        if (part.Controls.Count != 0 && part.Controls.Count != data.ControlCount)
+            throw Error(part, $"has {data.ControlCount} controls and is given {part.Controls.Count} values");
         foreach (var contact in data.Contacts)
-            if (contact.Control >= part.Controls.Count)
+            if (contact.Control >= data.ControlCount)
                 throw Error(part, $"has a contact on control {contact.Control}, which it lacks");
 
         foreach (var rank in part.BurntElements)

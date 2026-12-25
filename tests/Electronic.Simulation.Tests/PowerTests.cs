@@ -266,7 +266,7 @@ public sealed class PowerTests
         var seen = new List<int>();
         var reader = new TestChip(p => pin = p.Group([1]), (in Pins p) => seen.Add(p.Read(pin)));
         var chip = rig.Add(TestParts.Chip(1, 0) with { ControlCount = 1 }, reader, rig.Vcc, power, ground);
-        rig.With(chip, part => part with { Controls = [0] });
+        rig.Controls(chip, 0);
         var engine = rig.Load();
         engine.SetControl(link, 0, 1);
         engine.Advance(10);

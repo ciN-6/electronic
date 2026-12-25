@@ -98,6 +98,12 @@ public sealed class ElectricalDataTests
         Assert.Equal(brightness, new LightData(0.001, 0.01).BrightnessAt(amperes), 12);
     }
 
+    [Fact]
+    public void A_part_has_no_negative_number_of_controls()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => new ElectricalData { Pins = [], ControlCount = -1 });
+    }
+
     [Theory]
     [InlineData(0, 2, 0)]
     [InlineData(1, 0, 0)]

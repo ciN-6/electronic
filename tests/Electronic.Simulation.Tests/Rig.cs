@@ -29,8 +29,7 @@ internal sealed class Rig
     {
         var id = Parts.Count == 0 ? 1 : Parts.Max(part => part.Id) + 1;
         var netOfPin = nets.Select((net, i) => (Pin: i + 1, Net: net)).Where(x => x.Net >= 0).ToDictionary(x => x.Pin, x => x.Net);
-        var controls = data.Contacts.Count > 0 ? data.Contacts.Max(contact => contact.Control) + 1 : 0;
-        Parts.Add(new CircuitPart(id, data, chip, netOfPin) { Controls = new int[controls] });
+        Parts.Add(new CircuitPart(id, data, chip, netOfPin));
         return id;
     }
 
@@ -51,7 +50,7 @@ internal sealed class Rig
     public int Lever(int net, int position = 2, double outputOhms = 50)
     {
         var id = Drive(new Lever(), net, outputOhms);
-        With(id, part => part with { Controls = [position] });
+        Controls(id, position);
         return id;
     }
 
@@ -61,6 +60,14 @@ internal sealed class Rig
         Chip(probe, [net], []);
         return probe;
     }
+
+    /// <summary>Gives a part this many controls, set so. Its data stays the same instance when it has that many already.</summary>
+    public void Controls(int id, params int[] values) =>
+        With(id, part => part with
+        {
+            Data = part.Data.ControlCount == values.Length ? part.Data : part.Data with { ControlCount = values.Length },
+            Controls = values,
+        });
 
     public void With(int id, Func<CircuitPart, CircuitPart> change)
     {

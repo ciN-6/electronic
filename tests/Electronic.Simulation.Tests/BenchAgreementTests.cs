@@ -96,6 +96,7 @@ public sealed class BenchAgreementTests
         var numbers = Enumerable.Range(1, spec.Kinds.Length).ToArray();
         var data = new ElectricalData
         {
+            ControlCount = 1,
             Pins = [.. spec.Kinds.Select((kind, i) => new PinData(i + 1, kind))],
         };
 
@@ -119,7 +120,6 @@ public sealed class BenchAgreementTests
                 Power = new(4, 6),
             },
             onEngine, [.. nets, rig.Vcc, rig.Gnd]);
-        rig.With(part, p => p with { Controls = [0] });
         rig.Add(TestParts.Chip(0, numbers.Length, outputOhms: 0.001), new Player(numbers.Length, script),
             [.. nets, rig.Vcc, rig.Gnd]);
 

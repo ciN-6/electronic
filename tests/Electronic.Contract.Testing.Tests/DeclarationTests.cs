@@ -98,20 +98,31 @@ public sealed class DeclarationTests
     [InlineData(1)]
     public void A_control_the_part_does_not_have_is_refused(int control)
     {
+        var data = TestData.Gate with { ControlCount = 1 };
         Assert.Throws<ArgumentOutOfRangeException>(
-            () => new ChipTestBench(new LambdaChip(_ => { }, (in Pins pins) => pins.Control(control)), TestData.Gate, 1, 0));
-        var bench = new ChipTestBench(new Nand(), TestData.Gate, 1, 0);
+            () => new ChipTestBench(new LambdaChip(_ => { }, (in Pins pins) => pins.Control(control)), data));
+        var bench = new ChipTestBench(new Nand(), data);
         Assert.Throws<ArgumentOutOfRangeException>(() => bench.SetControl(control, 1));
     }
 
     [Fact]
-    public void A_control_a_contact_names_starts_at_0()
+    public void The_part_has_the_controls_its_data_says_at_0_when_none_is_given()
     {
         var read = -1;
-        var data = new ElectricalData { Pins = TestData.Gate.Pins, Contacts = [new ContactData(1, 2, control: 1)] };
+        var data = TestData.Gate with { ControlCount = 2 };
 
         _ = new ChipTestBench(new LambdaChip(_ => { }, (in Pins pins) => read = pins.Control(1)), data);
 
         Assert.Equal(0, read);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(3)]
+    public void A_value_is_given_for_each_control_or_none(int values)
+    {
+        var data = TestData.Gate with { ControlCount = 2 };
+
+        Assert.Throws<ArgumentException>(() => new ChipTestBench(new Nand(), data, 1, new int[values]));
     }
 }

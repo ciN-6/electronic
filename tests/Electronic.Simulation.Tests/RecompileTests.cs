@@ -147,7 +147,7 @@ public sealed class RecompileTests
         engine.SetControl(lever, 0, 2);
         engine.Advance(1000); // released at 11
 
-        rig.With(lever, part => part with { Controls = [2] });
+        rig.Controls(lever, 2);
         rig.Probe(net);
         engine.Load(rig.Build());
 
@@ -196,7 +196,7 @@ public sealed class RecompileTests
         var short_ = engine.SupplyOverload(rig.Supply, 0);
         engine.SetControl(bridge, 0, 0);
 
-        rig.With(feed, part => part with { Controls = [0] });
+        rig.Controls(feed, 0);
         engine.Load(rig.Build());
 
         Assert.Equal(overload, engine.Overload(led, 0));
@@ -225,7 +225,7 @@ public sealed class RecompileTests
         var engine = rig.Load();
         engine.Advance(10);
 
-        rig.With(lever, part => part with { Controls = [1] });
+        rig.Controls(lever, 1);
         engine.Load(rig.Build());
         engine.Advance(1);
 

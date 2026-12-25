@@ -11,6 +11,9 @@ internal static class TestData
 
     /// <summary>Pins 1 and 2 in, pin 3 out.</summary>
     public static ElectricalData Gate { get; } = Of(PinKind.Input, PinKind.Input, PinKind.Output);
+
+    /// <summary>The same with one control.</summary>
+    public static ElectricalData Switched { get; } = Gate with { ControlCount = 1 };
 }
 
 /// <summary>A chip written on the spot, for one rule.</summary>

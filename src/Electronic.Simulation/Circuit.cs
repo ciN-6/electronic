@@ -16,7 +16,10 @@ public sealed record Circuit(int NetCount, IReadOnlyList<CircuitPart> Parts);
 /// <param name="NetOfPin">The net of each pin, by pin number. A pin left out is joined to nothing.</param>
 public sealed record CircuitPart(int Id, ElectricalData Data, IChip? Chip, IReadOnlyDictionary<int, int> NetOfPin)
 {
-    /// <summary>Where each control of the part is set, by its rank; the part has as many controls as this has values.</summary>
+    /// <summary>
+    /// Where each control of the part is set, by its rank: one value for each of <see cref="ElectricalData.ControlCount"/>,
+    /// or none, for all at 0.
+    /// </summary>
     public IReadOnlyList<int> Controls { get; init; } = [];
 
     /// <summary>The ranks of its one-way elements that are burnt already.</summary>

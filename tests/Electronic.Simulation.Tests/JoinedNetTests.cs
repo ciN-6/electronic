@@ -23,7 +23,7 @@ public sealed class JoinedNetTests
                 },
                 (in Pins pins) => reads.Add((pins.Read(left), pins.Read(right)))),
             nets);
-        rig.With(chip, part => part with { Controls = [0] });
+        rig.Controls(chip, 0);
         var engine = rig.Load();
         join(engine);
         reads.Clear();
@@ -70,7 +70,7 @@ public sealed class JoinedNetTests
                 },
                 (in Pins pins) => reads.Add((pins.Read(left), pins.Read(right)))),
             first, -1, rig.Vcc, rig.Gnd);
-        rig.With(chip, part => part with { Controls = [1, 0] });
+        rig.Controls(chip, 1, 0);
         var engine = rig.Load();
         reads.Clear();
         for (var i = 1; i <= 64; i++)
@@ -153,11 +153,11 @@ public sealed class JoinedNetTests
         rig.Add(TestParts.Supply(5), null, power, rig.Vcc);
         var a = rig.Add(TestParts.Chip(0, 1), new Lever(), first, power, rig.Vcc);
         var b = rig.Add(TestParts.Chip(0, 1), new Lever(), second, power, rig.Vcc);
-        rig.With(a, part => part with { Controls = [1] });
-        rig.With(b, part => part with { Controls = [0] });
+        rig.Controls(a, 1);
+        rig.Controls(b, 0);
         var main = new Probe(2);
         var mainId = rig.Chip(main, [first, second], []);
-        rig.With(mainId, part => part with { Controls = [0] });
+        rig.Controls(mainId, 0);
         var button = rig.Button(first, second);
 
         var reads = Reads(rig, TestParts.Chip(2, 0), [first, second, power, rig.Vcc], engine =>
