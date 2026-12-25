@@ -6,7 +6,7 @@ V1 is the repository `6502-builder`, beside this one. Code is brought over from 
 
 ## Rules
 
-Each rule says why. Only the structure is built: `tests/Electronic.Architecture.Tests` enforces where projects, and the types and data of `Core`, may go (`Docs/Spec/v2.md`, "Projects and dependencies"). No rule below has its check yet: the tests and the determinism analyzer that enforce some of them in V1 are brought over with the code they guard.
+Each rule says why. Only the structure is built: `tests/Electronic.Architecture.Tests` enforces where projects, and the types and data of `Core`, may go (`Docs/Spec/v2.md`, "Projects and dependencies"). Of the rules below, it checks only that no project but `Core.Tests` references `Core`: the other tests and the determinism analyzer that enforce some of them in V1 are brought over with the code they guard.
 
 - **Glossary words, verbatim.** Use the `CONTEXT.md` terms as written in code, comments and commits. A new domain term goes into `CONTEXT.md` first. *Why:* tickets, code and docs share one language.
 - **English** for code, comments, commits and ADRs; **French** for tickets.

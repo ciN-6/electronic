@@ -6,7 +6,7 @@ namespace Electronic.Architecture.Tests;
 /// The table "References allowed" of Docs/Spec/v2.md. Read from the <c>.csproj</c> files: a compiled assembly keeps no
 /// trace of a reference its code does not use yet.
 /// </summary>
-/// <remarks>Brought over from V1's ProjectDependencyTests.cs.</remarks>
+/// <remarks>Brought over from ProjectDependencyTests.cs in V1 (6502-builder, c25b817).</remarks>
 internal static class ReferenceRule
 {
     private const string Core = "Core";
@@ -85,7 +85,7 @@ internal static class ReferenceRule
                 if (!package.Equals(only, StringComparison.OrdinalIgnoreCase))
                     yield return $"{path}: package {package} does not go here; {name} takes only {only}.";
             }
-            else if (!row.Avalonia && package.StartsWith("Avalonia", StringComparison.OrdinalIgnoreCase))
+            else if (!row.Avalonia && package.Contains("Avalonia", StringComparison.OrdinalIgnoreCase))
             {
                 var yes = Table.Where(entry => entry.Value.Avalonia).Select(entry => entry.Key).Order(StringComparer.Ordinal);
                 yield return $"{path}: package {package} goes only in {string.Join(", ", yes)}.";

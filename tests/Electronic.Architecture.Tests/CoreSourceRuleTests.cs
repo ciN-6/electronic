@@ -62,6 +62,27 @@ public sealed class CoreSourceRuleTests : IDisposable
             Faults());
     }
 
+    [Theory]
+    [InlineData("GlobalUsings.cs", "global using System;")]
+    [InlineData("AssemblyInfo.cs", "[assembly: System.CLSCompliant(false)]")]
+    [InlineData("Tools/Empty.cs", "namespace Core.Tools;")]
+    public void A_file_outside_the_five_folders_that_declares_no_type_is_allowed(string file, string source)
+    {
+        Write(file, source);
+
+        Assert.Empty(Faults());
+    }
+
+    [Theory]
+    [InlineData("public delegate void Stray();")]
+    [InlineData("global using System; namespace Core { public class Stray; public class Other; }")]
+    public void A_file_outside_the_five_folders_that_declares_a_type_is_one_fault(string source)
+    {
+        Write("GlobalUsings.cs", source);
+
+        Assert.StartsWith("mods/core/Core/GlobalUsings.cs: a source file goes into", Assert.Single(Faults()));
+    }
+
     private void Write(string file, string source) => _repository.Write("mods/core/Core/" + file, source);
 
     private IReadOnlyList<string> Faults() => CoreSourceRule.Faults(_repository.Root);

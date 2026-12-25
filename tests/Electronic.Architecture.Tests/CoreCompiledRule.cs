@@ -19,7 +19,7 @@ internal static class CoreCompiledRule
         ("Core.Contract.IValidation", "a validation", "Validations"),
     ];
 
-    private sealed record Type(MetadataReader Reader, TypeDefinition Definition);
+    private sealed record TypeInMetadata(MetadataReader Reader, TypeDefinition Definition);
 
     public static string AssemblyPath(string root)
     {
@@ -37,7 +37,7 @@ internal static class CoreCompiledRule
             throw new FileNotFoundException($"{assembly} not found: build the solution first.", assembly);
 
         // Core and what was copied beside it, the contracts among them, to follow base types and interfaces.
-        var types = new Dictionary<string, Type>(StringComparer.Ordinal);
+        var types = new Dictionary<string, TypeInMetadata>(StringComparer.Ordinal);
         foreach (var file in Directory.EnumerateFiles(Path.GetDirectoryName(assembly)!, "*.dll"))
         {
             var reader = Read(file);
@@ -52,7 +52,7 @@ internal static class CoreCompiledRule
     }
 
     private static IEnumerable<string> TypeFaults(
-        MetadataReader reader, TypeDefinitionHandle handle, Dictionary<string, Type> types)
+        MetadataReader reader, TypeDefinitionHandle handle, Dictionary<string, TypeInMetadata> types)
     {
         var name = FullName(reader, handle);
         var outer = handle;
@@ -77,10 +77,10 @@ internal static class CoreCompiledRule
     }
 
     /// <summary>The names of the base types and interfaces of a type, direct or not.</summary>
-    private static HashSet<string> Ancestors(Type type, Dictionary<string, Type> types)
+    private static HashSet<string> Ancestors(TypeInMetadata type, Dictionary<string, TypeInMetadata> types)
     {
         var found = new HashSet<string>(StringComparer.Ordinal);
-        var left = new Stack<Type>([type]);
+        var left = new Stack<TypeInMetadata>([type]);
         while (left.TryPop(out var current))
         {
             var (reader, definition) = current;

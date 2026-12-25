@@ -41,6 +41,7 @@ public sealed class ReferenceRuleTests : IDisposable
     [Theory]
     [InlineData("Avalonia")]
     [InlineData("avalonia.Desktop")]
+    [InlineData("Semi.Avalonia")]
     public void An_Avalonia_package_outside_a_yes_project_is_a_fault(string package)
     {
         Project("src/Electronic.Host", $"""<PackageReference Include="{package}" Version="12.2.1" />""");
