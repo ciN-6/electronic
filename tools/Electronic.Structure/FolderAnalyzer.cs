@@ -21,7 +21,9 @@ public sealed class FolderAnalyzer : DiagnosticAnalyzer
         "{0}; " + Advice,
         "Structure",
         DiagnosticSeverity.Error,
-        isEnabledByDefault: true);
+        isEnabledByDefault: true,
+        // Neither NoWarn, a #pragma nor an .editorconfig can silence it: a folder that sees another is not a style.
+        customTags: WellKnownDiagnosticTags.NotConfigurable);
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [Rule];
 

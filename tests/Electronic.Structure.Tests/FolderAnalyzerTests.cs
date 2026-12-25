@@ -67,8 +67,8 @@ public sealed class FolderAnalyzerTests
     [InlineData("int first = Make()[0];", 1)]
     public async Task An_unnamed_type_or_member_of_another_folder_is_a_fault(string statement, int expected)
     {
-        // Hidden.cs hands Rules what comes from Panels, with its own faults silenced: only the statement is left.
-        var faults = await Sources.Faults(("A.cs", $$"""
+        // Hidden.cs hands Rules what comes from Panels: its own faults are left out, and only the statement counts.
+        var faults = await Sources.FaultsIn("A.cs", ("A.cs", $$"""
             using static Core.Rules.Hidden;
             namespace Core.Rules
             {
@@ -81,7 +81,6 @@ public sealed class FolderAnalyzerTests
                 }
             }
             """), ("Hidden.cs", """
-            #pragma warning disable ELS0001
             namespace Core.Rules;
             static class Hidden
             {
@@ -227,5 +226,18 @@ public sealed class FolderAnalyzerTests
 
         Assert.Equal("ELS0001", diagnostic.Id);
         Assert.Equal(DiagnosticSeverity.Error, diagnostic.Severity);
+    }
+
+    [Theory]
+    [InlineData("#pragma warning disable ELS0001", false)]
+    [InlineData("#pragma warning disable", false)]
+    [InlineData("", true)]
+    public async Task The_rule_cannot_be_silenced(string line, bool noWarn)
+    {
+        var source = $"namespace Core.Rules;\n{line}\nclass A : Core.Panels.Shop;";
+
+        var diagnostic = Assert.Single(await Sources.Analyze(noWarn, ("A.cs", source)));
+
+        Assert.Equal(("ELS0001", false), (diagnostic.Id, diagnostic.IsSuppressed));
     }
 }

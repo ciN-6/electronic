@@ -30,7 +30,12 @@ internal static class Sources
         namespace Electronic.Contract { public interface IPart; }
         """;
 
-    public static async Task<ImmutableArray<Diagnostic>> Analyze(params (string Path, string Source)[] sources)
+    public static Task<ImmutableArray<Diagnostic>> Analyze(params (string Path, string Source)[] sources) =>
+        Analyze(noWarn: false, sources);
+
+    /// <param name="noWarn">Whether the compilation asks for <c>ELS0001</c> to be left out, as NoWarn does.</param>
+    public static async Task<ImmutableArray<Diagnostic>> Analyze(
+        bool noWarn, params (string Path, string Source)[] sources)
     {
         var platform = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!)
             .Split(Path.PathSeparator)
@@ -40,7 +45,9 @@ internal static class Sources
             sources.Append(("Others.cs", Others))
                 .Select(source => CSharpSyntaxTree.ParseText(source.Item2, path: source.Item1)),
             platform,
-            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+            new CSharpCompilationOptions(
+                OutputKind.DynamicallyLinkedLibrary,
+                specificDiagnosticOptions: noWarn ? [KeyValuePair.Create("ELS0001", ReportDiagnostic.Suppress)] : []));
 
         // A source that does not compile would prove nothing.
         var errors = compilation.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error);
@@ -53,6 +60,11 @@ internal static class Sources
 
     /// <summary>Each fault as "line: message".</summary>
     public static async Task<IEnumerable<string>> Faults(params (string Path, string Source)[] sources) =>
-        (await Analyze(sources))
-            .Select(d => $"{d.Location.GetLineSpan().StartLinePosition.Line + 1}: {d.GetMessage()}");
+        (await Analyze(sources)).Select(Said);
+
+    /// <summary>As <see cref="Faults"/>, for those of one file.</summary>
+    public static async Task<IEnumerable<string>> FaultsIn(string file, params (string Path, string Source)[] sources) =>
+        (await Analyze(sources)).Where(d => d.Location.SourceTree?.FilePath == file).Select(Said);
+
+    private static string Said(Diagnostic d) => $"{d.Location.GetLineSpan().StartLinePosition.Line + 1}: {d.GetMessage()}";
 }
