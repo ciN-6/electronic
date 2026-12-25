@@ -196,7 +196,7 @@ A panel of the desktop that shows the instruction set of one processor the playe
 _Avoid_: Opcode table, instruction reference, cheat sheet
 
 **Datasheet**:
-A panel of the desktop that shows one part the player knows: there is at most one for each part, which the player opens from the Datasheet menu of the top bar or from the part wherever it appears, and closes like any panel: what the game draws from the part's data (its pinout, its pins, its grades and what sets them apart) and, when the part's mod wrote one, a text per language like an explanation's. Every part has one, even with no text. The parts the player knows are those a tech of the career put on sale and those in one of its builds or its inventory; in the sandbox, every part. Which Datasheets are open, and where, is kept with the career.
+A panel of the desktop that shows one part the player knows: there is at most one for each part, which the player opens from the Datasheet menu of the top bar or from the part wherever it appears, and closes like any panel: what the game draws from the part's data (its pinout, its pins, its grades and what sets them apart) and, when the part's mod wrote one, a text per language like an explanation's. Every part has one, even with no text. The parts the player knows are those a tech of the career put on sale and those in one of its builds or its inventory. Which Datasheets are open, and where, is kept with the career.
 _Avoid_: Tech sheet, part sheet, spec sheet
 
 **Control**:
@@ -396,8 +396,12 @@ _Avoid_: Client, NPC
 A customer's request for one or more products, such as a display that shows a given message or a logger that reads a sensor at a given rate, with a price. It is checked by running its validation on the product at delivery: the customer gives a verdict and explains the gaps between what was asked and what came back, never the cause. Each failed delivery lowers the profit, never below zero. It never expires and can be dropped at no cost.
 _Avoid_: Mission, quest, contract
 
+**Price**:
+What one copy of a part costs, at its grade. It belongs to the part, as its name does, whatever the player owns and whether or not the game mode has anything to buy.
+_Avoid_: Cost, value, money
+
 **Money**:
-What parts cost: those put into a product, those that replace a burnt-out part, and equipment. Each tech pays a sum once, when it unlocks, meant to buy what its explanation has the player place, and customers pay it for orders; it can go negative, so the player is never stuck, and the next payment clears the debt first. A better grade of equipment is never needed, so it can only be bought out of a positive balance.
+What the player owns and spends, at the price of each part: those put into a product, those that replace a burnt-out part, and equipment. Each tech pays a sum once, when it unlocks, meant to buy what its explanation has the player place, and customers pay it for orders; it can go negative, so the player is never stuck, and the next payment clears the debt first. A better grade of equipment is never needed, so it can only be bought out of a positive balance.
 _Avoid_: Credits, coins, gold
 
 **Shop**:
@@ -412,13 +416,17 @@ _Avoid_: Filter box, find
 The panel of the desktop the player last clicked or typed in, even on its background or on its tab: the one the keyboard shortcuts that belong to a panel act on, such as Ctrl+F (Cmd+F on macOS), which puts the cursor in the Shop's or the Inventory's search field with its text selected, or opens the Assembly's search in the Editor. Several panels are on screen at once, so the keyboard focus alone does not tell it: a click on a panel's background gives it no focus. A click on the workbench leaves no panel active, and a panel whose tab is no longer shown is no longer the active one. A panel with nothing to search, such as the Console, the Datasheet or the Editor in hex, does nothing for the shortcut; nor does a modal window, which lets no shortcut through. It is not saved with the career.
 _Avoid_: Focused panel, selected panel, current panel
 
-**Sandbox**:
-A separate game mode, a career of its own, where parts are free and there are no records and no orders.
-_Avoid_: Free mode, creative mode
-
 **Mod**:
-A package that adds to the host, changes what other mods brought or takes things out of it: parts with their grades, panels, game modes, validations, techs. The game itself is a set of mods, and nothing in them works in a way another mod could not. Each career chooses its mods; whatever a mod took away or a missing mod brought stays in the career, unused, until it comes back.
+A package that adds to the host, changes what other mods brought or takes things out of it: parts with their grades, panels, game modes, validations, techs. The game itself is one, the `core` mod, and nothing in it works in a way another mod could not. Each career chooses its mods; whatever a mod took away or a missing mod brought stays in the career, unused, until it comes back.
 _Avoid_: Plugin, addon, extension, DLC
+
+**Load order**:
+The order in which the mods are loaded, which decides whose override wins: the last one. The modder chooses it, by naming the mods theirs needs or comes after; the player does not change it.
+_Avoid_: Priority, rank
+
+**Override**:
+What a mod changes in something a mod loaded before it brought: the whole of it, or only some of its fields, such as the price of a part, leaving the others as they were.
+_Avoid_: Patch, replacement, conflict
 
 **Host**:
 The program that loads the mods and owns what every game needs: the build, the workbench, the simulation, the logic thread, the save and the interface around them. It knows no mod by name, and with none it opens an empty workbench.
@@ -433,5 +441,5 @@ A named list that a contract opens and that mods add items to, in code or with d
 _Avoid_: Hook, registry, slot
 
 **Game mode**:
-What sets the rules of a game the player has going: which parts are available, what is allowed, what is won. A mod provides it; the Sandbox is one.
+What sets the rules of a game the player has going: which parts are available, what is allowed, what is won. A mod provides it; the Career is one.
 _Avoid_: Ruleset, scenario
