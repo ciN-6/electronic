@@ -4,7 +4,7 @@ Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all o
 
 ## Conventions
 
-- **Create an issue**: `gh issue create --title "..." --body "..."`. Use a heredoc for multi-line bodies.
+- **Create an issue**: `gh issue create --title "..." --body "..."`. Use a heredoc for multi-line bodies. Then add it to the board: see **Project board**.
 - **Read an issue**: `gh issue view <number> --json title,body,labels,comments` (`--comments` alone prints the comments without the body).
 - **List issues**: `gh issue list --state open --json number,title,body,labels,comments --jq '[.[] | {number, title, body, labels: [.labels[].name], comments: [.comments[].body]}]'` with appropriate `--label` and `--state` filters.
 - **Comment on an issue**: `gh issue comment <number> --body "..."`
@@ -12,6 +12,24 @@ Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all o
 - **Close**: `gh issue close <number> --comment "..."`, only for an issue whose resolution changes no file. When it does, the merge closes the issue: see **Resolve** below.
 
 Infer the repo from `git remote -v`; `gh` does this automatically when run inside a clone.
+
+## Project board
+
+Every issue of this repo is on the author's [project 5](https://github.com/users/ciN-6/projects/5), owner `ciN-6`. The board is shared with V1 (`6502-builder`): touch only the items of this repo.
+
+- **Add an issue**, right after creating it: `gh project item-add 5 --owner ciN-6 --url <issue-url>`. *Why:* nothing guarantees that the board picks up this repo's issues by itself. Adding an issue that is already there changes nothing.
+- **Status** is `Todo`, `In progress` or `Done`. Set `In progress` when work on the issue starts:
+
+  ```sh
+  item=$(gh project item-add 5 --owner ciN-6 --url <issue-url> --format json --jq .id)
+  gh project item-edit --project-id PVT_kwHOAKbQhM4BvpBz --id "$item" \
+    --field-id PVTSSF_lAHOAKbQhM4BvpBzzhtofcY --single-select-option-id 47fc9ee4
+  ```
+
+  Option ids: `Todo` `f75ad846`, `In progress` `47fc9ee4`, `Done` `98236657`.
+- **Never set `Done` by hand**: the board's workflows link it to closing the issue, and an issue closes only as **Resolve** says.
+- **Triage roles stay labels**: the board's status does not replace them.
+- **List this repo's items**: `gh project item-list 5 --owner ciN-6 --limit 1000 --format json --jq '.items[] | select(.content.repository=="ciN-6/electronic") | "\(.status) #\(.content.number) \(.title)"'`.
 
 ## Pull requests as a triage surface
 
@@ -27,7 +45,7 @@ GitHub shares one number space across issues and PRs, so a bare `#42` may be eit
 
 ## When a skill says "publish to the issue tracker"
 
-Create a GitHub issue.
+Create a GitHub issue and add it to the board.
 
 ## When a skill says "fetch the relevant ticket"
 
@@ -48,7 +66,7 @@ Used by `/wayfinder`. The **map** is a single issue with **child** issues as tic
   ```
 
   Without sub-issues, scope `gh issue list --state open` to the map's task list and read the `Blocked by` line.
-- **Claim**: `gh issue edit <n> --add-assignee @me`, the session's first write.
+- **Claim**: `gh issue edit <n> --add-assignee @me`, the session's first write; then set its board status to `In progress`.
 - **Resolve**: the ticket closes only once its work is on `main`, so an open ticket is the only tracking unmerged work needs.
   1. `gh issue comment <n> --body "<answer>"`.
   2. If the resolution changes files (`CONTEXT.md`, an ADR, research notes), open the PR with `Closes #<n>` in its body and merge it: the merge closes the ticket. Otherwise `gh issue close <n>`.

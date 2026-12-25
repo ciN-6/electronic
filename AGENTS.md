@@ -28,7 +28,7 @@ Each rule says why. There is no code yet: the tests and the determinism analyzer
 
 ### Issue tracker
 
-Issues live in this repo's GitHub Issues, managed with the `gh` CLI. See `Docs/agents/issue-tracker.md`.
+Issues live in this repo's GitHub Issues, managed with the `gh` CLI, and every issue goes on the [project board](https://github.com/users/ciN-6/projects/5). See `Docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
