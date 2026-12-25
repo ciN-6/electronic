@@ -1,6 +1,6 @@
 # Electronic
 
-An electronics workbench that accepts mods, and the game made of mods that runs on it: the player builds a 6502 computer on a breadboard and programs it, advancing through a tech tree. `Docs/scenarios.md` is the source material for what there is to learn and build.
+An electronics workbench that accepts mods, and the game made of mods that runs on it: the player builds a 6502 computer on a breadboard and programs it, advancing through a tech tree. `Docs/Spec/scenarios.md` is the source material for what there is to learn and build.
 
 ## Language
 

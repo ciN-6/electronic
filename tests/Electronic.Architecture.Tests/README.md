@@ -1,6 +1,6 @@
 # Electronic.Architecture.Tests
 
-The rules on where each kind of object goes (`Docs/v2.md`, "Projects and dependencies").
+The rules on where each kind of object goes (`Docs/Spec/v2.md`, "Projects and dependencies").
 
 **Goes here**
 
