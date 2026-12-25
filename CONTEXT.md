@@ -345,8 +345,12 @@ A place on a part where a pin or the end of a wire plugs in, such as one of a br
 _Avoid_: Socket, slot, contact, tie point
 
 **Pin**:
-One of the legs a part plugs in by, into a hole or onto another part. Each has a number, from 1, and a name, such as RESB or PB0, that is never translated. The workbench writes a part's pin names beside its pins once it is drawn large enough to read them, and names the pin under the pointer at any size; a part whose pins only have numbers, such as a resistor, shows none. A group of pins a chip names together, such as the 65C22's port B, is not a pin.
+One of the legs a part plugs in by, into a hole or onto another part. Each has a number, from 1, and a name, such as RESB or PB0, that is never translated. The workbench writes a part's pin names beside its pins once it is drawn large enough to read them, and names the pin under the pointer at any size; a part whose pins only have numbers, such as a resistor, shows none. A group of pins a chip names together, such as the 65C22's port B, is not a pin but a **pin group**.
 _Avoid_: Port, broche
+
+**Pin group**:
+Pins of a chip that it reads or drives as one number, such as its address, its data or the 65C22's port B. The chip declares it; the player still wires each pin on its own.
+_Avoid_: Bus, port, word
 
 **Bend**:
 A point the player makes a wire pass through between its two ends, to choose the path it takes. A wire with none goes from one end to the other with a little slack. Bends are part of the build.
