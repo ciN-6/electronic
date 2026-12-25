@@ -23,10 +23,39 @@ Ryzen 7 5800X, one thread, Release, .NET 10, median of 3 runs of 1 s, one versio
 
 ## What it says
 
-1. **Solving every net does not come near real time**, even in its lightest form. The prototype is not tuned; a tenfold gain, which nothing here proves, would still leave wire inductance at about 44 kHz.
+1. **Solving every net at every edge does not come near real time**, even in its lightest form ([replaying edges](#replayed-edges) does). The prototype is not tuned; a tenfold gain, which nothing here proves, would still leave wire inductance at about 44 kHz.
 2. **Real supplies are the step that costs most.** They join every net into one group of 233 unknowns, so nothing can sleep while the clock runs. They are also what would make ground bounce come out of the calculation.
 3. **The shortcut reaches about 1 MHz, but only while the analog parts are quiet.** Three unknowns and two diodes that switch on every cycle bring it from 917 to 29 kHz. Fast analog parts are the real difficulty, whichever way is chosen.
 4. **The shortcut allocated nothing in the loop.** Each digital net's delay was measured once by the solver, when the circuit was compiled.
+
+## Replayed edges
+
+Same branch, commit `d0091ad`, in C#. An edge on a net that starts from rest always gives the same curve. So the solver computes it once, until the net is at rest, and it is replayed afterwards: threshold crossings, pin by pin, and voltages. When an edge comes before the net is at rest, the solver starts from the exact state at that moment, and that continuation is remembered too.
+
+Every net has its wire inductance, supplies are ideal, and the 8 LEDs are included.
+
+| Version | Speed |
+|---|---|
+| Digital nets skip the solver | 935 kHz (905 to 969) |
+| **Replayed edges** | **647 kHz** (610 to 655) |
+| Replayed edges, 0.4 uH between pins | 624 kHz (571 to 658) |
+| Every net solved at every edge | 4.4 kHz |
+
+Median of 9 runs of 0.6 s, alternating, except the last line (5 runs of 0.8 s).
+
+- **About 145 times faster than solving every edge, for the same physics.**
+- **The same events.** Over 500 cycles, the 11 311 threshold crossings match those of the full solver, one for one, within 0.2 ps with 10 mV steps. No wrong bus cycle.
+- **The same voltages, within the solver's own error.** Widest gap 0.9 mV with ordinary wires. With 0.4 uH it is 25 mV with 10 mV steps and falls to 1.5 mV with 0.1 mV steps (120 cycles).
+- **A small cache.** 230 curves and 0.7 MB for the whole computer, reached in the first 0.4 s and unchanged after 750 000 cycles. 99.998 % of edges were replayed.
+- **Precision is free once the curves are known:** 1 mV steps run as fast as 10 mV steps.
+- Nothing is allocated once the curves are known.
+
+What it does not cover:
+
+- **Real supplies.** They join every net into one group that is never at rest, so its curves should hardly ever repeat. Not tried.
+- **Analog parts with a slow state**, such as a charge pump, whose starting voltage changes on every cycle. Not tried.
+- **Edges that cut a curve at an arbitrary moment**, such as two clocks with no relation between them on one net. Each cut would be a new curve; the cache needs a limit and a way back to the solver.
+- One program only, a short loop.
 
 ## The solver in C++
 
