@@ -1,6 +1,7 @@
 name: CI
 
-# No path filter: these checks are meant to be required, and a required check that a filter leaves out blocks the merge.
+# No path filter here: these checks are meant to be required, and a required check that a filter leaves out blocks the
+# merge. The jobs always run, and skip their steps when no code changed.
 on:
   pull_request:
   push:
@@ -19,8 +20,24 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-dotnet@v6
+        with:
+          fetch-depth: 0
+      # Not code: Docs/, the Markdown at the root and the README.md files. Any other file is, so that a new kind of file
+      # is tested by default. HEAD^1 is the base of a pull request, since its merge commit is what is checked out.
+      - name: Look for changed code
+        id: code
+        shell: bash
+        env:
+          BASE: ${{ github.event_name == 'push' && github.event.before || 'HEAD^1' }}
+        run: |
+          files=$(git diff --name-only --no-renames "$BASE" HEAD -- . ':(exclude)Docs' ':(exclude,glob)*.md' ':(exclude,glob)**/README.md')
+          echo "${files:-No code changed: nothing to build or test.}"
+          echo "changed=${files:+true}" >> "$GITHUB_OUTPUT"
+      - if: steps.code.outputs.changed
+        uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
-      - run: dotnet build
-      - run: dotnet test --no-build
+      - if: steps.code.outputs.changed
+        run: dotnet build
+      - if: steps.code.outputs.changed
+        run: dotnet test --no-build
