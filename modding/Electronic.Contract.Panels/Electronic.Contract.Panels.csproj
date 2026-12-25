@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="../Electronic.Contract/Electronic.Contract.csproj" />
+    <PackageReference Include="Avalonia" Version="12.2.1" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,23 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Electronic.Simulation/Electronic.Simulation.csproj" />
+    <Project Path="src/Electronic.Host/Electronic.Host.csproj" />
+    <Project Path="src/Electronic.App/Electronic.App.csproj" />
+  </Folder>
+  <Folder Name="/modding/">
+    <Project Path="modding/Electronic.Contract/Electronic.Contract.csproj" />
+    <Project Path="modding/Electronic.Contract.Panels/Electronic.Contract.Panels.csproj" />
+    <Project Path="modding/Electronic.Contract.Testing/Electronic.Contract.Testing.csproj" />
+    <Project Path="modding/Electronic.Analyzers/Electronic.Analyzers.csproj" />
+  </Folder>
+  <Folder Name="/mods/core/">
+    <Project Path="mods/core/Core.Contract/Core.Contract.csproj" />
+    <Project Path="mods/core/Core/Core.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/Electronic.Structure/Electronic.Structure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Electronic.Architecture.Tests/Electronic.Architecture.Tests.csproj" />
+  </Folder>
+</Solution>
