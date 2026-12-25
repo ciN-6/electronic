@@ -18,9 +18,8 @@ internal sealed class DigitalNets
     private readonly Timeline _time;
 
     // By word: the nets settled together, those settled alone, what their resistors pull them to with no output, and those
-    // that nothing holds.
-    private readonly ulong[] _together, _alone, _pullOne, _pullZero, _floating;
-    private readonly bool[] _isDirty;
+    // whose drivers changed.
+    private readonly ulong[] _together, _alone, _pullOne, _pullZero, _changed;
     private readonly int[] _dirty;
     private int _dirtyCount;
 
@@ -34,8 +33,7 @@ internal sealed class DigitalNets
         _alone = new ulong[words];
         _pullOne = new ulong[words];
         _pullZero = new ulong[words];
-        _floating = new ulong[words];
-        _isDirty = new bool[words];
+        _changed = new ulong[words];
         _dirty = new int[words];
     }
 
@@ -200,14 +198,10 @@ internal sealed class DigitalNets
         else view.Release(_time.Now);
     }
 
-    /// <summary>
-    /// Sets the bit of a net from its views: clean when every powered reader reads the same defined level. Also notes whether
-    /// nothing holds it.
-    /// </summary>
+    /// <summary>Sets the bit of a net from its views: clean when every powered reader reads the same defined level.</summary>
     public void UpdateBits(Net net)
     {
         var host = net.Host;
-        var isFloating = !host.IsHeld;
         var level = View.Undefined;
         var agree = host.IsHeld;
         var read = false;
@@ -216,7 +210,6 @@ internal sealed class DigitalNets
         {
             var chip = pins[i].Group.Chip;
             var view = pins[i].View;
-            isFloating &= !view.IsHeld;
             if (!chip.IsOn) continue;
             var thresholds = chip.Part.Data.Thresholds;
             var seen = view.IsHeld ? view.LevelAt(_time.Now, thresholds.LowVolts, thresholds.HighVolts) : View.Undefined;
@@ -234,9 +227,7 @@ internal sealed class DigitalNets
         var (word, mask) = (net.Word, net.Mask);
         bits.Apart[word] = agree ? bits.Apart[word] & ~mask : bits.Apart[word] | mask;
         bits.Level[word] = agree && level == View.High ? bits.Level[word] | mask : bits.Level[word] & ~mask;
-        _floating[word] = isFloating ? _floating[word] | mask : _floating[word] & ~mask;
     }
-
     /// <summary>
     /// Before a net stops being driven or the rails change: the word-parallel path keeps no voltage, so the one the net has now
     /// is worked out, to be what it keeps.
@@ -247,17 +238,18 @@ internal sealed class DigitalNets
             ResolveViews(net);
     }
 
-    public void MarkDirty(int word)
+    /// <summary>What drives the net has changed: it is settled with the next <see cref="Settle()"/>.</summary>
+    public void MarkDirty(Net net)
     {
-        if (_isDirty[word]) return;
-        _isDirty[word] = true;
-        _dirty[_dirtyCount++] = word;
+        var word = net.Word;
+        if (_changed[word] == 0) _dirty[_dirtyCount++] = word;
+        _changed[word] |= net.Mask;
     }
 
     public void ClearDirty()
     {
         for (var i = 0; i < _dirtyCount; i++)
-            _isDirty[_dirty[i]] = false;
+            _changed[_dirty[i]] = 0;
         _dirtyCount = 0;
     }
 
@@ -280,9 +272,8 @@ internal sealed class DigitalNets
 
         var bits = _circuit.Bits;
         var driven = ones | zeros;
-        var pulled = _pullOne[word] | _pullZero[word];
-        var clean = (driven & ~(ones & zeros)) | (~driven & pulled);
-        var fast = _together[word] & clean & ~bits.Apart[word];
+        var clean = (driven & ~(ones & zeros)) | (~driven & (_pullOne[word] | _pullZero[word]));
+        var fast = _changed[word] & _together[word] & clean & ~bits.Apart[word];
         var level = ones | (~driven & _pullOne[word]);
 
         // Clean before and after: what changed is one XOR.
@@ -301,7 +292,7 @@ internal sealed class DigitalNets
             }
         }
 
-        var rest = (_together[word] | _alone[word]) & ~fast & ~(_floating[word] & ~driven & ~pulled);
+        var rest = _changed[word] & (_together[word] | _alone[word]) & ~fast;
         while (rest != 0)
         {
             var bit = BitOperations.TrailingZeroCount(rest);

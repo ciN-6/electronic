@@ -172,7 +172,7 @@ internal sealed class Stepper
 
     private void MarkDirty(Net net)
     {
-        if (net.Path is NetPath.Word or NetPath.Own) _digital.MarkDirty(net.Word);
+        if (net.Path is NetPath.Word or NetPath.Own) _digital.MarkDirty(net);
         else if (net.Path == NetPath.Solver) _groups.MarkDirty(net.Group);
     }
 
