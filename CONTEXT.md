@@ -441,7 +441,7 @@ The order in which the mods are loaded, which decides whose override wins: the l
 _Avoid_: Priority, rank
 
 **Override**:
-What a mod changes in something a mod loaded before it brought: the whole of it, or only some of its fields, such as the price of a part, leaving the others as they were.
+What a mod changes in something a mod loaded before it brought, by giving an item of the same kind with the same name: the whole of it, or only some of its fields, such as the price of a part, leaving the others as they were.
 _Avoid_: Patch, replacement, conflict
 
 **Host**:
@@ -449,7 +449,7 @@ What loads the mods and owns the build, the logic thread and the save. It knows 
 _Avoid_: Engine, core, platform, launcher
 
 **Contract**:
-The public types and rules a mod is written against, with a version of its own. The host has one; a mod that others build on has one too, apart from its private code.
+The public types and rules a mod is written against, with a version of its own, of which only a major one breaks the mods written against it. The host has one, and another for panels; a mod that others build on has one too, apart from its private code.
 _Avoid_: API, SDK, interface
 
 **Extension point**:
