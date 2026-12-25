@@ -1,0 +1,4 @@
+# A panel only shows: nothing it does changes the result of a run, so the determinism analyzer leaves it alone.
+[Panels/**.cs]
+dotnet_diagnostic.ELD0001.severity = none
+dotnet_diagnostic.ELD0002.severity = none

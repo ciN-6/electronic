@@ -1,0 +1,54 @@
+// What parts and the engine must not use, read by the determinism analyzer (ELD0001).
+// One documentation ID per line (T: type, M: method, P: property, F: field, E: event, N: namespace
+// and its child namespaces), then ";" and the reason, which names what to use instead.
+// The most specific entry wins, here or in AllowedSymbols.txt.
+
+// Unseeded randomness
+T:System.Random; use the random source drawn from the seed (Pins.Random in a chip)
+T:System.Security.Cryptography.RandomNumberGenerator; use the random source drawn from the seed (Pins.Random in a chip)
+M:System.Guid.NewGuid; use the random source drawn from the seed (Pins.Random in a chip)
+M:System.Guid.CreateVersion7; use the random source drawn from the seed (Pins.Random in a chip)
+M:System.Guid.CreateVersion7(System.DateTimeOffset); use the random source drawn from the seed (Pins.Random in a chip)
+// Hash codes seeded anew by every process: the same build would iterate a hashed collection in another order.
+T:System.HashCode; its seed changes with every process: combine the values by hand
+M:System.String.GetHashCode; string hash codes change with every process: hash the characters by hand
+M:System.String.GetHashCode(System.StringComparison); string hash codes change with every process: hash the characters by hand
+M:System.String.GetHashCode(System.ReadOnlySpan{System.Char}); string hash codes change with every process: hash the characters by hand
+M:System.String.GetHashCode(System.ReadOnlySpan{System.Char},System.StringComparison); string hash codes change with every process: hash the characters by hand
+
+// Wall-clock time
+P:System.DateTime.Now; use simulated time (Pins.Now in a chip)
+P:System.DateTime.UtcNow; use simulated time (Pins.Now in a chip)
+P:System.DateTime.Today; use simulated time (Pins.Now in a chip)
+P:System.DateTimeOffset.Now; use simulated time (Pins.Now in a chip)
+P:System.DateTimeOffset.UtcNow; use simulated time (Pins.Now in a chip)
+P:System.Environment.TickCount; use simulated time (Pins.Now in a chip)
+P:System.Environment.TickCount64; use simulated time (Pins.Now in a chip)
+T:System.Diagnostics.Stopwatch; use simulated time (Pins.Now in a chip)
+P:System.TimeProvider.System; use simulated time (Pins.Now in a chip)
+
+// Files, the console and the process: exceptions that touch no disk are in AllowedSymbols.txt.
+N:System.IO; parts and the engine touch no files: a part's data comes through the contract
+T:System.Console; parts and the engine write to no process console: an instrument shows what it measured through its reading
+T:System.Environment; the process and its machine differ from one run to the next: settings come through the contract
+T:System.Diagnostics.Process; the process and its machine differ from one run to the next: settings come through the contract
+
+// Network
+N:System.Net; parts and the engine use no network
+
+// Threads: exceptions are in AllowedSymbols.txt.
+N:System.Threading; parts and the engine run on the logic thread only: to act later, ask to be woken (Pins.WakeIn in a chip)
+N:System.Timers; parts and the engine run on the logic thread only: to act later, ask to be woken (Pins.WakeIn in a chip)
+T:System.ThreadStaticAttribute; parts and the engine run on the logic thread only: keep the state in an instance
+
+// Ways around the checks above
+N:System.Reflection; reflection gets around the determinism checks: go through the contract
+M:System.Type.GetType(System.String); reflection gets around the determinism checks: go through the contract
+M:System.Type.GetType(System.String,System.Boolean); reflection gets around the determinism checks: go through the contract
+M:System.Type.GetType(System.String,System.Boolean,System.Boolean); reflection gets around the determinism checks: go through the contract
+T:System.Activator; reflection gets around the determinism checks: go through the contract
+T:System.Runtime.InteropServices.DllImportAttribute; native code gets around the determinism checks: go through the contract
+T:System.Runtime.InteropServices.LibraryImportAttribute; native code gets around the determinism checks: go through the contract
+T:System.Runtime.InteropServices.NativeLibrary; native code gets around the determinism checks: go through the contract
+T:System.GC; the garbage collector belongs to the program: the simulation loop allocates nothing
+T:System.AppDomain; the process and its machine differ from one run to the next: settings come through the contract

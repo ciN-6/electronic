@@ -17,7 +17,8 @@ public sealed class WallClockRuleTests : IDisposable
     {
         Assert.All(WallClockRule.Allowed, allowed =>
         {
-            Assert.True(File.Exists(Path.Combine(Repository.Root, allowed.Path)), allowed.Path);
+            var path = Path.Combine(Repository.Root, allowed.Path);
+            Assert.True(allowed.Path.EndsWith('/') ? Directory.Exists(path) : File.Exists(path), allowed.Path);
             Assert.NotEmpty(allowed.Reason);
         });
     }
@@ -43,10 +44,19 @@ public sealed class WallClockRuleTests : IDisposable
     }
 
     [Fact]
+    public void The_tests_of_the_analyzer_may_name_the_banned_members()
+    {
+        _repository.Write("tests/Electronic.Analyzers.Tests/SymbolListTests.cs", "Thread.Sleep(1);");
+        _repository.Write("tests/Electronic.Analyzers.Tests.Other/SomeTests.cs", "Thread.Sleep(1);");
+
+        Assert.StartsWith("tests/Electronic.Analyzers.Tests.Other/", Assert.Single(Faults()));
+    }
+
+    [Fact]
     public void The_files_of_the_rule_build_outputs_and_the_program_are_not_read()
     {
         foreach (var (path, _) in WallClockRule.Allowed)
-            _repository.Write(path, "Thread.Sleep(1);");
+            _repository.Write(path.EndsWith('/') ? path + "SomeTests.cs" : path, "Thread.Sleep(1);");
         _repository.Write("tests/Some.Tests/obj/Generated.cs", "Thread.Sleep(1);");
         _repository.Write("src/Electronic.Host/LogicThread.cs", "Thread.Sleep(1);");
 

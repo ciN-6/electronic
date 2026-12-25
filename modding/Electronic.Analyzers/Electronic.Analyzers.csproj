@@ -5,7 +5,19 @@
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>
     <LangVersion>latest</LangVersion>
+    <IsRoslynComponent>true</IsRoslynComponent>
+    <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The lists live inside the DLL: a mod gets them with the analyzer and cannot edit them. -->
+    <EmbeddedResource Include="BannedSymbols.txt" LogicalName="Electronic.Analyzers.BannedSymbols.txt" />
+    <EmbeddedResource Include="AllowedSymbols.txt" LogicalName="Electronic.Analyzers.AllowedSymbols.txt" />
+    <!-- Release tracking of the diagnostic ids (RS2008). -->
+    <AdditionalFiles Include="AnalyzerReleases.Shipped.md" />
+    <AdditionalFiles Include="AnalyzerReleases.Unshipped.md" />
+    <InternalsVisibleTo Include="Electronic.Analyzers.Tests" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.0.0" PrivateAssets="all" />

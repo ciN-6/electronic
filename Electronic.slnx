@@ -28,11 +28,15 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Core.Tests/Core.Tests.csproj" />
+    <Project Path="tests/Electronic.Allocation.Tests/Electronic.Allocation.Tests.csproj" />
+    <Project Path="tests/Electronic.Analyzers.Tests/Electronic.Analyzers.Tests.csproj" />
     <Project Path="tests/Electronic.App.Tests/Electronic.App.Tests.csproj" />
     <Project Path="tests/Electronic.Architecture.Tests/Electronic.Architecture.Tests.csproj" />
+    <Project Path="tests/Electronic.Contract.Testing.Tests/Electronic.Contract.Testing.Tests.csproj" />
     <Project Path="tests/Electronic.Contract.Tests/Electronic.Contract.Tests.csproj" />
     <Project Path="tests/Electronic.Host.Tests/Electronic.Host.Tests.csproj" />
     <Project Path="tests/Electronic.Integration.Tests/Electronic.Integration.Tests.csproj" />
+    <Project Path="tests/Electronic.Simulation.Tests/Electronic.Simulation.Tests.csproj" />
     <Project Path="tests/Electronic.Structure.Tests/Electronic.Structure.Tests.csproj" />
   </Folder>
 </Solution>

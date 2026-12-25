@@ -13,6 +13,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Checked by exactly what checks any mod: the analyzer runs on it, not as a library. Panels/ is exempt (.editorconfig). -->
+    <ProjectReference Include="../../../modding/Electronic.Analyzers/Electronic.Analyzers.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
     <!-- Fails the build when a folder sees another. Never shipped. -->
     <ProjectReference Include="../../../tools/Electronic.Structure/Electronic.Structure.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>

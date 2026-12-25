@@ -1,0 +1,15 @@
+// Exceptions to BannedSymbols.txt, read by the determinism analyzer: symbols inside a banned
+// namespace or type that parts and the engine may use. Same format, no reason.
+
+// Threads: a cancellation token starts no thread.
+T:System.Threading.CancellationToken
+
+// Files: streams in memory and the exceptions of reading them touch no disk.
+T:System.IO.Stream
+T:System.IO.MemoryStream
+T:System.IO.BinaryReader
+T:System.IO.BinaryWriter
+T:System.IO.SeekOrigin
+T:System.IO.IOException
+T:System.IO.EndOfStreamException
+T:System.IO.InvalidDataException

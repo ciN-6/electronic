@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- A Microsoft Testing Platform executable. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3.mtp-v2" Version="3.2.2" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The bench is held to the engine: BenchAgreementTests. -->
+    <ProjectReference Include="../../modding/Electronic.Contract.Testing/Electronic.Contract.Testing.csproj" />
+    <ProjectReference Include="../../src/Electronic.Simulation/Electronic.Simulation.csproj" />
+  </ItemGroup>
+
+</Project>
