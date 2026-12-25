@@ -32,7 +32,7 @@ Added for V2. `Docs/Spec/v2.md` gives the form of the manifest and of the folder
 - A mod's part costs what a game part costs; there is no slow path, so a mod can add a RAM, a VIA or a CPU.
 - A buggy or hostile mod can do anything the game can. An exception thrown by a mod's part switches its workbench off and names the mod, the part and the exception; an infinite loop hangs the game.
 - Assemblies are never unloaded, as unloading is cooperative and fragile. Each **playthrough** chooses its mods (ADR-0022).
-- Because mods may override any data of another mod, `core` included, and take content out, a playthrough can lose a part's definition or see its shape change. Everything unknown is kept unchanged and inert; a placed part that is unknown or whose shape no longer matches the one saved becomes a **ghost part**, and its workbench cannot be switched on until it is removed or its mod is back.
+- Because mods may override any data of another mod, `core` included, and take content out, a playthrough can lose a part's definition or see its shape change. Everything unknown is kept unchanged and inert; a placed part that is unknown, whose shape no longer matches the one saved, or that a missing mod brought or changed (ADR-0005) becomes a **ghost part**, and its workbench cannot be switched on until it is removed or its mod is back.
 - A refused mod's parts become ghost parts, and the mods that depend on it are refused too.
 - Two mods that take the same name for two different things replace one another. The mod screen shows it; nothing prevents it.
 - An id no longer says which mod brought an item, so a save must note it to name the mod that a ghost part or a game mode is missing.
