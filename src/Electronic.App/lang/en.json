@@ -116,6 +116,13 @@
   "build.refused.wire-ends-together": "A wire joins two different places.",
   "build.refused.part-not-free": "Remove first what hangs on {part}.",
   "build.refused.part-straddles": "{part} is also held elsewhere, so it cannot follow.",
+  "build.refused.no-such-control": "{part} has no control {control}.",
+  "build.refused.closed-position": "{part} does not open the position {value} of this control.",
+  "build.burnt.element": "{part} burnt out: too much current.",
+  "build.burnt.chip": "{part} burnt out: wrong voltage.",
+  "build.burnt.supply": "{part} burnt out: short circuit.",
   "logic.failed": "The playthrough is over: the logic stopped on {type}: {message} Nothing more can change.",
-  "logic.mode-failed": "The playthrough is over: the game mode of the mod {mod} failed with {type}: {message} Nothing more can change. Report it to its author."
+  "logic.mode-failed": "The playthrough is over: the game mode of the mod {mod} failed with {type}: {message} Nothing more can change. Report it to its author.",
+  "logic.part-failed": "The power is cut: {part}, of the mod {mod}, failed with {type}: {message} Report it to its author.",
+  "logic.part-failed-unknown": "The power is cut: {part} failed with {type}: {message}"
 }
