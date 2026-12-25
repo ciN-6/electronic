@@ -66,7 +66,7 @@ internal sealed class Rails
         var contacts = _circuit.Contacts;
         for (var i = 0; i < contacts.Length; i++)
             if (contacts[i].IsClosed)
-                _vertices.Union(contacts[i].First!.Index, contacts[i].Second!.Index);
+                _vertices.Union(contacts[i].First.Index, contacts[i].Second.Index);
 
         var nets = _circuit.Nets;
         for (var n = 0; n < nets.Length; n++)

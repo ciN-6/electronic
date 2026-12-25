@@ -30,11 +30,7 @@ internal static class CircuitCheck
             if (net < 0 || net >= netCount) throw Error(part, $"has pin {pin} on net {net}, which is none");
         }
 
-        var named = data.Resistors.SelectMany(r => new[] { r.FirstPin, r.SecondPin })
-            .Concat(data.OneWayElements.SelectMany(e => new[] { e.AnodePin, e.CathodePin }))
-            .Concat(data.Contacts.SelectMany(c => new[] { c.FirstPin, c.SecondPin }))
-            .Concat(data.Supplies.SelectMany(s => new[] { s.PlusPin, s.MinusPin }));
-        foreach (var pin in named)
+        foreach (var pin in data.NamedPins())
             if (!numbers.Contains(pin))
                 throw Error(part, $"joins pin {pin}, which it lacks");
 
@@ -51,6 +47,13 @@ internal static class CircuitCheck
         if (data.Pins.All(pin => pin.Kind != PinKind.Power)) throw Error(part, "has a chip and no power pin");
         if (data.Pins.All(pin => pin.Kind != PinKind.Ground)) throw Error(part, "has a chip and no ground pin");
     }
+
+    /// <summary>The pins the part's elements, contacts and supplies name.</summary>
+    public static IEnumerable<int> NamedPins(this ElectricalData data) =>
+        data.Resistors.SelectMany(r => new[] { r.FirstPin, r.SecondPin })
+            .Concat(data.OneWayElements.SelectMany(e => new[] { e.AnodePin, e.CathodePin }))
+            .Concat(data.Contacts.SelectMany(c => new[] { c.FirstPin, c.SecondPin }))
+            .Concat(data.Supplies.SelectMany(s => new[] { s.PlusPin, s.MinusPin }));
 
     private static ArgumentException Error(CircuitPart part, string what) => new($"Part {part.Id} {what}.");
 }

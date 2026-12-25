@@ -37,7 +37,7 @@ internal sealed class PartState
 /// <summary>How a resistance is taken into account, as the rails stand.</summary>
 internal enum ResistorRole
 {
-    /// <summary>A leg joined to nothing, or on the terminal of a supply that holds nothing.</summary>
+    /// <summary>Both legs on one net, or one on the terminal of a supply that holds nothing.</summary>
     Open,
 
     /// <summary>It pulls a digital net towards a rail.</summary>
@@ -64,7 +64,7 @@ internal sealed class ElementState(OneWayElementData data)
     public OneWayElementData Data => data;
     public readonly double Conductance = 1 / data.Ohms;
     public readonly ElementOverload? Overload = data.MaxAmperes is { } amperes ? new(amperes) : null;
-    public Net? Anode, Cathode;
+    public Net Anode = null!, Cathode = null!;
     public bool IsBurnt, IsOpen;
 
     /// <summary>Its solver group, −1 when open.</summary>
@@ -102,7 +102,7 @@ internal sealed class ElementState(OneWayElementData data)
 
 internal sealed class ContactState(PartState part, ContactData data)
 {
-    public Net? First, Second;
+    public Net First = null!, Second = null!;
 
     public bool IsClosed => part.Controls[data.Control] == data.ClosedAt;
 }

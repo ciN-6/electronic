@@ -76,8 +76,7 @@ internal sealed class SolverGroups
         for (var i = 0; i < elements.Length; i++)
         {
             var element = elements[i];
-            element.IsOpen = element.IsBurnt || element.Anode is null
-                || DigitalNets.IsDeadRail(element.Anode) || DigitalNets.IsDeadRail(element.Cathode!);
+            element.IsOpen = element.IsBurnt || DigitalNets.IsDeadRail(element.Anode) || DigitalNets.IsDeadRail(element.Cathode);
             element.Group = -1;
             if (!element.IsOpen) continue;
             element.IsOn = false;
@@ -104,7 +103,7 @@ internal sealed class SolverGroups
         var elements = _circuit.Elements;
         for (var i = 0; i < elements.Length; i++)
             if (!elements[i].IsOpen)
-                Union(NodeOf(elements[i].Anode!), NodeOf(elements[i].Cathode!));
+                Union(NodeOf(elements[i].Anode), NodeOf(elements[i].Cathode));
 
         for (var n = 0; n < nets.Length; n++)
         {
@@ -155,7 +154,7 @@ internal sealed class SolverGroups
         var elements = _circuit.Elements;
         for (var i = 0; i < elements.Length; i++)
             if (!elements[i].IsOpen)
-                elements[i].Group = GroupOfItem(elements[i].Anode!, elements[i].Cathode!);
+                elements[i].Group = GroupOfItem(elements[i].Anode, elements[i].Cathode);
 
         // A rail of the main island read from another island's ground: that island's group reads it.
         for (var n = 0; n < nets.Length; n++)

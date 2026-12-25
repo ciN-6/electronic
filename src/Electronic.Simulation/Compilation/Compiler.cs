@@ -36,7 +36,7 @@ internal static class Compiler
             Groups = groups,
             Resistors = [.. parts.SelectMany(part => part.Resistors)],
             Elements = [.. parts.SelectMany(part => part.Elements)],
-            Contacts = [.. parts.SelectMany(part => part.Contacts).Where(contact => contact.First is not null)],
+            Contacts = [.. parts.SelectMany(part => part.Contacts)],
             Supplies = [.. parts.SelectMany(part => part.Supplies)],
             Bits = layout.Bits,
             WordDrivers = layout.WordDrivers,
@@ -52,8 +52,9 @@ internal static class Compiler
     }
 
     /// <summary>
-    /// Gives each pin of a part its net. The pins of a chip and the terminals of a supply left unconnected get a net of their
-    /// own, so that a pin group is whole in memory and a supply holds its terminals.
+    /// Gives each pin of a part its net. A pin left unconnected gets a net of its own when a chip or anything in the part
+    /// names it: a pin group is then whole in memory, a supply holds its terminals, and two elements that meet on it pass
+    /// their current from one to the other.
     /// </summary>
     private static void Wire(PartState part, CircuitPart wired, List<Net> nets)
     {
@@ -61,10 +62,10 @@ internal static class Compiler
         foreach (var (pin, net) in wired.NetOfPin)
             netOfPin.Add(pin, nets[net]);
 
+        var named = part.Data.NamedPins().ToHashSet();
         foreach (var pin in part.Data.Pins)
         {
-            var needsNet = part.Chip is not null || part.Data.Supplies.Any(s => s.PlusPin == pin.Number || s.MinusPin == pin.Number);
-            if (!needsNet || netOfPin.ContainsKey(pin.Number)) continue;
+            if ((part.Chip is null && !named.Contains(pin.Number)) || netOfPin.ContainsKey(pin.Number)) continue;
             var net = NewNet(nets.Count);
             net.PrivatePart = part.Id;
             net.PrivatePin = pin.Number;
@@ -72,23 +73,23 @@ internal static class Compiler
             netOfPin.Add(pin.Number, net);
         }
 
-        Net? At(int pin) => netOfPin.GetValueOrDefault(pin);
-        part.PinNets = [.. part.Data.Pins.Select(pin => At(pin.Number))];
+        Net At(int pin) => netOfPin[pin];
+        part.PinNets = [.. part.Data.Pins.Select(pin => netOfPin.GetValueOrDefault(pin.Number))];
 
         foreach (var resistor in part.Resistors)
         {
-            (resistor.First, resistor.Second) = Pair(At(resistor.Data.FirstPin), At(resistor.Data.SecondPin));
-            if (resistor.First == resistor.Second) resistor.First = resistor.Second = null;
+            (resistor.First, resistor.Second) = (At(resistor.Data.FirstPin), At(resistor.Data.SecondPin));
+            if (resistor.First == resistor.Second) resistor.First = resistor.Second = null; // both legs on one net
         }
         foreach (var element in part.Elements)
-            (element.Anode, element.Cathode) = Pair(At(element.Data.AnodePin), At(element.Data.CathodePin));
+            (element.Anode, element.Cathode) = (At(element.Data.AnodePin), At(element.Data.CathodePin));
         for (var i = 0; i < part.Contacts.Length; i++)
         {
             var data = part.Data.Contacts[i];
-            (part.Contacts[i].First, part.Contacts[i].Second) = Pair(At(data.FirstPin), At(data.SecondPin));
+            (part.Contacts[i].First, part.Contacts[i].Second) = (At(data.FirstPin), At(data.SecondPin));
         }
         foreach (var supply in part.Supplies)
-            (supply.Plus, supply.Minus) = (At(supply.Data.PlusPin)!, At(supply.Data.MinusPin)!);
+            (supply.Plus, supply.Minus) = (At(supply.Data.PlusPin), At(supply.Data.MinusPin));
 
         if (part.Chip is not { } chip) return;
         chip.PowerNets = [.. part.Data.Pins.Where(pin => pin.Kind == PinKind.Power).Select(pin => netOfPin[pin.Number])];
@@ -109,8 +110,6 @@ internal static class Compiler
             net.HasSeveralGrounds |= net.Ground != ground;
         }
     }
-
-    private static (Net?, Net?) Pair(Net? first, Net? second) => first is null || second is null ? (null, null) : (first, second);
 
     private static void WireGroups(ChipState[] chips)
     {

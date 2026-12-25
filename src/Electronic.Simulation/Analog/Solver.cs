@@ -92,7 +92,7 @@ internal sealed class Solver
 
         foreach (var element in _groups.Elements(group))
             if (!element.IsBurnt) // burnt since the groups were made: open
-                Add(element.Anode!, element.Cathode!, element.Conductance, element.Data.ThresholdVolts, element.IsOn, null, element);
+                Add(element.Anode, element.Cathode, element.Conductance, element.Data.ThresholdVolts, element.IsOn, null, element);
 
         foreach (var view in _groups.Views(group))
             Map(view.Net, out _);

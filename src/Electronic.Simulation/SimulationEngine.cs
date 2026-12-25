@@ -123,7 +123,7 @@ public sealed class SimulationEngine
         for (var i = 0; i < contacts.Length; i++)
         {
             var data = part.Data.Contacts[i];
-            if (data.Control == control && contacts[i].First is not null
+            if (data.Control == control
                 && (value == data.ClosedAt || part.Controls[control] == data.ClosedAt))
                 stepper.NeedsRefresh = true;
         }

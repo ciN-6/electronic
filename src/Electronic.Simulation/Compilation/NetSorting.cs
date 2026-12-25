@@ -27,10 +27,10 @@ internal static class NetSorting
         }
         var first = parts.SelectMany(part => part.Supplies).FirstOrDefault();
 
-        foreach (var contact in parts.SelectMany(part => part.Contacts).Where(c => c.First is not null))
-            contact.First!.HasContact = contact.Second!.HasContact = true;
-        foreach (var element in parts.SelectMany(part => part.Elements).Where(e => e.Anode is not null))
-            element.Anode!.IsSolved = element.Cathode!.IsSolved = true;
+        foreach (var contact in parts.SelectMany(part => part.Contacts))
+            contact.First.HasContact = contact.Second.HasContact = true;
+        foreach (var element in parts.SelectMany(part => part.Elements))
+            element.Anode.IsSolved = element.Cathode.IsSolved = true;
 
         foreach (var net in nets)
         {
