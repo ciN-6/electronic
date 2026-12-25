@@ -12,7 +12,7 @@ internal sealed class FaultClock
     private long _since;
     private bool _active;
 
-    public long BurnsAt => _active ? _since + Limit - _sum : long.MaxValue;
+    public long BurnsAt => _active ? Timeline.After(_since, Limit - _sum) : Timeline.Never;
 
     /// <summary>Whether the fault is there from now on.</summary>
     public void Follow(bool active, long now)

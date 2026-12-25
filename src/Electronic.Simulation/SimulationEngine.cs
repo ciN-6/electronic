@@ -91,12 +91,12 @@ public sealed class SimulationEngine
         _stepper.RunFirst();
     }
 
-    /// <summary>Runs this long.</summary>
+    /// <summary>Runs this long, to 1 ns short of <see cref="long.MaxValue"/> at most: what would come later never does.</summary>
     public void Advance(long nanoseconds)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(nanoseconds);
         var stepper = Running();
-        var target = _time.Now + nanoseconds;
+        var target = Math.Min(Timeline.After(_time.Now, nanoseconds), Timeline.Never - 1);
         while (stepper.Fault is null)
         {
             var next = Math.Min(_time.Events.NextTime, stepper.NextBurn);
@@ -147,7 +147,7 @@ public sealed class SimulationEngine
             volts = isHeld ? View.Snap(volts) : state.Host.Volts;
         }
 
-        var level = !isHeld && _time.Now - state.Host.ReleasedAt >= View.Retention ? Level.Undefined
+        var level = !isHeld && _time.Now - View.Retention >= state.Host.ReleasedAt ? Level.Undefined
             : volts >= state.HighVolts ? Level.High
             : volts <= state.LowVolts ? Level.Low
             : Level.Undefined;

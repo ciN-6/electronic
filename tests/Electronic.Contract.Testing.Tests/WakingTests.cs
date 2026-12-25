@@ -251,6 +251,27 @@ public sealed class WakingTests
     }
 
     [Fact]
+    public void What_is_too_far_to_count_never_comes()
+    {
+        var wakes = new List<(long, bool)>();
+        var bench = new ChipTestBench(
+            new LambdaChip(_ => { }, (in Pins pins) =>
+            {
+                wakes.Add((pins.Now, pins.TimeIsUp));
+                if (pins.Control(0) == 1) pins.WakeIn(long.MaxValue);
+            }),
+            TestData.Gate, 1, 0);
+        bench.SetControl(0, 1);
+        wakes.Clear();
+
+        bench.Advance(long.MaxValue);
+        bench.SetControl(0, 2);
+
+        Assert.Equal([(long.MaxValue - 1, false)], wakes);
+        Assert.Equal(long.MaxValue - 1, bench.Now);
+    }
+
+    [Fact]
     public void A_control_wakes_the_chip_only_when_its_value_changes()
     {
         var bench = Watch(WakeOn.Never);

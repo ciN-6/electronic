@@ -161,13 +161,13 @@ internal sealed class ChipState : IPinDeclarations, IPinAccess
         if (!state.Landing.IsPending && value == state.Value && driven == state.Driven) return;
         state.PendingValue = value;
         state.PendingDriven = driven;
-        _time.Events.Schedule(state.Landing, _time.Now + after);
+        _time.Events.Schedule(state.Landing, Timeline.After(_time.Now, after));
     }
 
     public void WakeIn(long nanoseconds)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(nanoseconds, 1);
-        _time.Events.Schedule(Request, _time.Now + nanoseconds);
+        _time.Events.Schedule(Request, Timeline.After(_time.Now, nanoseconds));
     }
 
     public int Control(int index) =>

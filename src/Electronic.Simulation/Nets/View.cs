@@ -35,7 +35,7 @@ internal sealed class View(Net net, Net? ground)
     }
 
     public int LevelAt(long now, double lowVolts, double highVolts) =>
-        !IsHeld && now - ReleasedAt >= Retention ? Undefined : Volts >= highVolts ? High : Volts <= lowVolts ? Low : Undefined;
+        !IsHeld && now - Retention >= ReleasedAt ? Undefined : Volts >= highVolts ? High : Volts <= lowVolts ? Low : Undefined;
 
     /// <summary>
     /// Rounded to the nanovolt: the word-parallel path and the solver must not fall on two sides of a threshold by the last

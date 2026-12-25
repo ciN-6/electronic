@@ -236,13 +236,14 @@ public sealed class ChipTestBench : IPinDeclarations, IPinAccess
     {
         ArgumentOutOfRangeException.ThrowIfNegative(nanoseconds);
 
-        var target = After(nanoseconds);
+        // Time stops short of never, as in the program.
+        var target = Math.Min(After(Now, nanoseconds), Never - 1);
         while (true)
         {
             var next = Math.Min(_changeDue, _timeDue);
             foreach (ref readonly var group in _groups.AsSpan())
                 next = Math.Min(next, group.WriteAt);
-            if (next > target || next == Never) break;
+            if (next > target) break;
 
             Now = next;
             // Every change of the instant lands before the chip is woken.
@@ -256,7 +257,7 @@ public sealed class ChipTestBench : IPinDeclarations, IPinAccess
         Now = target;
     }
 
-    private long After(long nanoseconds) => nanoseconds < Never - Now ? Now + nanoseconds : Never;
+    private static long After(long time, long nanoseconds) => time < Never - nanoseconds ? time + nanoseconds : Never;
 
     private void Land(int g)
     {
@@ -317,7 +318,7 @@ public sealed class ChipTestBench : IPinDeclarations, IPinAccess
             foreach (ref readonly var group in _groups.AsSpan())
             {
                 if (group.Wake == WakeOn.Change && group.ChangedAt != None)
-                    _changeDue = Math.Max(_changeDue, group.ChangedAt + group.Delay);
+                    _changeDue = Math.Max(_changeDue, After(group.ChangedAt, group.Delay));
             }
         }
 
@@ -458,13 +459,13 @@ public sealed class ChipTestBench : IPinDeclarations, IPinAccess
 
         _groups[group].Value = value;
         _groups[group].Mask = driven;
-        _groups[group].WriteAt = After(after);
+        _groups[group].WriteAt = After(Now, after);
     }
 
     void IPinAccess.WakeIn(long nanoseconds)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(nanoseconds, 1);
-        _timeDue = After(nanoseconds);
+        _timeDue = After(Now, nanoseconds);
     }
 
     int IPinAccess.Control(int index)

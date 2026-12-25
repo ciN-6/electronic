@@ -280,7 +280,7 @@ internal sealed class Stepper
             var groups = chip.Groups;
             for (var g = 0; g < groups.Length; g++)
                 if (groups[g].Wake == WakeOn.Change)
-                    due = Math.Max(due, groups[g].LastChange + groups[g].Delay);
+                    due = Math.Max(due, Timeline.After(groups[g].LastChange, groups[g].Delay));
 
             if (due > _time.Now)
             {
