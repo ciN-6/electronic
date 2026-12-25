@@ -280,7 +280,7 @@ A set of points in the build joined by bare metal (breadboard strips, rails, wir
 _Avoid_: Node, wire, connection
 
 **Analog net**:
-A net whose level is a voltage, at any value and not only near 0 V or 5 V, because a part that only makes sense in volts sets or reads it: a potentiometer, an LED, or a chip pin that takes a voltage, such as the LCD's V0. Digital chips still read it as 0 near ground and 1 near 5 V; in between it is an **undefined level** to them.
+A net whose level is a voltage, at any value and not only near 0 V or 5 V, because a part that only makes sense in volts sets or reads it: a potentiometer, an LED, or a chip pin that takes a voltage, such as the LCD's V0. A net that a resistor joins to an analog net, or to another net that changes, is one too; a pull-up to a supply does not make its net analog. Digital chips still read it as 0 near ground and 1 near 5 V; in between it is an **undefined level** to them.
 _Avoid_: Voltage net, analog signal
 
 **Floating net**:

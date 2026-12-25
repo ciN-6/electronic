@@ -24,7 +24,7 @@ Two common wiring mistakes, a net that nothing drives and a net that two chips d
 - The 65C22 keeps V1's rule when it comes: it holds D0 to D7 at their last level with no time limit.
 - A processor whose clock wire is left in the air stops, instead of running at random.
 - An output overloaded by a resistor or an LED does not suffer, though a real one would.
-- Grouping nets must not change a result: a net of a group that is contended or floating is worked out on its own. What this costs in speed is not measured.
-- This replaces what ADR-0002 says of a digital net's level. The rest of ADR-0002 awaits its own replacement.
+- Grouping nets must not change a result: a net of a group that is contended or floating is worked out on its own. At worst, two chips always opposed on a whole bus, it halves the speed (`Docs/research/engine-first-slice.md`).
+- This replaces what ADR-0002 says of a digital net's level. ADR-0028 replaces the rest.
 
 Decided in [Que lit un Net que rien ne pilote, ou que deux puces pilotent ?](https://github.com/ciN-6/electronic/issues/7).
