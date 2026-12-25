@@ -27,7 +27,7 @@ internal abstract class WorkbenchLayer : Control
 }
 
 /// <summary>The table the breadboards lie on: a faint line every inch.</summary>
-internal sealed class StaticBoardLayer : WorkbenchLayer
+internal sealed class GridLayer : WorkbenchLayer
 {
     private const double Extent = 200_000;
     private static readonly ImmutablePen GridPen = new(new ImmutableSolidColorBrush(Color.FromArgb(0x16, 0xFF, 0xFF, 0xFF)), 6);

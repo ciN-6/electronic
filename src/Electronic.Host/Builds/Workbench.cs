@@ -28,11 +28,11 @@ internal sealed class Workbench
     /// <summary>What the mode had left after the last change; null until <see cref="Open"/>.</summary>
     public AvailableParts? Available { get; private set; }
 
-    public void Open() => Available = _mode.Available;
+    public void Open() => Available = Ask(() => _mode.Available);
 
     /// <summary>
-    /// Applies a command, whole or not at all. A game mode that throws lets its exception out, and the build stays as
-    /// it was.
+    /// Applies a command, whole or not at all. A game mode that throws lets a <see cref="GameModeFailure"/> out, and the
+    /// build stays as it was.
     /// </summary>
     public LogicEvent Apply(Command command)
     {
@@ -49,15 +49,18 @@ internal sealed class Workbench
         if (change.Parts is null)
             return new CommandDone(command.Number, null);
 
-        if (change.Exchange is { } exchange && _mode.Exchange(exchange) is { } denied && exchange.Taken.Count > 0)
+        if (change.Exchange is { } exchange && Ask(() => _mode.Exchange(exchange)) is { } denied && exchange.Taken.Count > 0)
             return new CommandRefused(command.Number, denied);
 
         var before = State;
         State = new(before.Version + 1, change.Parts, change.Wires!);
         try
         {
-            _mode.BuildChanged();
-            Available = _mode.Available;
+            Available = Ask(() =>
+            {
+                _mode.BuildChanged();
+                return _mode.Available;
+            });
         }
         catch
         {
@@ -68,6 +71,19 @@ internal sealed class Workbench
         if (change.PlacedId is { } id)
             _lastId = id;
         return new CommandDone(command.Number, change.PlacedId);
+    }
+
+    // So that what a game mode throws is told apart from a fault of the host.
+    private static T Ask<T>(Func<T> mode)
+    {
+        try
+        {
+            return mode();
+        }
+        catch (Exception error)
+        {
+            throw new GameModeFailure(error);
+        }
     }
 
     /// <summary>What a command comes to: a refusal, nothing to do, or the parts and wires after it.</summary>
@@ -153,6 +169,8 @@ internal sealed class Workbench
             return default;
 
         var (dx, dy) = (command.Position.X - part.Position.X, command.Position.Y - part.Position.Y);
+        var carried = Moves.Carried(State.Parts, part.Id, each => each, each => _parts[each.PartId].Package)
+            .ToDictionary(each => each.Part.Id, each => each.Hold);
         var parts = new List<PlacedPart>(State.Parts.Count);
         foreach (var other in State.Parts)
         {
@@ -162,22 +180,22 @@ internal sealed class Workbench
                 continue;
             }
 
-            var held = other.Pins.Count(pin => pin.HolderId == part.Id);
-            if (held == 0)
+            if (!carried.TryGetValue(other.Id, out var hold))
             {
                 parts.Add(other);
                 continue;
             }
-            if (held == other.Pins.Count)
+            if (hold == Hold.Whole)
             {
                 parts.Add(other with { Position = new(other.Position.X + dx, other.Position.Y + dy) });
                 continue;
             }
 
             var otherData = _parts[other.PartId];
-            if (otherData.Package is not TwoLeadPackage leads)
+            if (hold == Hold.Straddling)
                 return BuildMessages.PartStraddles(otherData.NameKey);
 
+            var leads = (TwoLeadPackage)otherData.Package;
             var ends = other.Pins.Select(pin =>
             {
                 var at = At(pin);
@@ -282,12 +300,9 @@ internal sealed class Workbench
         return new(holder.Position.X + hole.X, holder.Position.Y + hole.Y);
     }
 
-    private static bool Reaches(TwoLeadPackage leads, WorkbenchPoint first, WorkbenchPoint second)
-    {
-        if (leads.MaxSpan is not { } span)
-            return true;
-
-        long x = first.X - second.X, y = first.Y - second.Y, reach = (long)span * Package.PinPitchMils;
-        return x * x + y * y <= reach * reach;
-    }
+    private static bool Reaches(TwoLeadPackage leads, WorkbenchPoint first, WorkbenchPoint second) =>
+        Moves.LeadsReach(leads, (double)first.X - second.X, (double)first.Y - second.Y);
 }
+
+/// <summary>A game mode threw.</summary>
+internal sealed class GameModeFailure(Exception error) : Exception(error.Message, error);

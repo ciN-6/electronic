@@ -32,7 +32,7 @@ internal sealed partial class MainWindow : Window
         PartsTitle.Text = formatter.Format(new("app.parts-list"));
         _lines = PartLine.Of(playthrough.Parts, formatter);
         PartsList.ItemsSource = _lines;
-        Workbench.Attach(new Bench(logic, playthrough.Parts, Refuse), formatter, log);
+        Workbench.Attach(new WorkbenchState(logic, playthrough.Parts, Refuse), formatter, log);
         Workbench.Refreshed += ShowHand;
 
         PartsList.PointerPressed += OnListPressed;
@@ -59,6 +59,18 @@ internal sealed partial class MainWindow : Window
         Workbench.HandleKeyUp(e.Key);
     }
 
+    /// <summary>A right click empties the hand wherever it is, not only on the workbench and the Parts list.</summary>
+    protected override void OnPointerPressed(PointerPressedEventArgs e)
+    {
+        base.OnPointerPressed(e);
+        if (e.Handled || !e.GetCurrentPoint(this).Properties.IsRightButtonPressed)
+            return;
+
+        Workbench.Press(e);
+        Workbench.Release(e);
+        e.Handled = true;
+    }
+
     private void OnFrame()
     {
         while (_logic.TryTakeEvent(out var logicEvent))
@@ -71,6 +83,7 @@ internal sealed partial class MainWindow : Window
                 case LogicFailed failed:
                     FailureText.Text = _formatter.Format(failed.Reason);
                     Failure.IsVisible = true;
+                    Workbench.End();
                     break;
             }
         }
@@ -98,7 +111,7 @@ internal sealed partial class MainWindow : Window
     private void ShowHand(Hand hand)
     {
         foreach (var line in _lines)
-            line.IsInHand = line.Pick.Part == hand.Part && line.Pick.Grade == hand.Grade;
+            line.IsInHand = line.Choice.Part == hand.Part && line.Choice.Grade == hand.Grade;
     }
 
     private void OnListPressed(object? sender, PointerPressedEventArgs e)

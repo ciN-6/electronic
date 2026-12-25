@@ -11,8 +11,8 @@ internal static class PartMessages
     public static Message BadWidth() => Refused("bad-width");
     public static Message BadModulePins() => Refused("bad-module-pins");
 
-    public static Message PinCount(string expected, string given) =>
-        Refused("pin-count", MessageArgument.Raw("expected", expected), MessageArgument.Raw("given", given));
+    public static Message PinCount(int expected, int given) =>
+        Refused("pin-count", MessageArgument.Number("expected", expected), MessageArgument.Number("given", given));
 
     public static Message EmptyName() => Refused("empty-name");
     public static Message NegativePrice() => Refused("negative-price");
@@ -21,8 +21,8 @@ internal static class PartMessages
     public static Message NoPrice(string grade) => Refused("no-price", MessageArgument.Raw("grade", grade));
     public static Message HolesWithoutBoard() => Refused("holes-without-board");
     public static Message NoRow() => Refused("no-row");
-    public static Message BadColumns(string max) => Refused("bad-columns", MessageArgument.Raw("max", max));
-    public static Message BadPosition(string max) => Refused("bad-position", MessageArgument.Raw("max", max));
+    public static Message BadColumns(int max) => Refused("bad-columns", MessageArgument.Number("max", max));
+    public static Message BadPosition(int max) => Refused("bad-position", MessageArgument.Number("max", max));
     public static Message BadJoined() => Refused("bad-joined");
     public static Message BadGap() => Refused("bad-gap");
     public static Message DuplicateHole(string hole) => Refused("duplicate-hole", MessageArgument.Raw("hole", hole));

@@ -248,10 +248,7 @@ internal sealed class WorkbenchLayout
     private LaidPart LayPart(PlacedPart part, PartData data)
     {
         var origin = new PaintPoint(part.Position.X, part.Position.Y);
-        var pins = PinLayout.Offsets(data.Package);
-        for (var i = 0; i < pins.Length; i++)
-            pins[i] += origin;
-
+        var pins = PackageGeometry.Pins(data.Package, origin);
         var planted = new bool[pins.Length];
         foreach (var pin in part.Pins)
         {

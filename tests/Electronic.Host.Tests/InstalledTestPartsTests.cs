@@ -1,4 +1,6 @@
 using Electronic.Contract;
+using Electronic.Host.Builds;
+using Electronic.Host.Logic;
 using Electronic.Host.Mods;
 
 namespace Electronic.Host.Tests;
@@ -41,6 +43,31 @@ public sealed class InstalledTestPartsTests : IDisposable
         Assert.Equal(new ModulePackage(2), beacon.Package);
         Assert.Equal("TestParts.Beacon", beacon.Part?.GetType().FullName);
         Assert.Contains(beacon.NameKey, loaded.Texts["en"].Keys);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void The_part_added_is_placed_on_nothing_or_on_a_board(bool onBoard)
+    {
+        _mods.Mod("boards");
+        _mods.Write("boards", "parts/board.json", """
+            { "package": { "kind": "board" }, "price": 1, "holes": { "main": { "rows": ["a"], "columns": 2, "x": 0, "y": 0, "joined": "column" } } }
+            """);
+        var driver = new LogicDriver(Playthrough.From(Load("test-parts")));
+        PlantedPin[] pins = [];
+        if (onBoard)
+        {
+            driver.Send(n => TestParts.Place(n, "board"));
+            pins = [new(1, 1, "a1"), new(2, 1, "a2")];
+        }
+
+        driver.Send(n => TestParts.Place(n, "test-beacon", new(0, 0), pins));
+
+        var placed = driver.Slice().Build.Parts[^1];
+        Assert.Equal("test-beacon", placed.PartId);
+        Assert.Equal(pins, placed.Pins);
+        Assert.All(driver.Events(), logicEvent => Assert.IsType<CommandDone>(logicEvent));
     }
 
     [Fact]

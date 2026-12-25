@@ -1,7 +1,7 @@
 namespace Electronic.App.Workbenches.Gestures;
 
 /// <summary>A click where no other gesture starts selects the part or wire there, or nothing.</summary>
-internal sealed class SelectGesture(Bench bench) : IGesture
+internal sealed class SelectGesture(WorkbenchState state) : IGesture
 {
     private DragTracker _drag;
 
@@ -19,6 +19,6 @@ internal sealed class SelectGesture(Bench bench) : IGesture
     public void Release(PointerInput pointer)
     {
         if (!_drag.Follow(pointer))
-            bench.Selection.Item = bench.Layout.ItemAt(pointer.At);
+            state.Selection.Item = state.Layout.ItemAt(pointer.At);
     }
 }

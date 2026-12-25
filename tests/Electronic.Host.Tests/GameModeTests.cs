@@ -89,6 +89,40 @@ public sealed class GameModeTests : IDisposable
     }
 
     [Fact]
+    public void A_mode_that_throws_is_said_to_be_of_the_mod_that_gave_its_class()
+    {
+        _mods.Mod("alpha", TestMods.Code("alpha"));
+        _mods.Compile("alpha", "alpha", """
+            namespace Test
+            {
+                public sealed class Mod : IModClass { public void Register(IModRegistry registry) { } }
+                public sealed class Bad : IGameMode
+                {
+                    public AvailableParts Available => AvailableParts.NoLimit;
+                    public Message? Exchange(CopyExchange exchange) => throw new InvalidOperationException("boom");
+                    public void BuildChanged() { }
+                    public void PowerChanged(bool on) { }
+                }
+            }
+            """);
+        _mods.Write("alpha", "modes/bad.json", """{ "class": "Test.Bad" }""");
+        _mods.Write("alpha", "parts/board.json", """{ "package": { "kind": "board" }, "price": 1 }""");
+        // It changes the mode's data, not its class.
+        _mods.Mod("bravo", TestMods.After("alpha"));
+        _mods.Write("bravo", "modes/bad.json", "{ }");
+        var driver = new LogicDriver(Playthrough.From(_mods.Load(new HostRegistration())));
+
+        driver.Send(n => Place(n, "board"));
+        driver.Slice();
+
+        Assert.Equal(
+            new Message(
+                "logic.mode-failed", MessageArgument.Raw("mod", "alpha"),
+                MessageArgument.Raw("type", "InvalidOperationException"), MessageArgument.Raw("message", "boom")),
+            Assert.IsType<LogicFailed>(Assert.Single(driver.Events())).Reason);
+    }
+
+    [Fact]
     public void A_playthrough_is_ruled_by_the_default_mode_when_no_mod_brings_one()
     {
         var playthrough = Playthrough.From(_mods.Load(new HostRegistration()));

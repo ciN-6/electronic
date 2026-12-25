@@ -8,7 +8,7 @@ namespace Electronic.App.Workbenches;
 /// What the gestures share: the build as last seen, the hand, the selection, the camera, and the way to the logic. It holds
 /// state; what the player does with it is each gesture's.
 /// </summary>
-internal sealed class Bench
+internal sealed class WorkbenchState
 {
     private readonly ILogicChannels _channels;
     private readonly Action<Message> _refuse;
@@ -16,7 +16,7 @@ internal sealed class Bench
     private long _version = -1;
     private int _lastId;
 
-    public Bench(ILogicChannels channels, IReadOnlyCollection<PartData> parts, Action<Message> refuse)
+    public WorkbenchState(ILogicChannels channels, IReadOnlyCollection<PartData> parts, Action<Message> refuse)
     {
         _channels = channels;
         _refuse = refuse;

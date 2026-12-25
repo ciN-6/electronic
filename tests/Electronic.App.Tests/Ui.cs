@@ -23,9 +23,14 @@ internal sealed class Ui
     private readonly HandClock _clock = new();
 
     public Ui(Playthrough playthrough, IReadOnlyDictionary<string, string> texts)
+        : this(playthrough, new MessageFormatter(AppTexts.Override(AppTexts.Read(AppTexts.File(AppContext.BaseDirectory)), texts)))
+    {
+    }
+
+    public Ui(Playthrough playthrough, MessageFormatter formatter)
     {
         Logic = new(playthrough);
-        Formatter = new(AppTexts.Override(AppTexts.Read(AppTexts.File(AppContext.BaseDirectory)), texts));
+        Formatter = formatter;
         Window = new(Logic, playthrough, Formatter, _clock, Log.Add);
         Window.Show();
         Frames(3);
@@ -41,7 +46,7 @@ internal sealed class Ui
 
     public BuildState Build => Logic.Seen!.Build;
 
-    public Bench Bench => Find<WorkbenchView>("Workbench").Bench;
+    public WorkbenchState State => Find<WorkbenchView>("Workbench").State;
 
     public PlacementPreview? Preview => Find<PreviewLayer>("PreviewParts").Preview;
 
@@ -82,8 +87,8 @@ internal sealed class Ui
     public Point Line(string partId, string? grade = null)
     {
         var line = Find<ItemsControl>("PartsList").GetVisualDescendants().OfType<Border>()
-            .Single(border => border.DataContext is PartLine each && each.Pick.Part.Id == partId
-                && (grade is null || each.Pick.Grade == grade) && border.Classes.Contains("list-row"));
+            .Single(border => border.DataContext is PartLine each && each.Choice.Part.Id == partId
+                && (grade is null || each.Choice.Grade == grade) && border.Classes.Contains("list-row"));
         return line.TranslatePoint(new Point(line.Bounds.Width / 2, line.Bounds.Height / 2), Window)!.Value;
     }
 

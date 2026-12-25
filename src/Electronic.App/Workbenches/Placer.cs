@@ -9,13 +9,13 @@ namespace Electronic.App.Workbenches;
 /// each end.
 /// </summary>
 /// <remarks>Brought over from WorkbenchViewModel.cs in V1 (6502-builder, c25b817).</remarks>
-internal sealed class Placer(Bench bench)
+internal sealed class Placer(WorkbenchState state)
 {
     private const int UnplantedSpan = PinLayout.UnplantedLeadSpan;
 
-    private Hand Hand => bench.Hand;
+    private Hand Hand => state.Hand;
 
-    private WorkbenchLayout Layout => bench.Layout;
+    private WorkbenchLayout Layout => state.Layout;
 
     public static bool HasTwoEnds(PartData data) => data.Package is TwoLeadPackage or WirePackage;
 
@@ -41,7 +41,7 @@ internal sealed class Placer(Bench bench)
         if (!HasTwoEnds(data))
         {
             var (position, pins) = Placements.Of(Layout, data, at);
-            bench.Send(number => new PlacePart(number, copy, position, pins));
+            state.Send(number => new PlacePart(number, copy, position, pins));
         }
         else
         {
@@ -50,7 +50,7 @@ internal sealed class Placer(Bench bench)
             if (Hand.FirstEnd is not { } first)
             {
                 if (preview.IsBlocked)
-                    bench.Refuse(new("build.refused.hole-occupied", MessageArgument.Raw("hole", end.Point.Hole ?? "")));
+                    state.Refuse(BuildMessages.HoleOccupied(end.Point.Hole ?? ""));
                 else
                     Hand.FirstEnd = end;
                 return;
@@ -69,21 +69,21 @@ internal sealed class Placer(Bench bench)
     }
 
     /// <summary>Where an end of the part goes near <paramref name="at"/>: a hole, or a free pin too for a wire.</summary>
-    public Plug? EndAt(PartData data, PaintPoint at) =>
+    public LaidPlug? EndAt(PartData data, PaintPoint at) =>
         Layout.ConnectionAt(at) is var (point, where) && (point.Hole is not null || data.Package is WirePackage)
-            ? new Plug(point, where)
+            ? new LaidPlug(point, where)
             : null;
 
-    public void SendEnds(PartData data, PartCopy copy, Plug from, Plug to)
+    public void SendEnds(PartData data, PartCopy copy, LaidPlug from, LaidPlug to)
     {
         if (data.Package is WirePackage)
         {
-            bench.Send(number => new AddWire(number, copy, from.Point, to.Point));
+            state.Send(number => new AddWire(number, copy, from.Point, to.Point));
             return;
         }
 
         var position = new WorkbenchPoint((int)Math.Round(from.At.X), (int)Math.Round(from.At.Y));
-        bench.Send(number => new PlacePart(number, copy, position,
+        state.Send(number => new PlacePart(number, copy, position,
             [new(1, from.Point.PartId, from.Point.Hole!), new(2, to.Point.PartId, to.Point.Hole!)]));
     }
 
@@ -91,9 +91,7 @@ internal sealed class Placer(Bench bench)
     {
         var (position, planted) = Placements.Of(Layout, data, at);
         var origin = new PaintPoint(position.X, position.Y);
-        var pins = PinLayout.Offsets(data.Package);
-        for (var i = 0; i < pins.Length; i++)
-            pins[i] += origin;
+        var pins = PackageGeometry.Pins(data.Package, origin);
         var taken = planted.Where(pin => Layout.IsTaken(pin.HolderId, pin.Hole)).Select(pin => pins[pin.Pin - 1]).ToList();
         return New(data, origin, pins, [.. planted.Select(pin => pins[pin.Pin - 1])], taken, taken.Count > 0);
     }
@@ -117,12 +115,12 @@ internal sealed class Placer(Bench bench)
             return New(data, tip, [tip, tip + new PaintPoint(UnplantedSpan, 0)], holes, taken, taken.Count > 0);
 
         var (dx, dy) = (tip.X - first.At.X, tip.Y - first.At.Y);
-        var tooFar = data.Package is TwoLeadPackage { MaxSpan: { } span } && Math.Sqrt(dx * dx + dy * dy) > span * Package.PinPitchMils;
+        var tooFar = data.Package is TwoLeadPackage leads && !Moves.LeadsReach(leads, dx, dy);
         return New(data, first.At, [first.At, tip], holes, taken, tooFar || taken.Count > 0 || here?.Point == first.Point);
     }
 
     private PlacementPreview New(
         PartData data, PaintPoint origin, IReadOnlyList<PaintPoint> pins, IReadOnlyList<PaintPoint> holes,
         IReadOnlyList<PaintPoint> taken, bool isBlocked) =>
-        new(data, Hand.Grade, bench.NextId, origin, pins, holes, taken, isBlocked);
+        new(data, Hand.Grade, state.NextId, origin, pins, holes, taken, isBlocked);
 }

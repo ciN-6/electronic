@@ -10,7 +10,7 @@ internal enum PointerKey
 }
 
 /// <summary>A line of the Parts list: a part at a grade.</summary>
-internal readonly record struct PartPick(PartData Part, string Grade);
+internal readonly record struct PartAtGrade(PartData Part, string Grade);
 
 /// <summary>The pointer at one moment, as a gesture sees it.</summary>
 /// <param name="Key">The button pressed or released; for a move, the button held, right winning.</param>
@@ -20,7 +20,7 @@ internal readonly record struct PartPick(PartData Part, string Grade);
 /// <param name="Line">The line of the Parts list it is on, if any.</param>
 internal readonly record struct PointerInput(
     PointerKey Key, double X, double Y, PaintPoint At, bool IsOverWorkbench, bool Shift = false, bool Space = false,
-    PartPick? Line = null);
+    PartAtGrade? Line = null);
 
 /// <summary>One thing the player does with the pointer, from its press to its release.</summary>
 internal interface IGesture

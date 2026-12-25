@@ -104,5 +104,6 @@
   "build.refused.wire-ends-together": "A wire joins two different places.",
   "build.refused.part-not-free": "Remove first what hangs on {part}.",
   "build.refused.part-straddles": "{part} is also held elsewhere, so it cannot follow.",
-  "logic.failed": "The logic stopped on {type}: {message} Nothing more can change."
+  "logic.failed": "The playthrough is over: the logic stopped on {type}: {message} Nothing more can change.",
+  "logic.mode-failed": "The playthrough is over: the game mode of the mod {mod} failed with {type}: {message} Nothing more can change. Report it to its author."
 }

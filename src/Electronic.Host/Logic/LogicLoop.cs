@@ -15,6 +15,7 @@ public sealed class LogicLoop : ILogicChannels
     private readonly ConcurrentQueue<Command> _commands = new();
     private readonly ConcurrentQueue<LogicEvent> _events = new();
     private readonly Workbench _workbench;
+    private readonly string? _modeMod;
     private Snapshot? _published;
     private int _snapshotRequested;
     private bool _failed;
@@ -23,6 +24,7 @@ public sealed class LogicLoop : ILogicChannels
     {
         ArgumentNullException.ThrowIfNull(playthrough);
         _workbench = new(playthrough);
+        _modeMod = playthrough.ModeMod;
     }
 
     /// <summary>Set when a command arrives or a snapshot is asked for, to wake whoever runs the slices.</summary>
@@ -69,6 +71,12 @@ public sealed class LogicLoop : ILogicChannels
         return Timeout.InfiniteTimeSpan;
     }
 
+    private void Fail(Message reason)
+    {
+        _failed = true;
+        _events.Enqueue(new LogicFailed(reason));
+    }
+
     // A game mode that throws leaves an exchange in doubt, so nothing more is applied (ADR-0026).
     private void Guard(Action action)
     {
@@ -79,10 +87,15 @@ public sealed class LogicLoop : ILogicChannels
         {
             action();
         }
-        catch (Exception error)
+        catch (GameModeFailure failure) when (_modeMod is not null)
         {
-            _failed = true;
-            _events.Enqueue(new LogicFailed(LogicMessages.Failed(error.GetType().Name, error.Message)));
+            var error = failure.InnerException!;
+            Fail(LogicMessages.ModeFailed(_modeMod, error.GetType().Name, error.Message));
+        }
+        catch (Exception thrown)
+        {
+            var error = thrown is GameModeFailure ? thrown.InnerException! : thrown;
+            Fail(LogicMessages.Failed(error.GetType().Name, error.Message));
         }
     }
 }

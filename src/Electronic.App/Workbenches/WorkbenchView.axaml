@@ -7,7 +7,7 @@
   <!-- Drawn by code in layers, each invalidated on its own. Zoom and pan are the transform of the panel holding them. -->
   <Panel x:Name="Viewport" Background="#2A2B2E" ClipToBounds="True">
     <Panel x:Name="Layers" RenderTransformOrigin="0,0" IsHitTestVisible="False">
-      <w:StaticBoardLayer x:Name="StaticBoard" />
+      <w:GridLayer x:Name="GridLines" />
       <w:BuildLayer x:Name="Build" />
       <w:PreviewLayer x:Name="PreviewParts" Opacity="0.7" />
       <w:EffectsLayer x:Name="Effects" />

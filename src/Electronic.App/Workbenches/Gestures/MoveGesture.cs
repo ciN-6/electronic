@@ -9,22 +9,24 @@ namespace Electronic.App.Workbenches.Gestures;
 /// is under it.
 /// </summary>
 /// <remarks>Brought over from WorkbenchViewModel.cs in V1 (6502-builder, c25b817).</remarks>
-internal sealed class MoveGesture(Bench bench) : IGesture
+internal sealed class MoveGesture(WorkbenchState state) : IGesture
 {
     private DragTracker _drag;
     private int _id;
     private PaintPoint _from;
     private PaintPoint _at;
+    private bool _over;
 
     public bool Press(PointerInput pointer)
     {
         // A hole or a free pin draws a wire, before the body around it.
         if (pointer.Key != PointerKey.Left || !pointer.IsOverWorkbench
-            || bench.Layout.PartAt(pointer.At) is not { } part || bench.Layout.ConnectionAt(pointer.At) is not null)
+            || state.Layout.PartAt(pointer.At) is not { } part || state.Layout.ConnectionAt(pointer.At) is not null)
             return false;
 
         _id = part.Part.Id;
         _from = _at = pointer.At;
+        _over = true;
         _drag = new(pointer);
         return true;
     }
@@ -32,28 +34,29 @@ internal sealed class MoveGesture(Bench bench) : IGesture
     public void Move(PointerInput pointer)
     {
         _drag.Follow(pointer);
-        _at = pointer.At;
+        (_at, _over) = (pointer.At, pointer.IsOverWorkbench);
     }
 
     public void Release(PointerInput pointer)
     {
         if (!_drag.Follow(pointer))
         {
-            bench.Selection.Item = bench.Layout.ItemAt(pointer.At);
+            state.Selection.Item = state.Layout.ItemAt(pointer.At);
             return;
         }
 
+        // Let go off the workbench, the part stays where it was.
         _at = pointer.At;
-        if (bench.Layout.Part(_id) is not { } part || Target(part) is not { CanGo: true } target
+        if (!pointer.IsOverWorkbench || state.Layout.Part(_id) is not { } part || Target(part) is not { CanGo: true } target
             || (target.Position == part.Part.Position && target.Pins.SequenceEqual(part.Part.Pins)))
             return;
-        bench.Send(number => new MovePart(number, _id, target.Position, target.Pins));
+        state.Send(number => new MovePart(number, _id, target.Position, target.Pins));
     }
 
     public void Cancel() => _drag = default;
 
     public PlacementPreview? Preview =>
-        _drag.Dragged && bench.Layout.Part(_id) is { } part ? Target(part).Preview : null;
+        _drag.Dragged && _over && state.Layout.Part(_id) is { } part ? Target(part).Preview : null;
 
     private sealed record MoveTarget(
         WorkbenchPoint Position, IReadOnlyList<PlantedPin> Pins, bool CanGo, PlacementPreview Preview);
@@ -61,7 +64,7 @@ internal sealed class MoveGesture(Bench bench) : IGesture
     /// <summary>Where the part would land, with what it carries, and whether it can go there.</summary>
     private MoveTarget Target(LaidPart laid)
     {
-        var layout = bench.Layout;
+        var layout = state.Layout;
         var (data, placed) = (laid.Data, laid.Part);
         var delta = _at - _from;
         WorkbenchPoint position;
@@ -92,9 +95,7 @@ internal sealed class MoveGesture(Bench bench) : IGesture
         {
             var centre = PackageGeometry.Body(data, PinLayout.Offsets(data.Package)).Centre;
             (position, planted) = Placements.Of(layout, data, laid.Origin + centre + delta);
-            pins = PinLayout.Offsets(data.Package);
-            for (var i = 0; i < pins.Length; i++)
-                pins[i] += new PaintPoint(position.X, position.Y);
+            pins = PackageGeometry.Pins(data.Package, new(position.X, position.Y));
         }
 
         var taken = planted.Where(pin => layout.IsTakenByOther(pin.HolderId, pin.Hole, placed.Id))
@@ -116,13 +117,8 @@ internal sealed class MoveGesture(Bench bench) : IGesture
     {
         var carried = new List<PlacementPreview>();
         var carrierId = carrier.Part.Id;
-        foreach (var part in bench.Layout.Parts)
+        foreach (var (part, hold) in Moves.Carried(state.Layout.Parts, carrierId, each => each.Part, each => each.Data.Package))
         {
-            var held = part.Part.Pins.Count(pin => pin.HolderId == carrierId);
-            if (part.Part.Id == carrierId || held == 0)
-                continue;
-
-            var whole = held == part.Part.Pins.Count;
             var pins = part.Pins.ToArray();
             foreach (var pin in part.Part.Pins)
             {
@@ -130,22 +126,20 @@ internal sealed class MoveGesture(Bench bench) : IGesture
                     pins[pin.Pin - 1] += shift;
             }
 
-            var blocked = false;
-            if (whole)
+            var origin = part.Origin;
+            if (hold == Hold.Whole)
             {
                 for (var i = 0; i < pins.Length; i++)
                     pins[i] = part.Pins[i] + shift;
+                origin += shift;
             }
-            else if (part.Data.Package is TwoLeadPackage leads)
-            {
-                var span = pins[1] - pins[0];
-                blocked = leads.MaxSpan is { } max && Math.Sqrt(span.X * span.X + span.Y * span.Y) > max * Package.PinPitchMils;
-            }
-            else
-                blocked = true;
+            else if (hold == Hold.Stretched)
+                origin = pins[0];
 
+            var span = hold == Hold.Stretched ? pins[1] - pins[0] : default;
+            var blocked = hold == Hold.Straddling
+                || (hold == Hold.Stretched && !Moves.LeadsReach((TwoLeadPackage)part.Data.Package, span.X, span.Y));
             canGo &= !blocked;
-            var origin = whole ? part.Origin + shift : part.Data.Package is TwoLeadPackage ? pins[0] : part.Origin;
             carried.Add(new(part.Data, part.Part.Grade, part.Part.Id, origin, pins, [], [], blocked));
         }
 

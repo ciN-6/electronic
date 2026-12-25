@@ -72,7 +72,7 @@ internal sealed class PartReader : IItemReader<PartData>
 
         return names.Count == package.PinCount
             ? names
-            : throw item.Refuse("pins", PartMessages.PinCount($"{package.PinCount}", $"{names.Count}"));
+            : throw item.Refuse("pins", PartMessages.PinCount(package.PinCount, names.Count));
     }
 
     private static List<GradeData> ReadGrades(ItemFields item)
@@ -118,7 +118,7 @@ internal sealed class PartReader : IItemReader<PartData>
             var rows = ReadRows(block);
             var columns = block.Integer("columns");
             if (columns is < 1 or > MaxColumns)
-                throw block.Refuse("columns", PartMessages.BadColumns($"{MaxColumns}"));
+                throw block.Refuse("columns", PartMessages.BadColumns(MaxColumns));
 
             var x = ReadMils(block, "x");
             var y = ReadMils(block, "y");
@@ -172,6 +172,6 @@ internal sealed class PartReader : IItemReader<PartData>
         var mils = block.Integer(field);
         return mils is >= -MaxMils and <= MaxMils
             ? mils
-            : throw block.Refuse(field, PartMessages.BadPosition($"{MaxMils}"));
+            : throw block.Refuse(field, PartMessages.BadPosition(MaxMils));
     }
 }

@@ -4,17 +4,17 @@ namespace Electronic.App.Workbenches.Gestures;
 /// A right click empties the hand; with the hand empty, it removes the part or wire under it only with Shift: alone it
 /// destroys nothing.
 /// </summary>
-internal sealed class RightClickGesture(Bench bench) : IGesture
+internal sealed class RightClickGesture(WorkbenchState state) : IGesture
 {
     public bool Press(PointerInput pointer)
     {
         if (pointer.Key != PointerKey.Right)
             return false;
 
-        if (bench.Hand.Part is not null)
-            bench.Hand.Empty();
-        else if (pointer.Shift && pointer.IsOverWorkbench && bench.Layout.ItemAt(pointer.At) is { } item)
-            bench.Remove(item);
+        if (state.Hand.Part is not null)
+            state.Hand.Empty();
+        else if (pointer.Shift && pointer.IsOverWorkbench && state.Layout.ItemAt(pointer.At) is { } item)
+            state.Remove(item);
         return true;
     }
 }

@@ -11,6 +11,15 @@ internal static class PackageGeometry
 {
     private const int Pitch = Package.PinPitchMils;
 
+    /// <summary>Where the pins of a part planted nowhere are, its origin at <paramref name="origin"/>.</summary>
+    public static PaintPoint[] Pins(Package package, PaintPoint origin)
+    {
+        var pins = PinLayout.Offsets(package);
+        for (var i = 0; i < pins.Length; i++)
+            pins[i] += origin;
+        return pins;
+    }
+
     /// <summary>
     /// The rectangle the part's body covers; for a part with two leads, around the leads at <paramref name="pins"/>, for a
     /// board, around its holes.

@@ -31,6 +31,15 @@ public sealed class ItemClassTests : IDisposable
                 public void BuildChanged() { }
                 public void PowerChanged(bool on) { }
             }
+            public sealed class OnlyOnce : IGameMode
+            {
+                private static bool _made;
+                public OnlyOnce() { if (_made) throw new InvalidOperationException("boom"); _made = true; }
+                public AvailableParts Available => AvailableParts.NoLimit;
+                public Message? Exchange(CopyExchange exchange) => null;
+                public void BuildChanged() { }
+                public void PowerChanged(bool on) { }
+            }
             public sealed class Mod : IModClass { public void Register(IModRegistry registry) { } }
         }
         """;
@@ -122,10 +131,23 @@ public sealed class ItemClassTests : IDisposable
     }
 
     [Fact]
-    public void A_constructor_that_throws_during_a_check_refuses_the_mod_of_the_field_and_after_loading_only_throws()
+    public void A_game_mode_whose_constructor_throws_refuses_its_mod_while_loading()
     {
         CodeMod("alpha");
         _mods.Write("alpha", "modes/free.json", """{ "class": "Test.Throwing" }""");
+
+        var loaded = Load();
+
+        var refused = loaded.Refusal("alpha", "exception");
+        Assert.EndsWith("free.json", refused.File);
+        Assert.Empty(loaded.Items(HostPoints.GameModes));
+    }
+
+    [Fact]
+    public void A_constructor_that_throws_during_a_check_refuses_the_mod_of_the_field_and_after_loading_only_throws()
+    {
+        CodeMod("alpha");
+        _mods.Write("alpha", "modes/free.json", """{ "class": "Test.OnlyOnce" }""");
 
         var kept = Load();
         var checkedAtLoad = Load(new Checking());

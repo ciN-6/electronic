@@ -103,7 +103,7 @@ public sealed class WorkbenchViewTests
         ui.Settle();
 
         Assert.Equal("module", Assert.Single(ui.Build.Parts).PartId);
-        Assert.Null(ui.Bench.Hand.Part);
+        Assert.Null(ui.State.Hand.Part);
         Assert.Null(ui.Preview);
     }
 
@@ -114,10 +114,10 @@ public sealed class WorkbenchViewTests
 
         ui.Take("led");
         ui.Take("resistor");
-        Assert.Equal("resistor", ui.Bench.Hand.Part!.Id);
+        Assert.Equal("resistor", ui.State.Hand.Part!.Id);
         ui.Take("resistor");
 
-        Assert.Null(ui.Bench.Hand.Part);
+        Assert.Null(ui.State.Hand.Part);
     }
 
     [AvaloniaFact]
@@ -127,7 +127,7 @@ public sealed class WorkbenchViewTests
 
         ui.Drag(ui.Line("chip"), ui.Line("led"));
         ui.Settle();
-        Assert.Null(ui.Bench.Hand.Part);
+        Assert.Null(ui.State.Hand.Part);
         Assert.Single(ui.Build.Parts);
 
         ui.DragTo(ui.Line("clock", "fast"), ui.OnScreen(new(2000, 3000)));
@@ -136,7 +136,7 @@ public sealed class WorkbenchViewTests
         ui.Settle();
 
         Assert.Equal("fast", Part(ui, "clock").Grade);
-        Assert.Null(ui.Bench.Hand.Part);
+        Assert.Null(ui.State.Hand.Part);
     }
 
     [AvaloniaFact]
@@ -172,7 +172,7 @@ public sealed class WorkbenchViewTests
 
         Assert.Equal(["a1", "a5"], Holes(Part(ui, "resistor")));
         Assert.Equal(["b5", "b7"], Holes(Part(ui, "led")));
-        Assert.Null(ui.Bench.Hand.Part);
+        Assert.Null(ui.State.Hand.Part);
     }
 
     [AvaloniaFact]
@@ -182,13 +182,13 @@ public sealed class WorkbenchViewTests
         ui.Take("led");
 
         ui.Drag(Hole("a1"), Hole("a3"), RawInputModifiers.Shift);
-        Assert.Equal("led", ui.Bench.Hand.Part!.Id);
+        Assert.Equal("led", ui.State.Hand.Part!.Id);
         ui.Click(Hole("a5"));
         ui.Click(Hole("a7"));
         ui.Settle();
 
         Assert.Equal(2, ui.Build.Parts.Count(part => part.PartId == "led"));
-        Assert.Null(ui.Bench.Hand.Part);
+        Assert.Null(ui.State.Hand.Part);
     }
 
     [AvaloniaFact]
@@ -201,7 +201,7 @@ public sealed class WorkbenchViewTests
         ui.Click(Hole("a1"));
 
         Assert.True(ui.Preview!.IsBlocked);
-        Assert.Equal("led", ui.Bench.Hand.Part!.Id);
+        Assert.Equal("led", ui.State.Hand.Part!.Id);
         Assert.Equal("The hole a1 is taken.", ui.Find<TextBlock>("RefusalText").Text);
         Assert.True(ui.Find<Border>("Refusal").IsVisible);
         ui.Wait(MainWindow.RefusalTime.TotalSeconds);
@@ -211,7 +211,7 @@ public sealed class WorkbenchViewTests
         ui.Click(Hole("b1"));
         ui.Click(Hole("b9"));
         ui.Settle();
-        Assert.Equal("led", ui.Bench.Hand.Part!.Id);
+        Assert.Equal("led", ui.State.Hand.Part!.Id);
         Assert.Contains("reach 4", ui.Find<TextBlock>("RefusalText").Text);
         Assert.Single(ui.Build.Parts, part => part.PartId == "led");
     }
@@ -278,7 +278,7 @@ public sealed class WorkbenchViewTests
         ui.Settle();
 
         Assert.Equal("wire", Assert.Single(ui.Build.Wires).PartId);
-        Assert.Null(ui.Bench.Hand.Part);
+        Assert.Null(ui.State.Hand.Part);
     }
 
     [AvaloniaFact]
@@ -291,7 +291,7 @@ public sealed class WorkbenchViewTests
 
         // Between two holes, on the wire's sag, then on the LED's body.
         ui.Click(Hole("h5") + new PaintPoint(50, 64));
-        Assert.True(ui.Bench.Selection.Item!.IsWire);
+        Assert.True(ui.State.Selection.Item!.IsWire);
         Assert.NotNull(ui.Effects.Selection);
         ui.Key(PhysicalKey.Delete);
         ui.Settle();
@@ -367,7 +367,126 @@ public sealed class WorkbenchViewTests
 
         Assert.Equal(new WorkbenchPoint(BoardX + 500, BoardY + 1000), Part(ui, "board").Position);
         Assert.Equal(new WorkbenchPoint(BoardX + 500, BoardY + 1300), Part(ui, "led").Position);
-        Assert.Equal(Hole("h1") + new PaintPoint(500, 1000), ui.Bench.Layout.Wires[0].Curve.Start);
+        Assert.Equal(Hole("h1") + new PaintPoint(500, 1000), ui.State.Layout.Wires[0].Curve.Start);
+    }
+
+    [AvaloniaFact]
+    public void A_part_moved_off_the_workbench_is_not_previewed_and_stays_where_it_was()
+    {
+        var ui = OpenWithBoard();
+        PlaceTwoLeads(ui, "led", "a1", "a3");
+        var sent = ui.Logic.Sent.Count;
+        var body = Hole("a2") + new PaintPoint(0, -55);
+
+        ui.DragTo(ui.OnScreen(body), ui.Line("led"));
+        Assert.Null(ui.Preview);
+        ui.Up(ui.Line("led"));
+        ui.Settle();
+
+        Assert.Equal(sent, ui.Logic.Sent.Count);
+        Assert.Equal(["a1", "a3"], Holes(Part(ui, "led")));
+    }
+
+    [AvaloniaFact]
+    public void A_wire_let_go_off_the_workbench_is_not_previewed_nor_laid()
+    {
+        var ui = OpenWithBoard();
+        // The first columns of the board go under the Parts list.
+        ui.Drag(ui.OnScreen(Hole("a20")), ui.OnScreen(Hole("a20")) - new Vector(200, 0), MouseButton.Middle);
+        var hidden = ui.OnScreen(Hole("a1"));
+        Assert.True(hidden.X < 240);
+        var sent = ui.Logic.Sent.Count;
+
+        ui.DragTo(ui.OnScreen(Hole("a20")), hidden);
+        Assert.Null(ui.Effects.WireInProgress);
+        ui.Up(hidden);
+        ui.Settle();
+
+        Assert.Equal(sent, ui.Logic.Sent.Count);
+    }
+
+    [AvaloniaFact]
+    public void A_right_click_anywhere_in_the_window_empties_the_hand()
+    {
+        var ui = Open();
+        var title = ui.Find<TextBlock>("PartsTitle");
+        var panel = ui.Find<Border>("PartsPanel");
+
+        foreach (var at in new[]
+        {
+            title.TranslatePoint(new Point(3, 3), ui.Window)!.Value,
+            panel.TranslatePoint(new Point(panel.Bounds.Width / 2, panel.Bounds.Height - 5), ui.Window)!.Value,
+        })
+        {
+            ui.Take("led");
+            ui.Click(at, MouseButton.Right);
+            Assert.Null(ui.State.Hand.Part);
+        }
+    }
+
+    [AvaloniaFact]
+    public void A_mode_that_fails_ends_the_playthrough_which_takes_no_more_input()
+    {
+        var ui = new Ui(new Playthrough(TestParts.All, new FailingMode(), "gamer"), TestParts.Texts);
+
+        ui.Take("module");
+        ui.Click(new PaintPoint(1000, 2000), modifiers: RawInputModifiers.Shift);
+        ui.Settle();
+
+        Assert.Null(ui.State.Hand.Part);
+        Assert.Null(ui.Preview);
+        var said = ui.Find<TextBlock>("FailureText").Text!;
+        Assert.Contains("gamer", said);
+        Assert.Contains("lost count", said);
+        var sent = ui.Logic.Sent.Count;
+        var at = ui.OnScreen(new(1000, 1000));
+
+        ui.Take("board");
+        Assert.Null(ui.State.Hand.Part);
+        ui.Drag(ui.Line("board"), at);
+        ui.Drag(at, at + new Vector(50, 50), MouseButton.Middle);
+        ui.Input(window => window.MouseWheel(at, new Vector(0, 1)));
+        ui.Key(PhysicalKey.Delete);
+        ui.Wait(10);
+
+        Assert.Equal(sent, ui.Logic.Sent.Count);
+        Assert.Equal(at, ui.OnScreen(new(1000, 1000)));
+        Assert.Null(ui.Preview);
+        Assert.True(ui.Find<Border>("Failure").IsVisible);
+    }
+
+    [AvaloniaFact]
+    public void A_lost_capture_ends_the_gesture()
+    {
+        var ui = OpenWithBoard();
+        IPointer? pointer = null;
+        ui.Window.AddHandler(InputElement.PointerPressedEvent, (_, e) => pointer = e.Pointer, handledEventsToo: true);
+
+        ui.DragTo(Hole("a1"), Hole("a8"));
+        Assert.NotNull(ui.Effects.WireInProgress);
+        ui.Input(_ => pointer!.Capture(null));
+
+        Assert.Null(ui.Effects.WireInProgress);
+        var sent = ui.Logic.Sent.Count;
+        ui.Up(Hole("a8"));
+        Assert.Equal(sent, ui.Logic.Sent.Count);
+    }
+
+    [AvaloniaFact]
+    public void Space_and_a_drag_pan_after_a_click_in_the_Parts_list()
+    {
+        var ui = OpenWithBoard();
+        ui.Take("led");
+        ui.Take("led");
+        var start = ui.OnScreen(Hole("a1"));
+        var by = new Vector(40, 25);
+
+        ui.Input(window => window.KeyPressQwerty(PhysicalKey.Space, RawInputModifiers.None));
+        ui.Drag(start, start + by);
+        ui.Input(window => window.KeyReleaseQwerty(PhysicalKey.Space, RawInputModifiers.None));
+
+        Assert.Equal(start + by, ui.OnScreen(Hole("a1")));
+        Assert.Empty(ui.Build.Wires);
     }
 
     [AvaloniaFact]
@@ -377,14 +496,14 @@ public sealed class WorkbenchViewTests
         var at = ui.OnScreen(Hole("e10"));
 
         ui.Input(window => window.MouseWheel(at, new Vector(0, 1)));
-        Assert.Equal(Camera.ZoomStep, ui.Bench.Camera.Zoom, 6);
+        Assert.Equal(Camera.ZoomStep, ui.State.Camera.Zoom, 6);
         Assert.Equal(at.X, ui.OnScreen(Hole("e10")).X, 3);
         Assert.Equal(at.Y, ui.OnScreen(Hole("e10")).Y, 3);
 
         ui.Input(window => window.MouseWheel(at, new Vector(0, 20)));
-        Assert.Equal(Camera.MaximumZoom, ui.Bench.Camera.Zoom);
+        Assert.Equal(Camera.MaximumZoom, ui.State.Camera.Zoom);
         ui.Input(window => window.MouseWheel(at, new Vector(0, -40)));
-        Assert.Equal(Camera.MinimumZoom, ui.Bench.Camera.Zoom);
+        Assert.Equal(Camera.MinimumZoom, ui.State.Camera.Zoom);
     }
 
     [AvaloniaFact]
@@ -429,13 +548,13 @@ public sealed class WorkbenchViewTests
 
         ui.Take("led");
         ui.Key(PhysicalKey.Escape);
-        Assert.Null(ui.Bench.Hand.Part);
+        Assert.Null(ui.State.Hand.Part);
 
         ui.Take("resistor");
         ui.Click(Hole("c1"));
         ui.Click(Hole("c3"), MouseButton.Right);
-        Assert.Null(ui.Bench.Hand.Part);
-        Assert.Null(ui.Bench.Hand.FirstEnd);
+        Assert.Null(ui.State.Hand.Part);
+        Assert.Null(ui.State.Hand.FirstEnd);
 
         ui.DragTo(Hole("d1"), Hole("d8"));
         ui.Key(PhysicalKey.Escape);
@@ -454,7 +573,7 @@ public sealed class WorkbenchViewTests
         ui.Up(Hole("e5"));
         ui.Settle();
 
-        Assert.Null(ui.Bench.Hand.Part);
+        Assert.Null(ui.State.Hand.Part);
         Assert.Equal(sent, ui.Logic.Sent.Count);
     }
 

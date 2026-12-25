@@ -5,11 +5,11 @@ using Electronic.Contract;
 namespace Electronic.App;
 
 /// <summary>A line of the Parts list.</summary>
-internal sealed class PartLine(PartPick pick, string name) : INotifyPropertyChanged
+internal sealed class PartLine(PartAtGrade choice, string name) : INotifyPropertyChanged
 {
     private bool _inHand;
 
-    public PartPick Pick { get; } = pick;
+    public PartAtGrade Choice { get; } = choice;
 
     public string Name { get; } = name;
 

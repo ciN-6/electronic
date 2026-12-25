@@ -1,4 +1,5 @@
 using System.Reflection;
+using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media.Imaging;
@@ -16,14 +17,22 @@ namespace Electronic.App.Tests;
 public sealed class CaptureTests
 {
     [AvaloniaFact]
+    public void Core_and_sandbox_give_the_Sandbox_mode_and_every_part_of_core_in_the_list()
+    {
+        var (mods, playthrough) = Shipped();
+        var ui = new Ui(playthrough, mods.Texts["en"]);
+
+        Assert.Equal("Sandbox.SandboxMode", playthrough.Mode.GetType().FullName);
+        Assert.Equal(
+            ["breadboard", "led", "resistor-1k", "resistor-220", "wire"],
+            ui.Find<ItemsControl>("PartsList").Items.Cast<PartLine>()
+                .Select(line => line.Choice.Part.Id).Order(StringComparer.Ordinal));
+    }
+
+    [AvaloniaFact]
     public void The_shipped_mods_give_a_window_where_a_small_build_is_wired()
     {
-        var mods = ModLoader.Load(new(Path.Combine(ProgramFolder, "mods"), Path.Combine(ProgramFolder, "no-mods"))
-        {
-            Program = new HostRegistration(),
-            PanelsContract = typeof(Electronic.Contract.Panels.IPanel).Assembly,
-        });
-        var playthrough = Playthrough.From(mods);
+        var (mods, playthrough) = Shipped();
         var ui = new Ui(playthrough, mods.Texts["en"]);
         var board = playthrough.Parts.Single(part => part.Id == "breadboard");
         PaintPoint Hole(string name)
@@ -38,30 +47,42 @@ public sealed class CaptureTests
         // Closer, the whole board still in sight.
         ui.Input(window => window.MouseWheel(ui.OnScreen(new(0, 1500)), new(0, 2)));
 
-        ui.Take("resistor-220");
-        ui.Drag(Hole("c6"), Hole("c11"));
-        ui.Take("led");
-        ui.Drag(Hole("d11"), Hole("d13"));
-        ui.Drag(Hole("tp4"), Hole("a6"));
-        ui.Drag(Hole("a13"), Hole("tn10"));
-        ui.Drag(Hole("j4"), Hole("bp5"));
+        // Two rows from the plus rail to the minus rail, each through a resistor and an LED.
+        foreach (var (resistor, at) in new[] { ("resistor-220", 5), ("resistor-1k", 20) })
+        {
+            ui.Drag(Hole($"tp{at}"), Hole($"a{at}"));
+            ui.Take(resistor);
+            ui.Drag(Hole($"c{at}"), Hole($"c{at + 5}"));
+            ui.Take("led");
+            ui.Drag(Hole($"d{at + 5}"), Hole($"d{at + 7}"));
+            ui.Drag(Hole($"a{at + 7}"), Hole($"tn{at + 7}"));
+        }
+
+        ui.Move(Hole("h40"));
         ui.Settle();
 
-        Assert.Equal(["breadboard", "resistor-220", "led"], ui.Build.Parts.Select(part => part.PartId));
-        Assert.Equal(3, ui.Build.Wires.Count);
+        Assert.Equal(
+            ["breadboard", "resistor-220", "led", "resistor-1k", "led"], ui.Build.Parts.Select(part => part.PartId));
+        Assert.Equal(4, ui.Build.Wires.Count);
         Assert.Empty(ui.Log);
-
-        // A part in hand over the board, with the holes it would go in.
-        ui.Take("resistor-1k");
-        ui.Click(Hole("h14"));
-        ui.Move(Hole("h19"));
-        ui.Settle();
+        Assert.Null(ui.State.Hand.Part);
+        Assert.Null(ui.State.Selection.Item);
 
         if (Environment.GetEnvironmentVariable("ELECTRONIC_CAPTURE_DIR") is { Length: > 0 } folder)
         {
             Directory.CreateDirectory(folder);
             ui.Window.CaptureRenderedFrame()!.Save(Path.Combine(folder, "workbench.png"), new PngBitmapEncoderOptions());
         }
+    }
+
+    private static (LoadedMods Mods, Playthrough Playthrough) Shipped()
+    {
+        var mods = ModLoader.Load(new(Path.Combine(ProgramFolder, "mods"), Path.Combine(ProgramFolder, "no-mods"))
+        {
+            Program = new HostRegistration(),
+            PanelsContract = typeof(Electronic.Contract.Panels.IPanel).Assembly,
+        });
+        return (mods, Playthrough.From(mods));
     }
 
     private static string ProgramFolder

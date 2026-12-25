@@ -37,4 +37,11 @@ public sealed class LoadedMods
 
     /// <summary>The items of a point, the first given first; none when nobody opened it.</summary>
     public IReadOnlyList<ModItem<T>> Items<T>(ExtensionPoint<T> point) => _items.Items(point);
+
+    /// <summary>The mod that gave a field of an item there is; the item's when code made it; null for the program.</summary>
+    internal string? GiverOf<T>(ExtensionPoint<T> point, string id, string field)
+    {
+        var given = _items.Find(point.Id)!.Find(id)!.Result!;
+        return given.Data is { } data ? data.Closest(field).Mod : given.Mod;
+    }
 }

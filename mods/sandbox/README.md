@@ -1,6 +1,6 @@
 # sandbox
 
-The Sandbox game mode: free play with every part and no limit. It is a mod like any other, and owes nothing to `core`.
+The Sandbox game mode: every part, free and without limit. It is a mod like any other, and owes nothing to `core`.
 
 **Goes here**
 

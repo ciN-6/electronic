@@ -4,7 +4,7 @@ using Electronic.Host.Builds;
 namespace Electronic.App.Workbenches;
 
 /// <summary>A hole or a pin, and where it is.</summary>
-internal readonly record struct Plug(PlugPoint Point, PaintPoint At);
+internal readonly record struct LaidPlug(PlugPoint Point, PaintPoint At);
 
 /// <summary>What holds the part taken from the Parts list until it is placed or put back.</summary>
 internal sealed class Hand
@@ -14,7 +14,7 @@ internal sealed class Hand
     public string Grade { get; private set; } = "";
 
     /// <summary>Where the first lead or end of the part is planted, once it is.</summary>
-    public Plug? FirstEnd { get; set; }
+    public LaidPlug? FirstEnd { get; set; }
 
     /// <summary>Where the hand is over the workbench; none while the pointer is elsewhere.</summary>
     public PaintPoint? At { get; set; }

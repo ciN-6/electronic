@@ -4,19 +4,19 @@ namespace Electronic.App.Workbenches.Gestures;
 /// Picks the gesture that takes a press, and hands it what follows. Escape and a right click give up the gesture under way;
 /// with none, they empty the hand.
 /// </summary>
-internal sealed class GestureDispatcher(Bench bench, IReadOnlyList<IGesture> gestures)
+internal sealed class GestureDispatcher(WorkbenchState state, IReadOnlyList<IGesture> gestures)
 {
     private IGesture? _active;
 
-    public static GestureDispatcher For(Bench bench, Placer placer) => new(bench,
+    public static GestureDispatcher For(WorkbenchState state, Placer placer) => new(state,
     [
-        new TakeGesture(bench, placer),
-        new RightClickGesture(bench),
-        new PanGesture(bench.Camera),
-        new PlaceGesture(bench, placer),
-        new MoveGesture(bench),
-        new WireGesture(bench, placer),
-        new SelectGesture(bench),
+        new TakeGesture(state, placer),
+        new RightClickGesture(state),
+        new PanGesture(state.Camera),
+        new PlaceGesture(state, placer),
+        new MoveGesture(state),
+        new WireGesture(state, placer),
+        new SelectGesture(state),
     ]);
 
     public bool IsActive => _active is not null;
@@ -65,13 +65,13 @@ internal sealed class GestureDispatcher(Bench bench, IReadOnlyList<IGesture> ges
             return;
         }
 
-        bench.Hand.Empty();
-        bench.Selection.Item = null;
+        state.Hand.Empty();
+        state.Selection.Item = null;
     }
 
     public void Delete()
     {
-        if (bench.Selection.Item is { } item)
-            bench.Remove(item);
+        if (state.Selection.Item is { } item)
+            state.Remove(item);
     }
 }

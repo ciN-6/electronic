@@ -3,7 +3,7 @@ using Electronic.Contract;
 namespace Electronic.Host.Builds;
 
 /// <summary>Why the host refuses a command, for the text files to say. A game mode's refusals are its own.</summary>
-internal static class BuildMessages
+public static class BuildMessages
 {
     public static Message NoSuchItem(int id) => Refused("no-such-item", MessageArgument.Number("id", id));
     public static Message UnknownPart(string part) => Refused("unknown-part", MessageArgument.Raw("part", part));
