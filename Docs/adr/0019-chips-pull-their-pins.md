@@ -1,0 +1,46 @@
+# A chip declares its pin groups, is woken, and pulls what it needs
+
+A chip has one entry point in the simulation loop. It declares once which pin groups it has and what wakes it; the engine keeps the levels, the delays and the edges.
+
+```csharp
+public void Declare(IPinDeclarations pins)
+{
+    _inputs = pins.Group([1, 2], WakeOn.Change, delay: 18);
+    _y = pins.Group([4]);
+}
+public void Wake(in Pins pins) => pins.Write(_y, pins.Read(_inputs) == 0b11 ? 0 : 1);
+```
+
+- **A pin group is read and written as one number**, however the player wired its pins. `Pins` is a `ref struct`, valid for one call: a chip cannot keep it, and nothing is allocated.
+- **The chip says what wakes it, group by group**: any change, a rising or a falling edge, or nothing. The W65C02S is woken by the edges of PHI2 and by BE, never by its data bus. A chip may also ask to be woken after a time.
+- **Delays are those of the datasheet**: the guaranteed maximum near 5 V, or the closest the datasheet gives. A chip is woken once its inputs have held still for their delay, or drives a group after one. A gate takes 18 ns, the EEPROM 150 ns, the RAM 55 ns.
+- **A write lands at least 1 ns later.** At each instant the engine applies every change, then wakes the chips: all see the same state, in whatever order they are called.
+- **The engine tells of an edge.** A chip asks whether a pin rose or fell at this instant. It could not work it out itself, since a read never says that a level is undefined (ADR-0018).
+- **A chip never learns that a level is undefined.** It reads a 0 or a 1, noise at worst.
+- **The chip goes to sleep itself**, and names the groups that wake it from sleep. The engine refuses if it still drives a pin. It still notes when the other groups last changed, so that a chip woken from sleep answers at the same instant as one that never slept.
+- **Each chip has its own random sequence**, from the seed and the part's id. A draw by one chip changes nothing for another.
+- **A part that is only an analog element has no chip.** An LED is data: its threshold, its ohms, its maximum current, and a brightness taken from that current. Nothing runs for it in the loop.
+
+## What was tried
+
+A throwaway prototype ran a gate, both memories, V1's whole W65C02S with only its pin layer rewritten, and declared an LED as data ([branch `prototype/8-chip-contract`](https://github.com/ciN-6/electronic/tree/prototype/8-chip-contract/prototypes/chip-contract)). Nothing was allocated in the loop. Over 20 000 cycles and five wirings, three of them faulty or incomplete, the bus cycles were the same with and without grouping and sleep. It ran at about 1 MHz with the EEPROM and the RAM, on a shared machine and an engine that was not tuned: an order of magnitude, not a promise.
+
+Not tried: a pin read in volts, the LED's current from the solver, and a port with a direction register.
+
+## Considered options
+
+- **V1's chip**: read and driven pin by pin, called at every change, with separate entry points for inputs, events and pulses. The W65C02S would be called for each change of its data bus.
+- **No delay**, as in V1: simpler, but a memory too slow for its clock, or an address that comes after the write signal, could never fail.
+- **The typical delay**: the datasheets of the memories do not give one, and a build is designed on the maximum.
+- **An undefined level the chip can see**, as in V1: every chip would have to plan for it, and a RAM with a floating CE would do nothing where a real one may write anywhere.
+- **Sleep decided by the engine**: it cannot know that a 65C22 that is not selected still counts.
+- **One random sequence for all chips**, as in V1: letting a chip sleep would change what the others draw.
+
+## Consequences
+
+- Any change of a timing in a part's data may change a run.
+- The time a chip takes is exact for the figure given, not for a real copy, which varies with its load and temperature.
+- The texts of V1 that say a delay is not simulated are reviewed when their part or tech moves.
+- A pin read in volts is declared apart. How large a change of voltage wakes its chip is settled with the first part that has one.
+
+Decided in [Le contrat d'une Part : comment une puce lit, pilote et dort ?](https://github.com/ciN-6/electronic/issues/8).
