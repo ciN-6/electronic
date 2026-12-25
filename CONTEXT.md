@@ -417,7 +417,7 @@ The panel of the desktop the player last clicked or typed in, even on its backgr
 _Avoid_: Focused panel, selected panel, current panel
 
 **Mod**:
-A package that adds to the host, changes what other mods brought or takes things out of it: parts with their grades, panels, game modes, validations, techs. The game itself is one, the `core` mod, and nothing in it works in a way another mod could not. Each career chooses its mods; whatever a mod took away or a missing mod brought stays in the career, unused, until it comes back.
+A package that adds to the program, changes what other mods brought or takes things out of it: parts with their grades, panels, game modes, validations, techs. The game itself is one, the `core` mod, and nothing in it works in a way another mod could not. Each career chooses its mods; whatever a mod took away or a missing mod brought stays in the career, unused, until it comes back.
 _Avoid_: Plugin, addon, extension, DLC
 
 **Load order**:
@@ -429,7 +429,7 @@ What a mod changes in something a mod loaded before it brought: the whole of it,
 _Avoid_: Patch, replacement, conflict
 
 **Host**:
-The program that loads the mods and owns what every game needs: the build, the workbench, the simulation, the logic thread, the save and the interface around them. It knows no mod by name, and with none it opens an empty workbench.
+What loads the mods and owns the build, the logic thread and the save. It knows no mod by name.
 _Avoid_: Engine, core, platform, launcher
 
 **Contract**:
