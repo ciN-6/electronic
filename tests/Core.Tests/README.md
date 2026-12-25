@@ -1,6 +1,6 @@
 # Core.Tests
 
-The tests of `Core`, and the only project that references it.
+The tests of `Core`, and the only project that references it. The processor's tests need the reference suites of Harte and Klaus Dormann, which are GPL and never committed: `sh tests/fetch-tests.sh` downloads them into `tests/data/`.
 
 **Goes here**
 

@@ -1,0 +1,16 @@
+// As on the real one, the legs facing each other across the groove are joined inside it, 1 with 4 and 2 with 3;
+// pressed, it joins both pairs.
+{
+  "package": { "kind": "dip", "pins": 4, "width": "narrow" },
+  "class": "Core.Parts.PushButton",
+  "pins": ["1", "2", "3", "4"],
+  "price": 0.50,
+  "controls": {
+    "press": { "kind": "push-button", "bounds": { "x": -30, "y": -230, "width": 160, "height": 160 } }
+  },
+  "contacts": {
+    "left": { "pins": [1, 4] },
+    "right": { "pins": [2, 3] },
+    "press": { "pins": [1, 2], "control": "press" }
+  }
+}

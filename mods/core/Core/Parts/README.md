@@ -1,6 +1,6 @@
 # Parts
 
-Every part, breadboards and wires included. There are five: `breadboard`, `wire`, `resistor-220`, `resistor-1k` and `led`, each a `<id>.part.json`, with the class that draws it where the package is not all there is to see. Their names are in `../../lang/`.
+Every part, breadboards and wires included. There are nine: `breadboard`, `wire`, `resistor-220`, `resistor-1k`, `led`, `power-module`, `push-button`, `clock-module` and `w65c02s`, each a `<id>.part.json`, with its class where it draws over its package or has a chip. The processor is in `Cpu/`. Their names are in `../../lang/`.
 
 **Goes here**
 

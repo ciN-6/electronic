@@ -23,8 +23,9 @@ public sealed class CaptureTests
         var ui = new Ui(playthrough, mods.Texts["en"]);
 
         Assert.Equal("Sandbox.SandboxMode", playthrough.Mode.GetType().FullName);
+        // A line for each grade: the clock module has two.
         Assert.Equal(
-            ["breadboard", "led", "resistor-1k", "resistor-220", "wire"],
+            ["breadboard", "clock-module", "clock-module", "led", "power-module", "push-button", "resistor-1k", "resistor-220", "w65c02s", "wire"],
             ui.Find<ItemsControl>("PartsList").Items.Cast<PartLine>()
                 .Select(line => line.Choice.Part.Id).Order(StringComparer.Ordinal));
     }

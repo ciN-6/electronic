@@ -1,0 +1,20 @@
+// The controls are in the order the chip and the drawing number them: frequency, step-mode, step.
+{
+  "package": { "kind": "module", "pins": 3 },
+  "class": "Core.Parts.ClockModule",
+  "pins": [
+    { "name": "GND", "kind": "ground" },
+    { "name": "+5V", "kind": "power" },
+    { "name": "CLK", "kind": "output", "ohms": 50 }
+  ],
+  "power": { "min": 4.5, "max": 5.5 },
+  "controls": {
+    "frequency": { "kind": "selector", "positions": 9, "bounds": { "x": -400, "y": -900, "width": 400, "height": 400 } },
+    "step-mode": { "kind": "switch", "bounds": { "x": 100, "y": -900, "width": 300, "height": 180 } },
+    "step": { "kind": "push-button", "bounds": { "x": 100, "y": -620, "width": 300, "height": 300 } }
+  },
+  "grades": {
+    "slow": { "price": 10.00, "positions": { "frequency": 4 } },
+    "fast": { "price": 30.00 }
+  }
+}
