@@ -47,11 +47,12 @@ public sealed class SimulationEngine
     /// Takes a circuit and runs its first instant, at <see cref="Now"/>. Called again while running, the parts left in place
     /// keep their state.
     /// </summary>
+    /// <exception cref="InvalidOperationException">A chip threw: that run is over, and a new engine is needed.</exception>
     /// <exception cref="ArgumentException">The circuit or a part's data is wrong: nothing changes.</exception>
     public void Load(Circuit circuit)
     {
+        if (IsStopped) throw new InvalidOperationException("A chip threw and the run is over: a new engine is needed.");
         CircuitCheck.Check(circuit);
-        if (IsStopped) return;
 
         var former = new Dictionary<PartState, Net?[]>();
         if (_circuit is not null)

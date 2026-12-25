@@ -385,6 +385,18 @@ public sealed class ChipTests
     }
 
     [Fact]
+    public void A_stopped_engine_takes_no_circuit_again()
+    {
+        var rig = new Rig();
+        rig.Chip(new TestChip(_ => throw new NotSupportedException(), (in Pins _) => { }), [], []);
+        var engine = rig.Load();
+
+        var refused = Assert.Throws<InvalidOperationException>(() => engine.Load(rig.Build()));
+
+        Assert.Contains("new engine", refused.Message);
+    }
+
+    [Fact]
     public void A_control_moved_wakes_the_chip_at_no_delay_and_the_same_value_does_not()
     {
         var rig = new Rig();
