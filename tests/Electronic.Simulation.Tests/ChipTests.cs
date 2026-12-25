@@ -289,6 +289,35 @@ public sealed class ChipTests
         Assert.Equal(id, engine.Fault.PartId);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void An_exception_while_loading_stops_the_engine_instead_of_throwing(bool declaring)
+    {
+        var rig = new Rig();
+        var net = rig.Net();
+        static void Throw() => throw new NotSupportedException();
+        var id = rig.Chip(
+            new TestChip(
+                _ =>
+                {
+                    if (declaring) Throw();
+                },
+                (in Pins _) => { },
+                (in Pins _) => Throw()),
+            [], []);
+        rig.Drive(new Driver(1), net);
+
+        var engine = rig.Load();
+        engine.Advance(1000);
+
+        Assert.Equal(id, engine.Fault!.PartId);
+        Assert.IsType<NotSupportedException>(engine.Fault.Exception);
+        Assert.Equal(0, engine.Now);
+        Assert.True(engine.Read(net).IsFloating);
+        Assert.Single(engine.Reports.ToArray());
+    }
+
     [Fact]
     public void A_chip_that_throws_stops_the_engine_at_that_instant()
     {

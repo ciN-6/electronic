@@ -1,7 +1,6 @@
 using Electronic.Simulation.Compilation;
 using Electronic.Simulation.Nets;
 using Electronic.Simulation.Parts;
-using Electronic.Simulation.Power;
 
 namespace Electronic.Simulation.Analog;
 
@@ -52,10 +51,10 @@ internal sealed class SolverGroups
     public int NodeOf(Net net) =>
         !net.IsHeld ? net.Vertex : net.Island == 0 ? -1 : _circuit.Nets.Length + net.Island;
 
-    public void Build(Rails rails, long now)
+    public void Build(long now)
     {
         MarkOpen(now);
-        Join(rails.IslandCount);
+        Join();
         Name();
 
         _resistors.Clear(Count);
@@ -86,7 +85,7 @@ internal sealed class SolverGroups
         }
     }
 
-    private void Join(int islands)
+    private void Join()
     {
         _union.Reset();
         var nets = _circuit.Nets;

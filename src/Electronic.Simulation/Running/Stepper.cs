@@ -221,7 +221,7 @@ internal sealed class Stepper
             ChipPower.Refresh(chips[i], now);
 
         _digital.Classify();
-        _groups.Build(_rails, now);
+        _groups.Build(now);
         _digital.ClearDirty();
 
         var nets = _circuit.Nets;

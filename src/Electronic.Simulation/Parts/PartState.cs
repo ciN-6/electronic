@@ -15,9 +15,9 @@ internal sealed class PartState
         Source = chip;
         Chip = chip is null ? null : new ChipState(this, chip, time, seed);
         Resistors = [.. data.Resistors.Select(resistor => new ResistorState(resistor))];
-        Elements = [.. data.OneWayElements.Select((element, rank) => new ElementState(this, rank, element))];
+        Elements = [.. data.OneWayElements.Select(element => new ElementState(element))];
         Contacts = [.. data.Contacts.Select(contact => new ContactState(this, contact))];
-        Supplies = [.. data.Supplies.Select((supply, rank) => new SupplyState(this, rank, supply))];
+        Supplies = [.. data.Supplies.Select(supply => new SupplyState(supply))];
     }
 
     public int Id { get; }
@@ -59,10 +59,8 @@ internal sealed class ResistorState(ResistorData data)
     public Net Other(Net net) => ReferenceEquals(net, First) ? Second! : First!;
 }
 
-internal sealed class ElementState(PartState part, int rank, OneWayElementData data)
+internal sealed class ElementState(OneWayElementData data)
 {
-    public PartState Part => part;
-    public int Rank => rank;
     public OneWayElementData Data => data;
     public readonly double Conductance = 1 / data.Ohms;
     public readonly ElementOverload? Overload = data.MaxAmperes is { } amperes ? new(amperes) : null;
@@ -109,10 +107,8 @@ internal sealed class ContactState(PartState part, ContactData data)
     public bool IsClosed => part.Controls[data.Control] == data.ClosedAt;
 }
 
-internal sealed class SupplyState(PartState part, int rank, SupplyData data)
+internal sealed class SupplyState(SupplyData data)
 {
-    public PartState Part => part;
-    public int Rank => rank;
     public double Volts => data.Volts;
     public SupplyData Data => data;
     public Net Plus = null!, Minus = null!;

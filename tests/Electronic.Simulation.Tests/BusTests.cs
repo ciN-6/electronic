@@ -119,6 +119,21 @@ public sealed class BusTests
         Assert.NotEqual(Run(5).Item1, Run(6).Item1);
     }
 
+    /// <summary>
+    /// Frozen: it changes only when the engine's behaviour does (the order of an instant, the noise, the solver), and then
+    /// every replay changes too.
+    /// </summary>
+    [Fact]
+    public void The_same_circuit_and_seed_give_a_frozen_state_fingerprint()
+    {
+        var (rig, _, _, _) = BusRig.Build(Wiring.InTheAir);
+        var engine = rig.Load(seed: 0x6502);
+
+        engine.Advance(200 * Cycle + 123);
+
+        Assert.Equal(13_900_388_484_348_196_193UL, engine.StateFingerprint());
+    }
+
     [Fact]
     public void A_net_in_contention_has_the_voltage_the_solver_gives_it()
     {
