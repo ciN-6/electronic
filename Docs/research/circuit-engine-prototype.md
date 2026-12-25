@@ -66,9 +66,38 @@ The time per cycle grows in a straight line, about 0.4 us per chip with replayed
 What it does not cover:
 
 - **Real supplies.** They join every net into one group that is never at rest, so its curves should hardly ever repeat. Not tried.
-- **Analog parts with a slow state**, such as a charge pump, whose starting voltage changes on every cycle. Not tried.
+- **Analog parts with a slow state**, such as a charge pump, whose starting voltage changes on every cycle. See [From event to event](#from-event-to-event).
 - **Edges that cut a curve at an arbitrary moment**, such as two clocks with no relation between them on one net. Each cut would be a new curve; the cache needs a limit and a way back to the solver.
 - One program only, a short loop.
+
+## From event to event
+
+Same branch, commit `809f0f8`, in C#. Diodes and transistors are made of straight segments; between two changes of segment the circuit is linear, so its exact solution is known and no time step is needed. The judge is the full solver with 0.5 mV steps. Median of 5 runs of 0.15 s, one at a time.
+
+| Circuit | Full solver, 10 mV steps | Jumps, on or off | Jumps, 16 segments | Jumps, 40 segments |
+|---|---|---|---|---|
+| Charge pump, 2 diodes, 1 MHz | 29 us, 1 mV | **5.4 us, 15 mV** | 32 us, 2 mV | 57 us, 1 mV |
+| Pump in 2 stages, 4 diodes | 44 us, 12 mV | **10 us, 10 mV** | 89 us, 3 mV | 174 us, 3 mV |
+| Pump in 4 stages, 8 diodes | 100 us, 43 mV | **32 us, 60 mV** | 278 us, 3 mV | 583 us, 8 mV |
+| Transistor as a switch, 1 MHz | 42 us, 612 mV | **3.2 us, 104 mV** | 25 us, 19 mV | 57 us, 23 mV |
+| Transistor amplifier, 10 kHz | 17 us, 4 mV | 1.7 us, **1149 mV: wrong** | 1.7 us, 29 mV | **2.0 us, 10 mV** |
+
+Each cell is the time per period and the widest gap with the judge over two periods. The gaps of the switch fall on its steep 5 V edges, where a small delay makes a large gap.
+
+In the 6502 computer with 8 LEDs, median of 5 runs of 0.6 s:
+
+| Version | No pump | Pump, solver | Pump, jumps, on or off |
+|---|---|---|---|
+| Digital nets skip | 941 kHz | 32 kHz | 149 kHz |
+| Replayed edges | 631 kHz | not measured | 134 kHz |
+
+- **For what switches, "on or off" is enough:** 3 to 13 times faster than the solver, and the pump gives 8.488 V against 8.474 V.
+- **For what amplifies, "on or off" is wrong:** the gain is 4.5 times too large. With 40 segments it is within 1.2 %, and still 8 times faster than the solver, because a small signal crosses few segments.
+- **No single setting suits both.** Many segments on a part that switches fast are slower than the solver. The setting would have to follow the use of the part; how to choose it was not tried.
+- **It grows with the number of diodes that switch:** 5, 10, then 32 us for 2, 4 and 8.
+- A pump at 1 MHz still costs more than the whole rest of the computer.
+
+What it does not cover: inductors, outputs that disconnect, a digital pin reading such a circuit, and a node without capacitance.
 
 ## The solver in C++
 
