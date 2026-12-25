@@ -22,6 +22,9 @@ public sealed record ElectricalData
     /// <summary>The elements that let current through one way only, such as an LED.</summary>
     public IReadOnlyList<OneWayElementData> OneWayElements { get; init; } = [];
 
+    /// <summary>How many controls it has. Its chip and its contacts name them by rank, from 0.</summary>
+    public int ControlCount { get; init => field = value >= 0 ? value : throw new ArgumentOutOfRangeException(nameof(ControlCount), value, "0 or more."); }
+
     /// <summary>What joins two pins while a control is set for it.</summary>
     public IReadOnlyList<ContactData> Contacts { get; init; } = [];
 
