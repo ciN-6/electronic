@@ -20,6 +20,8 @@ A **playthrough** has one game mode, chosen when it starts and never changed. Wh
 
 The host's default mode answers through the same interface: no limit, nothing to win. It serves when none of the playthrough's mods brings a game mode.
 
+The **Sandbox**, free play with every part and no limit, is a mod of its own shipped beside `core`, not a mode of `core` or of the program. It goes through the same interface, so it also shows that a mode owes nothing to the Career.
+
 ## Commands and state of mods
 
 - A mod's command is an immutable record, routed by its type to one handler. The game mode's handlers are there only in the playthroughs it rules. A handler answers with nothing or with a refusal, and a handler that refuses has changed nothing.
@@ -39,9 +41,9 @@ As in ADR-0007, the rules and the simulation share **one logic thread**. Command
 
 ## Consequences
 
-- The interface is tried on three modes: the Career, the default and a test mode with a fixed number of copies. One that serves only the Career is not finished.
+- The interface is tried on four modes: the Career, the Sandbox, the default and a test mode with a fixed number of copies. One that serves only the Career is not finished.
 - An undo whose copy is no longer in the inventory is refused. The offer to buy one, which V1 makes, is a rule of the Career, left to when it is built.
 - A game mode that throws leaves the exchange in doubt, so the playthrough closes without saving over the last good file.
 - A command waits for the end of the current slice. Slices are short in real time, so the wait goes unnoticed.
 
-Decided in [L'interface d'un Game mode](https://github.com/ciN-6/electronic/issues/15).
+Decided in [L'interface d'un Game mode](https://github.com/ciN-6/electronic/issues/15); the Sandbox was added in [Rédiger les billets de l'étape 1](https://github.com/ciN-6/electronic/issues/20).
