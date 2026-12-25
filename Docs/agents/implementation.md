@@ -14,7 +14,7 @@ When the main session runs on another model than Opus, ask the author to switch 
 
 ## The stack
 
-A main ticket is delivered as one **stack** of pull requests, made with `gh stack` (extension `github/gh-stack`): one layer for each sub-ticket, each based on the one below, the bottom one on `main`.
+A main ticket is delivered as one **stack** of pull requests, made with `gh stack` (`gh extension install github/gh-stack`): one layer for each sub-ticket, each based on the one below, the bottom one on `main`.
 
 ```text
 main <- feature/41-pin-groups <- feature/42-breadboard <- doc/40-permanent-specs
@@ -23,6 +23,8 @@ main <- feature/41-pin-groups <- feature/42-breadboard <- doc/40-permanent-specs
 
 - A stack is a line: two sub-tickets that do not depend on each other still sit one above the other.
 - Only the orchestrator runs `gh stack`; subagents commit on their own branch.
+- Run `gh stack add` from the worktree of the top layer. *Why:* a new branch starts from the current commit, so from `main` it would miss the layers below; and with two stacks in the clone, `gh stack` cannot tell from `main` which one is meant (exit code 6).
+- Run `gh stack rebase --upstack` from the worktree of the layer that changed, with every worktree of the stack clean and idle. On a conflict (exit code 3), a `sonnet` subagent resolves and stages the files in the worktree the message names; then `gh stack rebase --continue`.
 - Pass every argument, since a bare command may open a prompt and wait for ever: `gh stack init <branch>`, `gh stack add <branch>`, `gh stack submit --auto`, `gh stack view --json`. `gh stack <command> --help` gives the rest.
 - The pull requests stay **drafts** until both reviews are done.
 
@@ -41,7 +43,7 @@ The sub-tickets are a **task graph**, and its **frontier** is every sub-ticket n
 
 This applies to every main ticket, with sub-tickets or without.
 
-1. **Review the code**, once, over the whole stack: skill `code-review` from `main` to the top, with the main ticket and its sub-tickets as the spec. One `sonnet` subagent fixes each finding in the layer that owns the code; then `gh stack rebase --upstack` and `gh stack push`. Done when each finding is fixed or answered with a reason, and the suite is green at the top.
+1. **Review the code**, once, over the whole stack: skill `code-review` from `main` to the top, with the main ticket and its sub-tickets as the spec. One `sonnet` subagent fixes each finding in the layer that owns the code; then rebase the layers above it and `gh stack push`. Done when each finding is fixed or answered with a reason, and the suite is green at the top.
 2. **Review the permanent specs**: `Docs/v2.md`, `CONTEXT.md`, every ADR in `Docs/adr/` and `Docs/scenarios.md`. Compare each with what the stack now does.
    - The text is out of date or silent: update it in a last layer, on a branch named after the main ticket.
    - The code contradicts a decision: ask the author which of the two changes.
