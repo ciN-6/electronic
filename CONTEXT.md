@@ -465,7 +465,7 @@ A named list that a contract opens and that mods add items to, in code or with d
 _Avoid_: Hook, registry, slot
 
 **Game mode**:
-What sets the rules of a **playthrough**: which parts are available, what is allowed, what is won. A mod provides it; the **Career** is one. A playthrough has one, chosen when it starts and never changed. The player chooses it, and sees its name beside each saved playthrough, only when several are installed.
+What sets the rules of a **playthrough**: which parts are available, what is allowed, what is won. A mod provides it; the **Career** is one. Money, the Shop and the inventory are the Career's: another mode may have none of them. A playthrough has one, chosen when it starts and never changed, and nothing the mode keeps passes from one playthrough to another. The player chooses it, and sees its name beside each saved playthrough, only when several are installed.
 _Avoid_: Ruleset, scenario
 
 **Career**:
