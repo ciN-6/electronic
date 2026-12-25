@@ -451,4 +451,17 @@ public sealed class ChipTests
 
         Assert.Throws<ArgumentException>(() => rig.Load());
     }
+
+    [Fact]
+    public void One_chip_instance_is_in_one_part_only()
+    {
+        var rig = new Rig();
+        var chip = new TestChip(_ => { }, (in Pins _) => { });
+        rig.Chip(chip, [], []);
+        rig.Chip(chip, [], []);
+
+        var refused = Assert.Throws<ArgumentException>(() => rig.Load());
+
+        Assert.Contains("chip", refused.Message);
+    }
 }

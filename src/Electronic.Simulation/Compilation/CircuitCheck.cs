@@ -1,3 +1,4 @@
+using Electronic.Contract.Chips;
 using Electronic.Contract.Electrical;
 
 namespace Electronic.Simulation.Compilation;
@@ -9,9 +10,12 @@ internal static class CircuitCheck
     {
         ArgumentOutOfRangeException.ThrowIfNegative(circuit.NetCount);
         var ids = new HashSet<int>();
+        var chips = new HashSet<IChip>(ReferenceEqualityComparer.Instance);
         foreach (var part in circuit.Parts)
         {
             if (!ids.Add(part.Id)) throw Error(part, "has the id of another part");
+            // A chip holds the state and the pin groups of one part.
+            if (part.Chip is { } chip && !chips.Add(chip)) throw Error(part, "has the chip of another part");
             CheckPart(part, circuit.NetCount);
         }
     }
