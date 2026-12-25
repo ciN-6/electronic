@@ -1,5 +1,7 @@
 # Local analog models and compile-time parasitics, with no general circuit solver
 
+Replaced by ADR-0028. It describes V1.
+
 The simulation stays event-driven and logic-first; there is no general circuit solver.
 
 **Analog nets.** A net becomes analog when it touches a part that only makes sense in volts: a capacitor, diode, LED, transistor, potentiometer, or a chip pin typed as analog. Each analog net is a single node. Its voltage relaxes exponentially, with no time step, and the model computes it in closed form, so it can schedule an event at the exact moment the voltage crosses a pin's threshold. Neighbouring analog nets see each other as sources held at their last value. This is exact for one-way chains, which covers every circuit in the scenarios, and approximate but stable for loops.

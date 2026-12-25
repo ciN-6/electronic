@@ -20,6 +20,6 @@ What an ideal supply cannot show is a rule of the engine, outside the solver:
 
 - No voltage sags under load, and a supply drawn past its limit without a short goes unnoticed.
 - A decoupling capacitor between the terminals of a supply changes nothing in the solver: only the ground bounce rule gives it its use.
-- This replaces what ADR-0002 says of power rails. The rest of ADR-0002 awaits its own replacement.
+- This replaces what ADR-0002 says of power rails. ADR-0028 replaces the rest.
 
 Decided in [Alimentations : idéales ou réelles, et que devient le Ground bounce ?](https://github.com/ciN-6/electronic/issues/6).
