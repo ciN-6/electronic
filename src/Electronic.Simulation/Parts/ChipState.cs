@@ -69,7 +69,8 @@ internal sealed class ChipState : IPinDeclarations, IPinAccess
         if (_declaring is null) throw new InvalidOperationException("Pin groups are declared in Declare.");
         if (pins.Length is 0 or > IPinDeclarations.MaxPins) throw new ArgumentException($"A group has 1 to {IPinDeclarations.MaxPins} pins.", nameof(pins));
         if (wake is WakeOn.Rise or WakeOn.Fall or WakeOn.Edge && pins.Length != 1) throw new ArgumentException("An edge is of one pin.", nameof(pins));
-        ArgumentOutOfRangeException.ThrowIfNegative(delay);
+        if (delay < 0 || (delay > 0 && wake != WakeOn.Change))
+            throw new ArgumentException("A delay goes with Change and is not negative.", nameof(delay));
 
         var group = new GroupState { Chip = this, Wake = wake, Delay = delay };
         var states = new PinState[pins.Length];

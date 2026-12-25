@@ -277,6 +277,8 @@ public sealed class ChipTests
     [InlineData(0, WakeOn.Never, 0)]
     [InlineData(32, WakeOn.Never, 0)]
     [InlineData(2, WakeOn.Rise, 0)]
+    [InlineData(1, WakeOn.Never, 5)]
+    [InlineData(1, WakeOn.Rise, 5)]
     public void A_group_that_breaks_the_rules_stops_the_engine(int width, WakeOn wake, int delay)
     {
         var rig = new Rig();

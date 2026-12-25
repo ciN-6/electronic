@@ -64,7 +64,7 @@ internal sealed class Memory(bool isRom, int delay) : IChip
     {
         _address = pins.Group([1, 2, 3, 4, 5, 6, 7], WakeOn.Change, delay);
         _select = pins.Group([8], WakeOn.Change, delay);
-        _read = pins.Group([9], isRom ? WakeOn.Never : WakeOn.Change, delay);
+        _read = pins.Group([9], isRom ? WakeOn.Never : WakeOn.Change, isRom ? 0 : delay);
         _clock = pins.Group([10], isRom ? WakeOn.Never : WakeOn.Fall);
         _data = pins.Group([11, 12, 13, 14, 15, 16, 17, 18]);
     }

@@ -91,8 +91,9 @@ public sealed class BusTests
         {
             var (rig, processor, _, _) = BusRig.Build(Wiring.InTheAir);
             var engine = rig.Load(seed: 5);
-            while (engine.Now < 100 * Cycle)
+            while (engine.Now < 100 * Cycle && !engine.IsStopped)
                 engine.Advance(Math.Min(slice, 100 * Cycle - engine.Now));
+            Assert.Null(engine.Fault);
             return (processor.Cycles, engine.StateFingerprint());
         }
 
