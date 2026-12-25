@@ -27,9 +27,10 @@ internal static class AssemblyScan
 
     private static AssemblyFile? Read(string file)
     {
+        // A file that cannot be opened is the folder's fault; one that cannot be understood is no assembly.
+        using var stream = File.OpenRead(file);
         try
         {
-            using var stream = File.OpenRead(file);
             using var image = new PEReader(stream);
             if (!image.HasMetadata)
                 return null;
@@ -42,7 +43,8 @@ internal static class AssemblyScan
                     [.. reader.AssemblyReferences.Select(handle => reader.GetString(reader.GetAssemblyReference(handle).Name))])
                 : null;
         }
-        catch (BadImageFormatException)
+        // A damaged file throws more than BadImageFormatException: an overflow on a size it made up, for one.
+        catch (Exception)
         {
             return null;
         }

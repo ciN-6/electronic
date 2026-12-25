@@ -36,6 +36,11 @@ internal sealed class AssemblyCheck
         {
             mod.AssemblyFault = fault;
         }
+        // Whatever a damaged file makes the reading throw refuses its mod.
+        catch (Exception exception)
+        {
+            mod.AssemblyFault = new(mod.Id, ModMessages.Unreadable(exception.Message), mod.Folder);
+        }
     }
 
     private static void Scan(ModCandidate mod)
