@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Electronic.Contract;
 using Electronic.Contract.Panels;
+using Electronic.Host;
 using Electronic.Host.Mods;
 
 namespace Electronic.App;
@@ -25,6 +26,7 @@ internal static class Startup
 
         var mods = ModLoader.Load(new(folders.ShippedMods, folders.PlayerMods)
         {
+            Program = new HostRegistration(),
             PanelsContract = typeof(IPanel).Assembly,
         });
         var all = mods.Texts.TryGetValue("en", out var english) ? AppTexts.Override(texts, english) : texts;

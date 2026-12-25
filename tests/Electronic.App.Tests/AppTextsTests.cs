@@ -4,7 +4,7 @@ using Electronic.Host.Mods;
 
 namespace Electronic.App.Tests;
 
-/// <summary>The English texts of the program say every message of the loader.</summary>
+/// <summary>The English texts of the program say every message of the loader and of the parts.</summary>
 public sealed class AppTextsTests
 {
     private static readonly IReadOnlyDictionary<string, string> English = AppTexts.Read(TextFile);
@@ -13,13 +13,14 @@ public sealed class AppTextsTests
     private static string TextFile => AppTexts.File(AppContext.BaseDirectory);
 
     // By reflection: a message added without a text fails here.
-    public static TheoryData<string> Messages => new(Methods().Select(method => method.Name));
+    public static TheoryData<string> Messages =>
+        new(Methods().Select(method => $"{method.DeclaringType!.FullName}:{method.Name}"));
 
     [Theory]
     [MemberData(nameof(Messages))]
-    public void Each_message_of_the_loader_has_a_text_with_its_arguments(string method)
+    public void Each_message_of_the_host_has_a_text_with_its_arguments(string method)
     {
-        var message = Make(Methods().Single(m => m.Name == method));
+        var message = Make(Methods().Single(m => $"{m.DeclaringType!.FullName}:{m.Name}" == method));
 
         Assert.True(English.TryGetValue(message.Key, out var text), message.Key + " has no text.");
         Assert.Equal(
@@ -28,14 +29,15 @@ public sealed class AppTextsTests
     }
 
     [Fact]
-    public void Every_message_of_the_loader_is_found()
+    public void Every_message_of_the_host_is_found()
     {
         Assert.True(Methods().Length > 50);
     }
 
     private static MethodInfo[] Methods() =>
-        [.. typeof(LoadedMods).Assembly.GetType("Electronic.Host.Mods.ModMessages", throwOnError: true)!
-            .GetMethods(BindingFlags.Public | BindingFlags.Static)
+        [.. new[] { "Electronic.Host.Mods.ModMessages", "Electronic.Host.PartMessages" }
+            .SelectMany(type => typeof(LoadedMods).Assembly.GetType(type, throwOnError: true)!
+                .GetMethods(BindingFlags.Public | BindingFlags.Static))
             .Where(method => method.ReturnType == typeof(Message))];
 
     private static Message Make(MethodInfo method) => (Message)method.Invoke(null, [.. method.GetParameters().Select(

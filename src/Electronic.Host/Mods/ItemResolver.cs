@@ -7,16 +7,16 @@ namespace Electronic.Host.Mods;
 /// Puts the layers of each item together: the files merged and read, those after code starting from nothing, and the
 /// faults laid on the mod that made them.
 /// </summary>
-internal sealed class ItemResolver(PointTable point, ItemEntry item, List<Message> log)
+internal sealed class ItemResolver(PointTable point, ItemEntry item, ItemClasses classes, List<Message> log)
 {
     private readonly List<DataFile> _files = [];
 
-    public static void Resolve(ItemStore store, List<Message> log)
+    public static void Resolve(ItemStore store, ItemClasses classes, List<Message> log)
     {
         foreach (var point in store.Points)
         {
             foreach (var item in point.Entries)
-                new ItemResolver(point, item, log).Resolve();
+                new ItemResolver(point, item, classes, log).Resolve();
         }
     }
 
@@ -67,7 +67,7 @@ internal sealed class ItemResolver(PointTable point, ItemEntry item, List<Messag
         var files = _files.ToList();
         _files.Clear();
         var (data, changes) = Merger.Merge(files);
-        var read = new ItemRead(item.Id);
+        var read = new ItemRead(point.Id, item.Id, classes);
         object? value;
         try
         {
@@ -135,7 +135,7 @@ internal sealed class ItemResolver(PointTable point, ItemEntry item, List<Messag
         var data = Merger.Merge(files).Item;
         try
         {
-            Read(new(item.Id), data);
+            Read(new(point.Id, item.Id, classes), data);
             return true;
         }
         catch (ItemRefusal refusal) when (refusal.Kind != RefusalKind.Missing)
