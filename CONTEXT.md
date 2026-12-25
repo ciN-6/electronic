@@ -268,7 +268,7 @@ A set of points in the build joined by bare metal (breadboard strips, rails, wir
 _Avoid_: Node, wire, connection
 
 **Analog net**:
-A net whose level is a voltage anywhere between 0 V and 5 V, because a part that only makes sense in volts sets or reads it: a potentiometer, an LED, or a chip pin that takes a voltage, such as the LCD's V0. Digital chips still read it as 0 near ground and 1 near 5 V; in between it is undefined to them.
+A net whose level is a voltage, at any value and not only near 0 V or 5 V, because a part that only makes sense in volts sets or reads it: a potentiometer, an LED, or a chip pin that takes a voltage, such as the LCD's V0. Digital chips still read it as 0 near ground and 1 near 5 V; in between it is undefined to them.
 _Avoid_: Voltage net, analog signal
 
 **Analog element**:
@@ -281,7 +281,7 @@ The element shines too bright while its overload builds up.
 _Avoid_: Heat, wear, damage
 
 **Supply**:
-What holds a net at 5 V or at ground: the rails of a powered breadboard, the pins of a power module. It carries 1 A at most; while a net it holds is also held at the other level by a supply, itself or another, it carries 3 A, the chips on that net lose their power, and an **Overload** builds up at the rate of any element, so it burns out after 0.5 s of simulated time. A burnt supply holds nothing, and the whole part counts as burnt out: a burnt powered breadboard is an ordinary breadboard, its holes, strips and rails still joined, which a power module can power. Only a short between supplies burns one; a chip's output against a rail is another fault.
+What holds a fixed voltage between its two terminals, whatever the current: 5 V between the rails of a powered breadboard or the pins of a power module, 9 V between the terminals of a battery. **Ground** is only the net the other voltages are counted from. Supplies that agree may hold the same nets. When bare metal joins supplies that cannot all hold their voltage, such as a + terminal and its own −, it is a short: the chips on those nets lose their power, and an **Overload** builds up in each of these supplies, so it burns out after 0.5 s of simulated time. A burnt supply holds nothing, and the whole part counts as burnt out: a burnt powered breadboard is an ordinary breadboard, its holes, strips and rails still joined, which a power module can power. Only a short between supplies burns one; a chip's output against a rail is another fault.
 _Avoid_: Power source, power supply (the instrument)
 
 **Heat**:
@@ -307,6 +307,10 @@ _Avoid_: Bounce, noise, echo
 **Ground bounce**:
 What eight outputs of one chip do by going up together: the chip's own ground jumps for an instant, and an output that should stay low gives a false pulse. A **decoupling capacitor** close to the chip prevents it.
 _Avoid_: Ringing, power glitch
+
+**Capacitor**:
+A part with two pins that stores charge and gives it back: the voltage between its pins cannot jump, it only moves as current flows in or out. In French, always *capaciteur*.
+_Avoid_: Condenser; in French, *condensateur*
 
 **Decoupling capacitor**:
 A 0.1 µF capacitor placed between plus and minus close to a chip, which gives it the brief current its outputs need when they switch. It protects every chip within 5 cm and does nothing for the others.
