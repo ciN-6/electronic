@@ -6,11 +6,14 @@ using Electronic.Host.Mods;
 
 namespace Electronic.App;
 
+/// <summary>What the start gives the window: the mods loaded and the texts to say messages with.</summary>
+internal sealed record Loaded(LoadedMods Mods, MessageFormatter Formatter);
+
 /// <summary>What the program does when it starts: it loads the mods and tells which did.</summary>
 internal static class Startup
 {
     /// <summary>Writes the report to <paramref name="output"/> and to the log file, which it replaces.</summary>
-    public static void Run(AppFolders folders, TextWriter output)
+    public static Loaded Run(AppFolders folders, TextWriter output)
     {
         var problems = new List<Message>();
         var texts = ProgramTexts(folders, output);
@@ -44,6 +47,8 @@ internal static class Startup
             output.WriteLine(formatter.Format(new(
                 "report.no-log", MessageArgument.Raw("file", folders.LogFile), MessageArgument.Raw("message", error.Message))));
         }
+
+        return new(mods, formatter);
     }
 
     private static IReadOnlyDictionary<string, string> ProgramTexts(AppFolders folders, TextWriter output)

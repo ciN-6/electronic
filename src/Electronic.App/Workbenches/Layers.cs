@@ -1,0 +1,157 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Media;
+using Avalonia.Media.Immutable;
+using Avalonia.Threading;
+using Electronic.Contract;
+
+namespace Electronic.App.Workbenches;
+
+/// <summary>A layer of the workbench, drawn by code in the workbench's coordinates (thousandths of an inch).</summary>
+/// <remarks>Brought over from Layers.cs in V1 (6502-builder, c25b817).</remarks>
+internal abstract class WorkbenchLayer : Control
+{
+    protected WorkbenchLayer()
+    {
+        IsHitTestVisible = false;
+        ClipToBounds = false;
+    }
+
+    public sealed override void Render(DrawingContext context)
+    {
+        using (context.PushTransform(Matrix.CreateScale(Camera.PixelsPerMil, Camera.PixelsPerMil)))
+            Draw(context);
+    }
+
+    protected abstract void Draw(DrawingContext context);
+}
+
+/// <summary>The table the breadboards lie on: a faint line every inch.</summary>
+internal sealed class StaticBoardLayer : WorkbenchLayer
+{
+    private const double Extent = 200_000;
+    private static readonly ImmutablePen GridPen = new(new ImmutableSolidColorBrush(Color.FromArgb(0x16, 0xFF, 0xFF, 0xFF)), 6);
+
+    protected override void Draw(DrawingContext context)
+    {
+        for (var at = -Extent; at <= Extent; at += 1000)
+        {
+            context.DrawLine(GridPen, new Point(at, -Extent), new Point(at, Extent));
+            context.DrawLine(GridPen, new Point(-Extent, at), new Point(Extent, at));
+        }
+    }
+}
+
+/// <summary>The build. Drawn again when it changes, or when a zoom makes pins' names appear or go.</summary>
+internal sealed class BuildLayer : WorkbenchLayer
+{
+    private MessageFormatter? _formatter;
+    private BuildPainter? _painter;
+    private WorkbenchLayout _layout = WorkbenchLayout.Empty;
+    private double _zoom = 1;
+
+    public void Attach(MessageFormatter formatter, DrawingFailed failed) =>
+        (_formatter, _painter) = (formatter, new(failed));
+
+    public void Show(WorkbenchLayout layout, double zoom)
+    {
+        var before = _zoom;
+        _zoom = zoom;
+        if (layout == _layout && !layout.Parts.Any(part =>
+                PinLabels.Has(part.Data) && PinLabels.AreLegible(part.Data, before) != PinLabels.AreLegible(part.Data, zoom)))
+            return;
+
+        _layout = layout;
+        InvalidateVisual();
+    }
+
+    protected override void Draw(DrawingContext context)
+    {
+        // A part's drawing that threw may have drawn half: draw again, that part as its package alone.
+        if (_painter?.Draw(new DrawingContextPainter(context, _formatter!, _zoom * Camera.PixelsPerMil), _layout, _zoom) == true)
+            Dispatcher.UIThread.Post(InvalidateVisual);
+    }
+}
+
+/// <summary>The placement preview, if any. Drawn again only when what it shows changes.</summary>
+internal sealed class PreviewLayer : WorkbenchLayer
+{
+    private MessageFormatter? _formatter;
+    private PreviewPainter? _painter;
+    private double _zoom = 1;
+
+    public PlacementPreview? Preview { get; private set; }
+
+    public void Attach(MessageFormatter formatter, DrawingFailed failed) =>
+        (_formatter, _painter) = (formatter, new(failed));
+
+    public void Show(PlacementPreview? preview, double zoom)
+    {
+        var same = preview is null ? Preview is null : preview.LooksLike(Preview);
+        if (same && zoom == _zoom)
+            return;
+
+        (Preview, _zoom) = (preview, zoom);
+        InvalidateVisual();
+    }
+
+    protected override void Draw(DrawingContext context)
+    {
+        if (Preview is { } preview
+            && _painter?.Draw(new DrawingContextPainter(context, _formatter!, _zoom * Camera.PixelsPerMil), preview, _zoom) == true)
+            Dispatcher.UIThread.Post(InvalidateVisual);
+    }
+}
+
+/// <summary>What the effects layer shows.</summary>
+/// <param name="Selection">The outline around the part selected, or the path of the wire selected.</param>
+/// <param name="Hovered">The hole or pin under the pointer.</param>
+internal sealed record Effects(
+    double Zoom, IReadOnlyList<PaintPoint>? Selection, PaintPoint? Hovered, (PaintPoint From, PaintPoint To)? WireInProgress,
+    PinTag? HoveredPin);
+
+/// <summary>The hole under the pointer, the wire being drawn, the selection, the name of the pin under the pointer.</summary>
+internal sealed class EffectsLayer : WorkbenchLayer
+{
+    private static readonly PaintColor Highlight = new(0x1E, 0x78, 0xE0);
+
+    private MessageFormatter? _formatter;
+
+    public Effects Shown { get; private set; } = new(1, null, null, null, null);
+
+    public void Attach(MessageFormatter formatter) => _formatter = formatter;
+
+    public void Show(Effects effects)
+    {
+        Shown = effects;
+        InvalidateVisual();
+    }
+
+    protected override void Draw(DrawingContext context)
+    {
+        if (_formatter is null)
+            return;
+
+        var painter = new DrawingContextPainter(context, _formatter, Shown.Zoom * Camera.PixelsPerMil);
+        if (Shown.Selection is { Count: > 1 } selection)
+        {
+            var builder = new PaintPathBuilder(selection[0]);
+            for (var i = 1; i < selection.Count; i++)
+                builder.LineTo(selection[i]);
+            painter.Path(builder.Build(), null, new(Highlight, 14, RoundCaps: true));
+        }
+
+        if (Shown.WireInProgress is { } wire)
+        {
+            // Along the same curve as a wire of the build.
+            painter.Path(WireCurve.Between(wire.From, wire.To).ToPath(), null, new(Highlight.WithAlpha(0xC0), 24, RoundCaps: true));
+            painter.Ellipse(wire.From, 30, 30, null, new(Highlight, 8));
+            painter.Ellipse(wire.To, 30, 30, null, new(Highlight, 8));
+        }
+
+        if (Shown.Hovered is { } hovered)
+            painter.Ellipse(hovered, 30, 30, null, new(Highlight, 8));
+        if (Shown.HoveredPin is { } pin)
+            PinLabels.DrawTag(painter, pin, Shown.Zoom);
+    }
+}

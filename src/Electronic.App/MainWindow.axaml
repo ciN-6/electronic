@@ -1,0 +1,43 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:app="using:Electronic.App"
+        xmlns:w="using:Electronic.App.Workbenches"
+        x:Class="Electronic.App.MainWindow"
+        x:ClassModifier="internal"
+        Width="1280" Height="800"
+        FontFamily="fonts:Inter#Inter"
+        Background="{DynamicResource PanelBackgroundBrush}"
+        Foreground="{DynamicResource TextBrush}">
+
+  <Grid ColumnDefinitions="Auto,*">
+    <!-- Shown while the game mode sets no limit on parts. -->
+    <Border x:Name="PartsPanel" Width="240" IsVisible="False" Background="{DynamicResource PanelBackgroundBrush}"
+            BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="0,0,2,0">
+      <DockPanel>
+        <TextBlock x:Name="PartsTitle" DockPanel.Dock="Top" Margin="12,10" FontSize="16" FontWeight="Bold" />
+        <ScrollViewer x:Name="PartsScroll" HorizontalScrollBarVisibility="Disabled">
+          <ItemsControl x:Name="PartsList" Margin="4,0">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="app:PartLine">
+                <Border Classes="list-row" Classes.in-hand="{Binding IsInHand}">
+                  <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </DockPanel>
+    </Border>
+
+    <Panel Grid.Column="1" ClipToBounds="True">
+      <w:WorkbenchView x:Name="Workbench" />
+      <Border x:Name="Refusal" Classes="notice" IsVisible="False" IsHitTestVisible="False"
+              HorizontalAlignment="Center" VerticalAlignment="Center">
+        <TextBlock x:Name="RefusalText" />
+      </Border>
+      <Border x:Name="Failure" Classes="notice" IsVisible="False" HorizontalAlignment="Center" VerticalAlignment="Top">
+        <TextBlock x:Name="FailureText" />
+      </Border>
+    </Panel>
+  </Grid>
+</Window>
