@@ -18,6 +18,7 @@ public void Wake(in Pins pins) => pins.Write(_y, pins.Read(_inputs) == 0b11 ? 0 
 - **The engine tells of an edge.** A chip asks whether a pin rose or fell at this instant. It could not work it out itself, since a read never says that a level is undefined (ADR-0018).
 - **A chip never learns that a level is undefined.** It reads a 0 or a 1, noise at worst.
 - **The chip goes to sleep itself**, and names the groups that wake it from sleep. The engine refuses if it still drives a pin. It still notes when the other groups last changed, so that a chip woken from sleep answers at the same instant as one that never slept.
+- **A chip has one request to be woken after a time**: a new one takes the place of the last, so nothing piles up. A chip with two timers asks for the nearer. A control that moves wakes it too.
 - **Each chip has its own random sequence**, from the seed and the part's id. A draw by one chip changes nothing for another.
 - **A part that is only an analog element has no chip.** An LED is data: its threshold, its ohms, its maximum current, and a brightness taken from that current. Nothing runs for it in the loop.
 

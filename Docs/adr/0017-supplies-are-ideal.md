@@ -5,7 +5,7 @@ A supply holds a fixed voltage between its two terminals, whatever the current, 
 What an ideal supply cannot show is a rule of the engine, outside the solver:
 
 - **Short.** Bare metal joining supplies that cannot all hold their voltage cuts the power of the chips on those nets, and burns those supplies out after 0.5 s of simulated time. Supplies that agree may share their nets.
-- **Wrong voltage.** A chip declares its voltage range. Below it, the chip is off; above its maximum, or reversed, it burns out after 0.5 s of simulated time.
+- **Wrong voltage.** A chip declares its voltage range. Below it, the chip is off; above its maximum, or reversed, it does not run either, and burns out after 0.5 s of simulated time. The time adds up while the power is on, as it does for a short.
 - **No shared ground.** A chip that shares no ground with what drives a net reads it as if nothing drove it.
 - **Ground bounce.** V1's rule: eight outputs of a chip rising together give a false pulse on its outputs that should stay low, unless a decoupling capacitor is within 5 cm. It comes with the LCD or the 65C22, not in the first slice, where nothing could set it off.
 
