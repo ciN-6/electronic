@@ -1,5 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <!-- The version of mod.json. -->
+  <PropertyGroup>
+    <Version>0.1.0</Version>
+  </PropertyGroup>
+
   <ItemGroup>
     <ProjectReference Include="../Core.Contract/Core.Contract.csproj" />
     <ProjectReference Include="../../../modding/Electronic.Contract/Electronic.Contract.csproj" />

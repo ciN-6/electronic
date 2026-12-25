@@ -11,4 +11,15 @@
     <PackageReference Include="Avalonia" Version="12.2.1" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="Electronic.App.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="lang/en.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- The mods shipped with the program, built and copied to mods/ in the output, without a reference to them. -->
+  <Import Project="../../mods/ShippedMods.targets" />
+
 </Project>

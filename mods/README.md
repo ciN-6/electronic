@@ -6,6 +6,7 @@ The mods that ship with the program.
 
 - One folder for each mod, named after its id. There is one: `core`.
 - `InstallMods.targets`, which builds mods and copies them beside a program or its tests.
+- `ShippedMods.targets`, which lists the mods that ship; the program imports it.
 
 **Does not go here**
 
