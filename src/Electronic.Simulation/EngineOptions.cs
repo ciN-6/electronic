@@ -11,4 +11,9 @@ internal sealed record EngineOptions
 
     /// <summary>Whether the events of one instant come out last first, and chips are woken in the reverse order.</summary>
     public bool ReverseTies { get; init; }
+
+    /// <summary>
+    /// The passes of the solver that flip every wrong element together before it flips one at a time, which is sure to end.
+    /// </summary>
+    public int PassesFlippingAll { get; init; } = 8;
 }

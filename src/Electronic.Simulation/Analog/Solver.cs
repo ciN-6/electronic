@@ -16,11 +16,12 @@ internal sealed class Solver
     private const double Conducting = 1e-9;
 
     private const double RegimeTolerance = 1e-12;
-    private const int PassesFlippingAll = 8, MaxPasses = 10_000;
+    private const int MaxPasses = 10_000;
 
     private readonly CompiledCircuit _circuit;
     private readonly SolverGroups _groups;
     private readonly Rails _rails;
+    private readonly int _passesFlippingAll;
 
     // The unknowns of the group being solved, by node.
     private readonly int[] _unknownOfNode, _unknownStamp, _joinedStamp;
@@ -44,8 +45,9 @@ internal sealed class Solver
         public bool IsOn;
     }
 
-    public Solver(CompiledCircuit circuit, SolverGroups groups, Rails rails)
+    public Solver(CompiledCircuit circuit, SolverGroups groups, Rails rails, int passesFlippingAll)
     {
+        _passesFlippingAll = passesFlippingAll;
         _circuit = circuit;
         _groups = groups;
         _rails = rails;
@@ -153,7 +155,7 @@ internal sealed class Solver
                 if (term.IsOn ? over >= -RegimeTolerance : over <= RegimeTolerance) continue;
                 term.IsOn = !term.IsOn;
                 wrong = true;
-                if (pass >= PassesFlippingAll) break;
+                if (pass >= _passesFlippingAll) break;
             }
             if (!wrong || pass >= MaxPasses) return;
         }

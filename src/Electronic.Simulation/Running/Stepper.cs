@@ -43,7 +43,7 @@ internal sealed class Stepper
         _watch = new PinWatch(time, circuit.Bits, circuit.Chips.Length);
         _digital = new DigitalNets(circuit, _watch, time);
         _groups = new SolverGroups(circuit);
-        _solver = new Solver(circuit, _groups, _rails);
+        _solver = new Solver(circuit, _groups, _rails, options.PassesFlippingAll);
         _joined = new JoinedNets(circuit.Nets);
         _writes = new GroupState[circuit.Groups.Length];
         _delayed = new ChipState[circuit.Chips.Length];

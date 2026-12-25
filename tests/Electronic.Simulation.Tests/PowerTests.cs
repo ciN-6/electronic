@@ -1,3 +1,4 @@
+using Electronic.Contract.Electrical;
 using Electronic.Contract.Chips;
 
 namespace Electronic.Simulation.Tests;
@@ -230,5 +231,59 @@ public sealed class PowerTests
         engine.SetControl(button, 0, 0);
         Assert.Equal(1, probe.Last);
         Assert.Equal(3, probe.Seen.Count);
+    }
+
+    [Theory]
+    [InlineData(PinKind.Power, false)]
+    [InlineData(PinKind.Power, true)]
+    [InlineData(PinKind.Ground, false)]
+    [InlineData(PinKind.Ground, true)]
+    public void A_chip_with_two_pins_of_one_kind_needs_both_at_the_right_place(PinKind kind, bool wired)
+    {
+        var rig = new Rig();
+        var high = rig.Net();
+        rig.Add(TestParts.Supply(9), null, high, rig.Gnd);
+        var data = TestParts.Chip(0, 0);
+        data = data with { Pins = [.. data.Pins, new(3, kind)] };
+        // A second power pin on 9 V is over; a second ground pin on 9 V puts the power pin under it.
+        var chip = rig.Add(data, new TestChip(_ => { }, (in Pins _) => { }), rig.Vcc, rig.Gnd, wired ? high : -1);
+        var engine = rig.Load();
+        Assert.False(engine.IsPowered(chip));
+
+        engine.Advance(HalfSecond);
+
+        Assert.Equal(wired, engine.IsChipBurnt(chip));
+    }
+
+    [Fact]
+    public void A_chip_of_another_supply_reads_a_main_rail_only_while_the_grounds_are_joined()
+    {
+        var rig = new Rig();
+        var (power, ground) = (rig.Net(), rig.Net());
+        rig.Add(TestParts.Supply(5), null, power, ground);
+        var link = rig.Button(rig.Gnd, ground);
+        PinGroup pin = default;
+        var seen = new List<int>();
+        var reader = new TestChip(p => pin = p.Group([1]), (in Pins p) => seen.Add(p.Read(pin)));
+        var chip = rig.Add(TestParts.Chip(1, 0) with { ControlCount = 1 }, reader, rig.Vcc, power, ground);
+        rig.With(chip, part => part with { Controls = [0] });
+        var engine = rig.Load();
+        engine.SetControl(link, 0, 1);
+        engine.Advance(10);
+        engine.SetControl(chip, 0, 1);
+        Assert.Equal(1, seen[^1]);
+
+        engine.SetControl(link, 0, 0);
+        engine.Advance(10_000);
+        seen.Clear();
+        for (var i = 0; i < 64; i++)
+        {
+            engine.Advance(1);
+            engine.SetControl(chip, 0, i & 1);
+        }
+
+        // Nothing holds it for that chip any more: it reads noise.
+        Assert.Contains(0, seen);
+        Assert.Contains(1, seen);
     }
 }

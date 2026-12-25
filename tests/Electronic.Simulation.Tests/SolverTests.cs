@@ -283,4 +283,21 @@ public sealed class SolverTests
                 Assert.True(Math.Abs(leaving[net]) < 1e-9, $"Circuit {series}/{circuit}, net {net}: {leaving[net]} A.");
         }
     }
+
+    [Theory]
+    [InlineData(8)]
+    [InlineData(0)]
+    public void Where_flipping_every_wrong_element_at_once_would_go_round_one_at_a_time_ends(int passes)
+    {
+        var rig = new Rig();
+        var (a, b, c) = (rig.Net(), rig.Net(), rig.Net());
+        int Diode(int anode, int cathode, double volts, double ohms) =>
+            rig.Add(TestParts.Led() with { OneWayElements = [new(1, 2, volts, ohms)] }, null, anode, cathode);
+        int[] none = [Diode(rig.Vcc, a, 2, 100), Diode(b, a, 2, 100), Diode(c, b, 1, 1), Diode(a, b, 1, 10), Diode(rig.Vcc, c, 0.5, 1000)];
+
+        var engine = rig.Load(options: new EngineOptions { PassesFlippingAll = passes });
+
+        // Nothing leads from these three nets to the ground: no current anywhere, and no element forward of its threshold.
+        Assert.All(none, diode => Assert.Equal(0, engine.Current(diode, 0), 1e-8));
+    }
 }

@@ -155,15 +155,6 @@ internal sealed class SolverGroups
         for (var i = 0; i < elements.Length; i++)
             if (!elements[i].IsOpen)
                 elements[i].Group = GroupOfItem(elements[i].Anode, elements[i].Cathode);
-
-        // A rail of the main island read from another island's ground: that island's group reads it.
-        for (var n = 0; n < nets.Length; n++)
-        {
-            var readers = nets[n].Readers;
-            for (var i = 0; i < readers.Length; i++)
-                if (ReadFromAfar(nets[n], readers[i]))
-                    GroupOfNode(nets.Length + readers[i].Ground!.Island);
-        }
     }
 
     private int GroupOfItem(Net first, Net second)
@@ -204,6 +195,8 @@ internal sealed class SolverGroups
             }
             else
             {
+                // A rail of the main island read from another island's ground: that island's group, which has its supply's
+                // terminals, reads it.
                 for (var i = 0; i < readers.Length; i++)
                     if (ReadFromAfar(net, readers[i]))
                         Put(_views, GroupOfNode(nets.Length + readers[i].Ground!.Island), readers[i], counting);

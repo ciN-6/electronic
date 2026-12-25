@@ -261,4 +261,53 @@ public sealed class RecompileTests
         engine.Advance(10);
         Assert.Equal(Level.High, engine.Read(net).Level);
     }
+
+    [Fact]
+    public void What_a_removed_chip_had_on_its_way_is_dropped()
+    {
+        var rig = new Rig();
+        var (first, second) = (rig.Net(), rig.Net());
+        PinGroup a = default, b = default;
+        var woken = 0;
+        var chip = rig.Chip(new TestChip(
+            pins =>
+            {
+                a = pins.Group([1]);
+                b = pins.Group([2]);
+            },
+            (in Pins pins) =>
+            {
+                woken++;
+                pins.Write(a, 1, after: 100);
+                pins.Write(b, 1, after: 100);
+                pins.WakeIn(100);
+            }), [], [first, second]);
+        var engine = rig.Load();
+
+        rig.Remove(chip);
+        engine.Load(rig.Build());
+        engine.Advance(1000);
+
+        Assert.Equal(1, woken);
+        Assert.True(engine.Read(first).IsFloating);
+        Assert.True(engine.Read(second).IsFloating);
+    }
+
+    [Fact]
+    public void A_circuit_loaded_again_has_room_for_its_reports_beside_those_not_cleared()
+    {
+        var rig = new Rig();
+        List<int> Leds() => [.. Enumerable.Range(0, 6).Select(_ => rig.Led(rig.Vcc, rig.Gnd))];
+        var first = Leds();
+        var engine = rig.Load();
+        engine.Advance(Second);
+        foreach (var led in first)
+            rig.Remove(led);
+        Leds();
+
+        engine.Load(rig.Build());
+        engine.Advance(Second);
+
+        Assert.Equal(12, engine.Reports.Length);
+    }
 }

@@ -211,4 +211,125 @@ public sealed class DigitalNetTests
         Assert.Equal(101, chip.Wakes); // power-on and 100 rises
         Assert.Equal([0, 1, 2, 3], seen.Distinct().Order());
     }
+
+    [Fact]
+    public void A_group_over_nets_side_by_side_across_two_words_is_read_pin_by_pin()
+    {
+        var rig = new Rig();
+        var nets = rig.Nets(65);
+        // Their bits follow the widest groups: 31, then 30, then what the reader of 10 adds, across the 64th bit.
+        void Put(int first, int width, int value)
+        {
+            PinGroup pins = default;
+            rig.Chip(new TestChip(p => pins = p.Group([.. Enumerable.Range(1, width)]), (in Pins p) => p.Write(pins, value)),
+                [], nets[first..(first + width)]);
+        }
+        const int Low = 0x2AAAAAAA, Middle = 0x15555555, Top = 0b1011;
+        Put(0, 31, Low);
+        Put(31, 30, Middle);
+        Put(61, 4, Top);
+        var probe = new Probe(10);
+        rig.Chip(probe, nets[55..65], []);
+        var engine = rig.Load();
+
+        engine.Advance(10);
+
+        Assert.Equal((Middle >> (55 - 31)) | (Top << 6), probe.Last);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void A_chip_reads_a_digital_net_from_its_own_ground(int level)
+    {
+        var rig = new Rig();
+        var (high, middle, net) = (rig.Net(), rig.Net(), rig.Net());
+        rig.Add(TestParts.Supply(10), null, high, rig.Gnd);
+        // From 0 V the net is at 5 or 10 V; from the chips' ground, on 5 V, at 0 or 5 V.
+        rig.Add(TestParts.Chip(0, 1), new Driver(level), net, high, middle);
+        rig.Add(TestParts.Supply(5), null, middle, rig.Gnd);
+        var probe = new Probe();
+        rig.Add(TestParts.Chip(1, 0), probe, net, high, middle);
+        var engine = rig.Load();
+
+        engine.Advance(10);
+
+        Assert.False(engine.IsSolved(net));
+        Assert.Equal(level, probe.Last);
+    }
+
+    [Fact]
+    public void A_pull_resistor_is_judged_from_the_ground_of_the_chips_that_read()
+    {
+        var rig = new Rig();
+        var (high, middle, net) = (rig.Net(), rig.Net(), rig.Net());
+        rig.Add(TestParts.Supply(10), null, high, rig.Gnd);
+        rig.Add(TestParts.Supply(5), null, middle, rig.Gnd);
+        rig.Resistor(1000, net, middle); // 5 V, a 0 for them
+        var probe = new Probe();
+        rig.Add(TestParts.Chip(1, 0), probe, net, high, middle);
+
+        var engine = rig.Load();
+
+        Assert.Equal(0, probe.Last);
+    }
+
+    [Fact]
+    public void A_net_is_judged_against_the_lowest_LowVolts_of_its_readers()
+    {
+        var rig = new Rig();
+        var net = rig.Net();
+        rig.Resistor(200, net, rig.Vcc);
+        var lever = rig.Lever(net); // at 0, against the pull-up: 1 V
+        var strict = new Probe();
+        rig.Chip(strict, [net], [], thresholds: new(0.5, 3.5));
+        var lax = new Probe();
+        rig.Chip(lax, [net], [], thresholds: new(1.5, 3.5));
+        var engine = rig.Load();
+        engine.Advance(10);
+
+        engine.SetControl(lever, 0, 0);
+        engine.Advance(10);
+
+        Assert.Equal(1.0, engine.Read(net).Volts, 1e-9);
+        Assert.Equal(0, lax.Last);
+        Assert.Single(strict.Seen); // undefined for it: nothing to be woken for
+    }
+
+    [Fact]
+    public void A_chip_reads_a_rail_from_its_own_ground()
+    {
+        var rig = new Rig();
+        var (high, middle) = (rig.Net(), rig.Net());
+        rig.Add(TestParts.Supply(10), null, high, rig.Gnd);
+        rig.Add(TestParts.Supply(5), null, middle, rig.Gnd);
+        var probe = new Probe();
+        rig.Add(TestParts.Chip(1, 0), probe, rig.Vcc, high, middle);
+
+        rig.Load();
+
+        Assert.Equal(0, probe.Last); // 5 V, the voltage of its ground
+    }
+
+    [Fact]
+    public void A_drive_against_a_pull_up_is_judged_from_the_ground_of_the_chips_that_read()
+    {
+        var rig = new Rig();
+        var (power, below, net) = (rig.Net(), rig.Net(), rig.Net());
+        rig.Add(TestParts.Supply(3.6), null, power, rig.Gnd);
+        rig.Add(TestParts.Supply(1.4), null, rig.Gnd, below);
+        rig.Resistor(100, net, rig.Vcc);
+        var lever = rig.Add(TestParts.Chip(0, 1), new Lever(), net, power, below);
+        rig.With(lever, part => part with { Controls = [2] });
+        var probe = new Probe();
+        rig.Add(TestParts.Chip(1, 0), probe, net, power, below);
+        var engine = rig.Load();
+        engine.Advance(10);
+
+        // Driven to 0, the net is at 0.73 V: a 0 from 0 V, but 2.13 V from their ground, which is no level.
+        engine.SetControl(lever, 0, 0);
+        engine.Advance(10);
+
+        Assert.Single(probe.Seen);
+    }
 }
