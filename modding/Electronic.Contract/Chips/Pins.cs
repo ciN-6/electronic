@@ -29,10 +29,12 @@ public readonly ref struct Pins(IPinAccess access)
     /// <summary>Whether a pin of the group reads 1.</summary>
     public bool IsHigh(PinGroup group) => _access.Read(group.Index) != 0;
 
-    /// <summary>Whether the pin went from 0 to 1 at this instant. For a group declared with <see cref="WakeOn.Rise"/>, <see cref="WakeOn.Fall"/> or <see cref="WakeOn.Edge"/>.</summary>
+    /// <summary>Whether the pin went from 0 to 1 at this instant.</summary>
+    /// <exception cref="InvalidOperationException">The group was not declared with <see cref="WakeOn.Rise"/>, <see cref="WakeOn.Fall"/> or <see cref="WakeOn.Edge"/>.</exception>
     public bool Rose(PinGroup pin) => _access.Rose(pin.Index);
 
-    /// <summary>Whether the pin went from 1 to 0 at this instant. For a group declared with <see cref="WakeOn.Rise"/>, <see cref="WakeOn.Fall"/> or <see cref="WakeOn.Edge"/>.</summary>
+    /// <summary>Whether the pin went from 1 to 0 at this instant.</summary>
+    /// <exception cref="InvalidOperationException">The group was not declared with <see cref="WakeOn.Rise"/>, <see cref="WakeOn.Fall"/> or <see cref="WakeOn.Edge"/>.</exception>
     public bool Fell(PinGroup pin) => _access.Fell(pin.Index);
 
     /// <summary>
