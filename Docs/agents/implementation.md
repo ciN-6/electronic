@@ -6,33 +6,46 @@ A **main ticket** is an implementation ticket the author asks for by itself. Its
 
 | Work | Model |
 |---|---|
-| Orchestrate: read the tickets, brief, merge, decide, check | `opus`, the main session itself |
-| Write code and tests, resolve merge conflicts, fix review findings | `sonnet` subagents |
+| Orchestrate: read the tickets, brief, build the stack, decide, check | `opus`, the main session itself |
+| Write code and tests, resolve rebase conflicts, fix review findings | `sonnet` subagents |
 | Review | `opus` subagents |
 
 When the main session runs on another model than Opus, ask the author to switch it before starting.
 
+## The stack
+
+A main ticket is delivered as one **stack** of pull requests, made with `gh stack` (extension `github/gh-stack`): one layer for each sub-ticket, each based on the one below, the bottom one on `main`.
+
+```text
+main <- feature/41-pin-groups <- feature/42-breadboard <- doc/40-permanent-specs
+        sub-ticket 41            sub-ticket 42            main ticket 40
+```
+
+- A stack is a line: two sub-tickets that do not depend on each other still sit one above the other.
+- Only the orchestrator runs `gh stack`; subagents commit on their own branch.
+- Pass every argument, since a bare command may open a prompt and wait for ever: `gh stack init <branch>`, `gh stack add <branch>`, `gh stack submit --auto`, `gh stack view --json`. `gh stack <command> --help` gives the rest.
+- The pull requests stay **drafts** until both reviews are done.
+
+A main ticket with no sub-ticket is one layer. Give it more when it holds several concerns, each worth reading alone.
+
 ## A main ticket with sub-tickets
 
-The sub-tickets are a **task graph**, and its **frontier** is every open sub-ticket whose blockers are all merged into the main ticket's branch.
+The sub-tickets are a **task graph**, and its **frontier** is every sub-ticket not yet in the stack whose blockers all are.
 
 1. **Read the graph.** Read the main ticket, every sub-ticket and their blocking links (`gh api repos/<owner>/<repo>/issues/<n>/sub_issues`, then `.../issues/<sub>/dependencies/blocked_by`). Done when every sub-ticket has its place in the graph; ask the author about a cycle or a missing requirement now.
-2. **Create the main ticket's branch** from `main`, and claim the main ticket.
-3. **Work the frontier.** Claim each sub-ticket of the frontier and give it one `sonnet` subagent, in its own worktree, on a branch of its own cut from the main ticket's branch. Run them in parallel, except those that touch the same files. The brief points to the ticket and to the documents to read, and says that the subagent ends on a commit with its tests green, without a review.
-4. **Merge each finished sub-ticket** into the main ticket's branch: check its diff against its acceptance criteria, merge, run the full test suite, push. Then recompute the frontier and go back to step 3. Done when every sub-ticket is merged and the suite is green.
-5. **Finish the main ticket**, as below.
-
-The sub-tickets stay open until the main ticket's pull request is merged: only then is their work on `main`.
+2. **Work the frontier.** Claim the main ticket, then each sub-ticket of the frontier, and give each sub-ticket one `sonnet` subagent, in its own worktree, on its own branch cut from the top of the stack (from `main` at first). Run them in parallel, except those that touch the same files. The brief points to the ticket and to the documents to read, and says that the subagent ends on a commit with its tests green, without a review.
+3. **Stack each finished sub-ticket**, one at a time: check its diff against its acceptance criteria, rebase its branch on the top of the stack, run the full test suite, then `gh stack init` (the first) or `gh stack add` (the others) and `gh stack submit --auto`. Set the title and the body with `gh pr edit`; the body starts with `Closes #<sub-ticket>`. Then recompute the frontier and go back to step 2. Done when every sub-ticket is a layer and the suite is green at the top.
+4. **Finish the main ticket**, as below.
 
 ## Finishing a main ticket
 
 This applies to every main ticket, with sub-tickets or without.
 
-1. **Review the code**, once, over the whole branch: skill `code-review` from `main`, with the main ticket and its sub-tickets as the spec. One `sonnet` subagent fixes the findings. Done when each finding is fixed or answered with a reason, and the suite is green.
-2. **Review the permanent specs**: `Docs/v2.md`, `CONTEXT.md`, every ADR in `Docs/adr/` and `Docs/scenarios.md`. Compare each with what the branch now does.
-   - The text is out of date or silent: update it on the same branch.
+1. **Review the code**, once, over the whole stack: skill `code-review` from `main` to the top, with the main ticket and its sub-tickets as the spec. One `sonnet` subagent fixes each finding in the layer that owns the code; then `gh stack rebase --upstack` and `gh stack push`. Done when each finding is fixed or answered with a reason, and the suite is green at the top.
+2. **Review the permanent specs**: `Docs/v2.md`, `CONTEXT.md`, every ADR in `Docs/adr/` and `Docs/scenarios.md`. Compare each with what the stack now does.
+   - The text is out of date or silent: update it in a last layer, on a branch named after the main ticket.
    - The code contradicts a decision: ask the author which of the two changes.
 
    Done when each document is either updated or found still true.
-3. **Open the pull request** from the main ticket's branch to `main`. Its body has `Closes #<n>` for the main ticket and for each sub-ticket, the outcome of the code review, and one line for each permanent spec: what changed, or "still true". The author merges it, which closes them all.
-4. **Remove the worktrees and the branches** of the sub-tickets.
+3. **Hand the stack over.** The top pull request also has `Closes #<main ticket>`, the outcome of the code review, and one line for each permanent spec: what changed, or "still true". Then `gh stack submit --auto --open` marks every pull request ready. The author reads them from the bottom up and merges from the top one, which merges those below with it.
+4. **After the merge**, check that the main ticket and every sub-ticket are closed, and close by hand any that is not. Remove the subagents' worktrees, then `gh stack sync --prune` removes the merged branches.
