@@ -65,6 +65,9 @@ internal sealed class Solver
         _terms = new Term[circuit.Resistors.Length + circuit.Elements.Length + circuit.Nets.Sum(net => net.Drivers.Length)];
     }
 
+    /// <summary>A solution has moved the instant an element burns out; whoever looks for the next one lowers it.</summary>
+    public bool BurnsMoved { get; set; }
+
     public void Solve(int group, long now)
     {
         _now = now;
@@ -239,7 +242,7 @@ internal sealed class Solver
             if (term.Resistor is { } resistor) resistor.Current = current;
             if (term.Element is not { } element) continue;
             element.IsOn = term.IsOn;
-            element.Follow(Math.Max(0, current), now);
+            BurnsMoved |= element.Follow(Math.Max(0, current), now);
         }
     }
 

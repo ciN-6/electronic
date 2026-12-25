@@ -78,15 +78,20 @@ internal sealed class ElementState(OneWayElementData data)
     private double _brightnessSum;
     private long _brightnessSince;
 
-    public void Follow(double amperes, long now)
+    /// <summary>Its current is this one from now on. Whether that moved the instant it burns out.</summary>
+    public bool Follow(double amperes, long now)
     {
+        var burnsAt = Overload?.BurnsAt;
         Current = amperes;
         Overload?.Follow(amperes, now);
         var brightness = data.Light?.BrightnessAt(amperes) ?? 0;
-        if (brightness == Brightness) return;
-        _brightnessSum = BrightnessSumAt(now);
-        _brightnessSince = now;
-        Brightness = brightness;
+        if (brightness != Brightness)
+        {
+            _brightnessSum = BrightnessSumAt(now);
+            _brightnessSince = now;
+            Brightness = brightness;
+        }
+        return Overload?.BurnsAt != burnsAt;
     }
 
     public double BrightnessSumAt(long now) => _brightnessSum + Brightness * (now - _brightnessSince);

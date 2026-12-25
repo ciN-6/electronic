@@ -154,4 +154,25 @@ public sealed class BurnOutTests
         Assert.True(engine.IsElementBurnt(led, 0));
         Assert.Equal((0, 1), (engine.Current(led, 0), engine.Overload(led, 0)));
     }
+
+    [Fact]
+    public void The_next_burn_out_is_looked_for_again_only_when_one_has_moved()
+    {
+        var rig = new Rig();
+        var (lit, blinking, anode) = (rig.Net(), rig.Net(), rig.Net());
+        rig.Drive(new Driver(1), lit);
+        var led = rig.Led(lit, rig.Gnd);
+        rig.Drive(new Clock(1000), blinking);
+        rig.Resistor(220, blinking, anode);
+        rig.Led(anode, rig.Gnd);
+        var engine = rig.Load();
+        engine.Advance(10_000);
+        var looked = engine.BurnScans;
+
+        engine.Advance(Millisecond);
+        Assert.Equal(looked, engine.BurnScans);
+
+        AssertBurnsAt(engine, led, 1.5 + 1e-9);
+        Assert.Equal(looked + 1, engine.BurnScans);
+    }
 }

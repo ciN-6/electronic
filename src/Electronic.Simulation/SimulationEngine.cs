@@ -38,6 +38,9 @@ public sealed class SimulationEngine
 
     public PartFault? Fault => _stepper?.Fault;
 
+    /// <summary>How many times the next burn-out was looked for since the last <see cref="Load"/>: for the tests.</summary>
+    internal long BurnScans => _stepper?.BurnScans ?? 0;
+
     /// <summary>What burnt and what failed, since the last <see cref="ClearReports"/>.</summary>
     public ReadOnlySpan<SimulationReport> Reports => _reports.All;
 

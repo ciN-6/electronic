@@ -30,6 +30,9 @@ internal sealed class Stepper
     private readonly ChipState[] _delayed, _requests;
     private int _writeCount, _delayedCount, _requestCount;
 
+    /// <summary>A burn-out, a supply or a chip may have moved: the solver says so of the elements.</summary>
+    private bool _burnsMoved;
+
     public Stepper(CompiledCircuit circuit, Timeline time, Reports reports, EngineOptions options)
     {
         _circuit = circuit;
@@ -54,6 +57,9 @@ internal sealed class Stepper
     /// <summary>The next instant something burns out, <see cref="long.MaxValue"/> with nothing on its way to.</summary>
     public long NextBurn { get; private set; } = long.MaxValue;
 
+    /// <summary>How many times it was looked for.</summary>
+    public long BurnScans { get; private set; }
+
     /// <summary>The chip that threw, if any: the run ends there. Of several at that instant, the lowest part's.</summary>
     public PartFault? Fault { get; private set; }
 
@@ -70,13 +76,14 @@ internal sealed class Stepper
         Schedule();
         Wake();
         ReportFault();
-        FindNextBurn();
+        if (_burnsMoved || _solver.BurnsMoved) FindNextBurn();
     }
 
     private void Burn()
     {
         var now = _time.Now;
         if (now < NextBurn) return;
+        _burnsMoved = true;
         var parts = _circuit.Parts;
         for (var p = 0; p < parts.Length; p++)
         {
@@ -112,6 +119,8 @@ internal sealed class Stepper
 
     private void FindNextBurn()
     {
+        BurnScans++;
+        _burnsMoved = _solver.BurnsMoved = false;
         var next = long.MaxValue;
         var elements = _circuit.Elements;
         for (var i = 0; i < elements.Length; i++)
@@ -216,6 +225,7 @@ internal sealed class Stepper
     {
         if (note) NoteAll();
         NeedsRefresh = false;
+        _burnsMoved = true;
         var now = _time.Now;
 
         _rails.Refresh(now);
@@ -258,7 +268,7 @@ internal sealed class Stepper
         Schedule();
         Wake();
         ReportFault();
-        FindNextBurn();
+        if (_burnsMoved || _solver.BurnsMoved) FindNextBurn();
     }
 
     /// <summary>A net the main island holds. Read from another island's ground, the solver of that island says.</summary>
