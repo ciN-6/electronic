@@ -94,8 +94,10 @@ internal sealed class AssemblyCheck
         if (Names.Equals(name, HostName) || Names.Equals(name, PanelsName) || IsAvalonia(name))
             return true;
 
-        // Its own contract may bear the name of another's: the load order then says who has it.
-        return !Names.Equals(name, mod.ContractAssembly?.Name) && ContractOwner(mod, name) is not null;
+        // What its manifest names may bear the name of another's: the load order then says who has it.
+        return !Names.Equals(name, mod.ContractAssembly?.Name)
+            && !Names.Equals(name, mod.PrivateAssembly?.Name)
+            && ContractOwner(mod, name) is not null;
     }
 
     /// <summary>Why a mod may not reference an assembly, or null if it may.</summary>
@@ -110,26 +112,30 @@ internal sealed class AssemblyCheck
                 : ModMessages.UnknownReference(name);
         }
 
+        // The program's names come first: what another mod calls its own does not change what they mean.
+        if (ProgramAssemblies.IsFramework(name))
+            return null;
+        if (ProgramAssemblies.Has(name))
+            return ModMessages.ProgramReference(name);
+
         if (ContractOwner(mod, name) is { } owner)
             return mod.Manifest!.Dependencies.ContainsKey(owner) ? null : ModMessages.UndeclaredContract(name, owner);
 
         var secret = Others(mod).FirstOrDefault(other => Names.Equals(other.PrivateAssembly?.Name, name));
         if (secret is not null)
             return ModMessages.PrivateReference(name, secret.Id);
-        if (ProgramAssemblies.IsFramework(name))
-            return null;
-        if (ProgramAssemblies.Has(name))
-            return ModMessages.ProgramReference(name);
 
         var library = Others(mod).FirstOrDefault(other => other.Assemblies.Any(a => Names.Equals(a.Name, name)));
         return library is not null ? ModMessages.PrivateReference(name, library.Id) : ModMessages.UnknownReference(name);
     }
 
-    private IEnumerable<ModCandidate> Others(ModCandidate mod) => _mods.Where(other => other.Id != mod.Id);
+    // To a shipped mod only the shipped ones count: nothing of the player's may get it refused.
+    private IEnumerable<ModCandidate> Others(ModCandidate mod) =>
+        _mods.Where(other => other.Id != mod.Id && (other.Shipped || !mod.Shipped));
 
     /// <summary>The installed mod whose contract has this name; a declared dependency first.</summary>
     private string? ContractOwner(ModCandidate mod, string name) =>
-        Others(mod)
+        ProgramAssemblies.Has(name) ? null : Others(mod)
             .Where(other => Names.Equals(other.ContractAssembly?.Name, name))
             .OrderByDescending(other => mod.Manifest!.Dependencies.ContainsKey(other.Id))
             .FirstOrDefault()?.Id;
