@@ -50,6 +50,19 @@ Median of 9 runs of 0.6 s, alternating, except the last line (5 runs of 0.8 s).
 - **Precision is free once the curves are known:** 1 mV steps run as fast as 10 mV steps.
 - Nothing is allocated once the curves are known.
 
+### When the build grows
+
+Commit `d9982ee`. Memory chips are added on both buses, never selected: each listens to 14 address lines and sits on the 8 data lines. Median of 5 runs of 0.6 s, alternating; no wrong cycle.
+
+| Chips added to the 6 of the computer | Digital nets skip | Replayed edges | Events per cycle, replayed |
+|---|---|---|---|
+| 0 | 950 kHz | 643 kHz | 31 |
+| 2 | 815 kHz | 418 kHz | 43 |
+| 5 | 712 kHz | 288 kHz | 62 |
+| 10 | 558 kHz | 186 kHz | 93 |
+
+The time per cycle grows in a straight line, about 0.4 us per chip with replayed edges. What costs is the number of pins that see an edge, since each one is an event of its own; a chip on which nothing moves costs next to nothing. Two things were not tried: handling the pins of a net that cross together as one event, and not waking a chip that is not selected.
+
 What it does not cover:
 
 - **Real supplies.** They join every net into one group that is never at rest, so its curves should hardly ever repeat. Not tried.
