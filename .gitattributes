@@ -1,0 +1,5 @@
+# bash refuses CRLF line endings: keep shell scripts in LF on every OS.
+*.sh text eol=lf
+
+# Expected binaries of the assembler tests, made by vasm: never touch their bytes.
+*.bin binary

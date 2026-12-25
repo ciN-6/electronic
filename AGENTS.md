@@ -1,0 +1,35 @@
+## Before writing code
+
+Read `Docs/v2.md`: what the host owns, what is left to mods, how mods build on each other, and the first slice. Terms come from `CONTEXT.md`, reasons from `Docs/adr/`. ADRs 0006, 0007 and 0011 are V1's and await their amendment: where one disagrees with `Docs/v2.md`, `Docs/v2.md` wins.
+
+V1 is the repository `6502-builder`, beside this one. Code is brought over from it piece by piece, when a step needs it, with its tests; the commit message names the V1 commit it came from.
+
+## Rules
+
+Each rule says why. There is no code yet: the tests and the determinism analyzer that enforce some of them in V1 are brought over with the code they guard.
+
+- **Glossary words, verbatim.** Use the `CONTEXT.md` terms as written in code, comments and commits. A new domain term goes into `CONTEXT.md` first. *Why:* tickets, code and docs share one language.
+- **English** for code, comments, commits and ADRs; **French** for tickets.
+- **Texts that teach stay in the workshop.** Tech explanations, Hints and Datasheets never mention Ben Eater or his videos, nor that the player is in a game or a simulation. State a limit as a fact about the build, or leave it to `Docs/`. *Why:* the author wants them to read as a real workshop's documents.
+- **Test first** (skill `tdd`), the view included. *Why:* everything runs under `dotnet test`, the view through `Avalonia.Headless` with no window.
+- **The host knows no mod.** No id of a part, panel, tech or validation in its code. *Why:* the host is a platform, and the game is a set of mods like any other.
+- **Mods go through contracts.** A mod uses only the host's contracts and those of the mods it depends on, never another mod's private assembly; when a contract lacks something, extend the contract. *Why:* any mod must be able to do whatever the game's mods do (ADR-0006).
+- **The logic thread speaks in keys.** Emit message keys and typed arguments; the presentation and the view translate and format. *Why:* switching language re-translates everything already shown.
+- **The simulation loop is allocation-free and LINQ-free.** Allocate at recompilation only. *Why:* the garbage collector pauses every managed thread, the UI thread included; CI checks zero allocations.
+- **Tests never wait on the wall clock.** A test advances simulated time or steps the logic (`Ui.Until` in the view tests, hand clocks elsewhere); in a view test the logic is `new SteppedLogic()`, never `StartLogicThread()` or a real `LogicThread`; no `Thread.Sleep`, no timeout loop on `DateTime` or `Stopwatch`. *Why:* a slow CI runner turns a wall-clock wait into a failure that has nothing to do with the code; an architecture test enforces it. A real logic thread runs on the wall clock, and `Ui.Until` only moves the simulated one, so it cannot wait for that thread.
+- **Deterministic parts.** Take time and randomness from the contract (simulated time, the seeded source). *Why:* replaying a seed and comparing records depend on it.
+- **Save format changes ship with a migration** and an old-version file in the tests, from the first published release (the first `v*` tag) on. Before it, the format changes freely: no player has a career to keep. *Why:* careers must survive every update (ADR-0005).
+- **Measure speed on a Release build.** *Why:* Debug turns off JIT optimisations.
+- **Implementation runs in subagents.** Asked to implement (a ticket, `/implement`), the main session reads the ticket, splits the work and checks the result; subagents write the code and the tests, each with the model the next rule picks. *Why:* the main session runs on the most expensive model.
+- **Name the model of every subagent**, the cheapest that fits its task: `haiku` to read, search and summarise; `sonnet` to implement a ticket, merge a branch or fix review findings; `opus` for design calls and hard debugging. *Why:* a subagent with no model inherits its caller's, usually the most expensive.
+- **Toolchain:** the .NET 10 SDK installed on the machine, version fixed by `global.json`; plain `dotnet` commands. *Why:* one toolchain builds, tests and publishes everything (ADR-0010).
+
+## Agent skills
+
+### Issue tracker
+
+None yet: this repository is local only. Do not create a GitHub repository or issues for it unless the author asks.
+
+### Domain docs
+
+Single-context: one `CONTEXT.md` at the repo root and ADRs in `Docs/adr/`. See `Docs/agents/domain.md`.

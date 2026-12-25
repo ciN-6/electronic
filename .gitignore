@@ -1,0 +1,12 @@
+.claude/settings.local.json
+.claude/worktrees/
+__pycache__/
+.DS_Store
+Thumbs.db
+tests/data/
+
+bin/
+obj/
+TestResults/
+BenchmarkDotNet.Artifacts/
+publish/
