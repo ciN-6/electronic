@@ -135,7 +135,7 @@ public sealed class SimulationEngine
     /// <summary>A net as the host sees it.</summary>
     public NetReading Read(int net)
     {
-        var stepper = Running();
+        Running();
         if ((uint)net >= (uint)_circuit!.HostNets) throw new ArgumentOutOfRangeException(nameof(net), net, "The circuit has no such net.");
         var state = _circuit.Nets[net];
         var volts = state.Host.Volts;
@@ -143,7 +143,7 @@ public sealed class SimulationEngine
         // The word-parallel path keeps no voltage: it is worked out when asked for.
         if (state.Path == NetPath.Word && (_circuit.Bits.Apart[state.Word] & state.Mask) == 0)
         {
-            isHeld = stepper.Digital.Resolve(state, 0, out volts);
+            isHeld = DigitalNets.Resolve(state, out volts);
             volts = isHeld ? View.Snap(volts) : state.Host.Volts;
         }
 
@@ -174,7 +174,7 @@ public sealed class SimulationEngine
 
         var rail = state.First!.IsRail ? state.First : state.Second!;
         var net = state.Other(rail);
-        if (!rail.IsHeld || !Running().Digital.Resolve(net, rail.Island, out var volts)) return 0;
+        if (!rail.IsHeld || !DigitalNets.Resolve(net, out var volts)) return 0;
         var current = (volts - rail.Potential) * state.Conductance;
         return ReferenceEquals(net, state.First) ? current : -current;
     }

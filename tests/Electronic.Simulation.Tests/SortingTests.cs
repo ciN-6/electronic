@@ -83,6 +83,21 @@ public sealed class SortingTests
     }
 
     [Fact]
+    public void A_net_of_a_second_supply_joined_to_the_first_by_a_resistor_is_seen_from_the_first()
+    {
+        var rig = new Rig();
+        var (plus, minus, pulled) = (rig.Net(), rig.Net(), rig.Net());
+        rig.Add(TestParts.Supply(5), null, plus, minus);
+        rig.Resistor(10_000, rig.Vcc, minus);
+        rig.Resistor(10, pulled, plus);
+        rig.Add(TestParts.Chip(1, 0), new Probe(), pulled, plus, minus);
+
+        var engine = rig.Load();
+
+        Assert.Equal(new NetReading(10, Level.High, false), engine.Read(pulled));
+    }
+
+    [Fact]
     public void A_net_read_from_two_grounds_or_pulled_to_a_rail_of_another_supply_is_solved()
     {
         var rig = new Rig();

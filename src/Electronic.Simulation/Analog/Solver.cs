@@ -49,7 +49,7 @@ internal sealed class Solver
         _groups = groups;
         _rails = rails;
         var nodes = circuit.Nets.Length + circuit.Supplies.Length + 1;
-        var unknowns = circuit.Nets.Count(net => net.IsSolved || net.IsRail) + circuit.Supplies.Length + 1;
+        var unknowns = circuit.Nets.Length + circuit.Supplies.Length + 1;
         _unknownOfNode = new int[nodes];
         _unknownStamp = new int[nodes];
         _joinedStamp = new int[nodes];

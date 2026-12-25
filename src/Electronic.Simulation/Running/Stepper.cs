@@ -37,7 +37,7 @@ internal sealed class Stepper
         _reverseTies = options.ReverseTies;
         _rails = new Rails(circuit);
         _watch = new PinWatch(time, circuit.Bits, circuit.Chips.Length);
-        _digital = new DigitalNets(circuit, _rails, _watch, time);
+        _digital = new DigitalNets(circuit, _watch, time);
         _groups = new SolverGroups(circuit);
         _solver = new Solver(circuit, _groups, _rails);
         _writes = new GroupState[circuit.Groups.Length];
@@ -54,8 +54,6 @@ internal sealed class Stepper
 
     /// <summary>The chip that threw, if any: the run ends there.</summary>
     public PartFault? Fault { get; set; }
-
-    public DigitalNets Digital => _digital;
 
     public void List(ChipState chip) => _watch.List(chip);
 
