@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Electronic.Host/Electronic.Host.csproj" />
+    <ProjectReference Include="../../modding/Electronic.Contract/Electronic.Contract.csproj" />
+    <ProjectReference Include="../../modding/Electronic.Contract.Panels/Electronic.Contract.Panels.csproj" />
+    <PackageReference Include="Avalonia" Version="12.2.1" />
+  </ItemGroup>
+
+</Project>
