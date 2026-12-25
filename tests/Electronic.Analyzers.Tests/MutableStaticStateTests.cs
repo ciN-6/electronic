@@ -21,6 +21,7 @@ public sealed class MutableStaticStateTests
     [InlineData("internal static System.Collections.Generic.List<int> Items { get; } = [];")]
     [InlineData("private static readonly System.Collections.Immutable.ImmutableArray<int[]> Rows = [];")]
     [InlineData("private static readonly Counter Shared = new();")]
+    [InlineData("private static readonly Electronic.Contract.Chips.SeededRandom Random = new(1);")]
     public void Mutable_static_state_is_an_error_on_its_line(string member)
     {
         var reported = Analysis.Run(WithCounter(member));

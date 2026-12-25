@@ -9,6 +9,8 @@
   <ItemGroup>
     <!-- The analyzer is referenced as a library: the tests run it on compilations built in memory. -->
     <ProjectReference Include="../../modding/Electronic.Analyzers/Electronic.Analyzers.csproj" />
+    <!-- So that the snippets can name the types of the contract, as a mod does. -->
+    <ProjectReference Include="../../modding/Electronic.Contract/Electronic.Contract.csproj" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.0.0" />
     <PackageReference Include="xunit.v3.mtp-v2" Version="3.2.2" />
     <Using Include="Xunit" />

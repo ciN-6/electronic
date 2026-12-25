@@ -25,6 +25,8 @@ internal static class MutableTypes
         "System.Collections.BitArray",
         "System.Text.StringBuilder",
         "System.Memory`1",
+        // From a referenced assembly, so its fields are not looked at: every draw changes it.
+        "Electronic.Contract.Chips.SeededRandom",
     };
 
     private static readonly HashSet<string> ReadOnlyWrappers = new(StringComparer.Ordinal)
