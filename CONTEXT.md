@@ -453,7 +453,7 @@ The order in which the mods are loaded, which decides whose override wins: the l
 _Avoid_: Priority, rank
 
 **Override**:
-What a mod changes in something a mod loaded before it brought, by giving an item of the same kind with the same name: the whole of it, or only some of its fields, such as the price of a part, leaving the others as they were.
+What a mod changes in something a mod loaded before it brought, by giving an item of the same kind with the same name: what it says takes the place of what was there, such as the price of a part, and what it does not say stays. It may also take a field, or the whole item, out.
 _Avoid_: Patch, replacement, conflict
 
 **Host**:
