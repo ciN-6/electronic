@@ -1,6 +1,6 @@
 ## Before writing code
 
-Read `Docs/v2.md`: what the host owns, what is left to mods, how mods build on each other, and the first slice. Terms come from `CONTEXT.md`, reasons from `Docs/adr/`. ADRs 0006, 0007 and 0011 are V1's and await their amendment: where one disagrees with `Docs/v2.md`, `Docs/v2.md` wins.
+Read `Docs/v2.md`: what the host owns, what is left to mods, how mods build on each other, and the first slice. Terms come from `CONTEXT.md`, reasons from `Docs/adr/`. ADRs 0002, 0006, 0007 and 0011 are V1's and await their amendment or replacement: where one disagrees with `Docs/v2.md`, `Docs/v2.md` wins.
 
 V1 is the repository `6502-builder`, beside this one. Code is brought over from it piece by piece, when a step needs it, with its tests; the commit message names the V1 commit it came from.
 
