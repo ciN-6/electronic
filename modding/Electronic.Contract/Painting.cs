@@ -14,6 +14,15 @@ public interface IPainter
     /// <summary>The id of the grade of the part being drawn.</summary>
     string Grade { get; }
 
+    /// <summary>Where each control of the part is set, in the order of its data.</summary>
+    IReadOnlyList<int> Controls { get; }
+
+    /// <summary>
+    /// What each one-way element of the part shows, in the order of its data; empty while the power is off, and always in
+    /// <see cref="IPart.Draw"/>.
+    /// </summary>
+    IReadOnlyList<ElementLight> Elements { get; }
+
     /// <summary>Pixels of the screen for a thousandth of an inch: what to leave out as too small to see.</summary>
     double PixelsPerMil { get; }
 
@@ -29,6 +38,11 @@ public interface IPainter
     /// <param name="size">The height of its letters, in thousandths of an inch.</param>
     void Text(PaintText text, PaintPoint at, double size, PaintColor colour, TextAlignment alignment = TextAlignment.Left);
 }
+
+/// <summary>What a one-way element shows, such as an LED.</summary>
+/// <param name="Brightness">From 0 to 1, averaged since it was last drawn.</param>
+/// <param name="Overload">How close it is to burning out, from 0 to 1.</param>
+public readonly record struct ElementLight(double Brightness, double Overload);
 
 public readonly record struct PaintPoint(double X, double Y)
 {

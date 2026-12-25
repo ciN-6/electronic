@@ -7,11 +7,16 @@ namespace Electronic.App.Workbenches;
 /// the workbench before it reaches the painter underneath.
 /// </summary>
 /// <remarks>Brought over from PartPainter.cs in V1 (6502-builder, c25b817).</remarks>
-internal sealed class PartPainter(IPainter workbench, PaintPoint origin, IReadOnlyList<PaintPoint> pins, string grade) : IPainter
+internal sealed class PartPainter(IPainter workbench, PaintPoint origin, IReadOnlyList<PaintPoint> pins, string grade,
+    IReadOnlyList<int>? controls = null, IReadOnlyList<ElementLight>? elements = null) : IPainter
 {
     public IReadOnlyList<PaintPoint> Pins { get; } = [.. pins.Select(pin => pin - origin)];
 
     public string Grade { get; } = grade;
+
+    public IReadOnlyList<int> Controls { get; } = controls ?? [];
+
+    public IReadOnlyList<ElementLight> Elements { get; } = elements ?? [];
 
     public double PixelsPerMil => workbench.PixelsPerMil;
 

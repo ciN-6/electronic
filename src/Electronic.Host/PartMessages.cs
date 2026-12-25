@@ -27,5 +27,22 @@ internal static class PartMessages
     public static Message BadGap() => Refused("bad-gap");
     public static Message DuplicateHole(string hole) => Refused("duplicate-hole", MessageArgument.Raw("hole", hole));
 
+    public static Message BadPinKind() => Refused("bad-pin-kind");
+    public static Message NoPowerPins() => Refused("no-power-pins");
+    public static Message BadRange() => Refused("bad-range");
+    public static Message NotPositive() => Refused("not-positive");
+    public static Message NotTwoPins() => Refused("not-two-pins");
+    public static Message UnknownPin(int pin) => Refused("unknown-pin", MessageArgument.Number("pin", pin));
+    public static Message BadControlId(string control) => Refused("bad-control-id", MessageArgument.Raw("control", control));
+    public static Message BadControlKind() => Refused("bad-control-kind");
+    public static Message BadPositions(int max) => Refused("bad-positions", MessageArgument.Number("max", max));
+    public static Message UnknownControl(string control) => Refused("unknown-control", MessageArgument.Raw("control", control));
+
+    public static Message BadControlPosition(string control, int positions) => Refused(
+        "bad-control-position", MessageArgument.Raw("control", control), MessageArgument.Number("last", positions - 1));
+
+    public static Message BadOpenPositions(string control, int positions) => Refused(
+        "bad-open-positions", MessageArgument.Raw("control", control), MessageArgument.Number("positions", positions));
+
     private static Message Refused(string why, params MessageArgument[] arguments) => new("parts." + why, arguments);
 }

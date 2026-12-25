@@ -17,11 +17,12 @@ internal sealed class PartReader : IItemReader<PartData>
     public PartData Read(ItemFields item)
     {
         var package = ReadPackage(item.Object("package"));
-        var pins = ReadPins(item, package);
-        var grades = ReadGrades(item);
+        var electrical = new ElectricalReader(item, package.PinCount);
+        var data = electrical.Read();
+        var grades = ReadGrades(item, electrical);
         var holes = ReadHoles(item, package);
         var part = item.OptionalClass<IPart>("class")?.Create();
-        return new(item.Id, package, pins, grades, holes, part);
+        return new(item.Id, package, electrical.PinNames, grades, holes, part, data, electrical.Controls, electrical.Joined);
     }
 
     private static Package ReadPackage(ItemFields package)
@@ -60,22 +61,7 @@ internal sealed class PartReader : IItemReader<PartData>
         }
     }
 
-    private static List<string> ReadPins(ItemFields item, Package package)
-    {
-        var values = package.PinCount > 0 ? item.List("pins") : item.OptionalList("pins") ?? [];
-        var names = new List<string>(values.Count);
-        foreach (var value in values)
-        {
-            var name = value.Text();
-            names.Add(name.Length > 0 ? name : throw value.Refuse(PartMessages.EmptyName()));
-        }
-
-        return names.Count == package.PinCount
-            ? names
-            : throw item.Refuse("pins", PartMessages.PinCount(package.PinCount, names.Count));
-    }
-
-    private static List<GradeData> ReadGrades(ItemFields item)
+    private static List<GradeData> ReadGrades(ItemFields item, ElectricalReader electrical)
     {
         var price = item.OptionalDecimal("price");
         if (price < 0)
@@ -98,7 +84,10 @@ internal sealed class PartReader : IItemReader<PartData>
 
             // A mod that took the price of the part out is the one to blame, not the one that gave the grade.
             var field = ((FieldsView)item).TookOut("price") ? "price" : $"grades.{id}.price";
-            grades.Add(new(id, own ?? price ?? throw item.Refuse(field, PartMessages.NoPrice(id))));
+            var graded = new GradeData(id, own ?? price ?? throw item.Refuse(field, PartMessages.NoPrice(id)));
+            grades.Add(grade.OptionalObject("positions") is { } positions
+                ? graded with { OpenPositions = electrical.ReadOpenPositions(positions) }
+                : graded);
         }
 
         return grades;

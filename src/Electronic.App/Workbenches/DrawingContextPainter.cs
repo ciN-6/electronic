@@ -22,6 +22,10 @@ internal sealed class DrawingContextPainter(DrawingContext context, MessageForma
 
     public string Grade => "";
 
+    public IReadOnlyList<int> Controls => [];
+
+    public IReadOnlyList<ElementLight> Elements => [];
+
     public double PixelsPerMil => pixelsPerMil;
 
     public void Line(PaintPoint from, PaintPoint to, PaintStroke stroke) => context.DrawLine(Pen(stroke), At(from), At(to));

@@ -19,7 +19,11 @@ internal sealed class RecordingPainter(params PaintPoint[] pins) : IPainter
 
     public IReadOnlyList<PaintPoint> Pins => pins;
 
-    public string Grade => PartData.StandardGradeId;
+    public string Grade { get; init; } = PartData.StandardGradeId;
+
+    public IReadOnlyList<int> Controls { get; init; } = [];
+
+    public IReadOnlyList<ElementLight> Elements { get; init; } = [];
 
     public double PixelsPerMil => 1;
 
