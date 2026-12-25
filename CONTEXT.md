@@ -109,7 +109,7 @@ What the player calls a placed part, such as "Reset" for a push button: at most 
 _Avoid_: Label, title, nickname, tag, rename
 
 **Ghost part**:
-A part placed in a build that the game no longer knows as it was placed: its mod is missing from the playthrough and no other brings the same part with the same shape, or a mod has changed its shape. It keeps its place and its wires, nothing is lost, but its workbench cannot be switched on until the player removes it or brings the mod back.
+A part placed in a build that the game no longer knows as it was placed: a mod that brought it or changed it is missing from the playthrough, or a mod has changed its shape. It keeps its place and its wires, nothing is lost, but its workbench cannot be switched on until the player removes it or brings the mod back.
 _Avoid_: Missing part, unknown part, placeholder
 
 **Pending part**:

@@ -9,15 +9,15 @@ The rules state (records, unlocked techs, money, inventory, bought grades of equ
 Added for V2, where a **playthrough** replaces the career of this text and mods bring the parts and the rules. `Docs/Spec/v2.md` gives the form of the file.
 
 - **A playthrough is one file.** The host writes the builds, the layout and the list of mods; each mod's state is a block of its own, with the version of the mod that wrote it, that the host never reads.
-- **The file says which mod each part and the game mode came from**, since an id no longer does (ADR-0006), and keeps the names of the mods, so that a message can name one that is gone.
+- **The file says which mods brought or changed each part, and which brought the game mode**, since an id no longer does (ADR-0006), and keeps the names of the mods, so that a message can name one that is gone.
 - **It also keeps the shape of each part it uses**, so that a **ghost part** can be drawn, with its holes and its wires, without its mod.
-- **A placed part is known by its id and its shape, not by its mod.** When its mod is missing and another brings a part with the same id and shape, that part takes its place; otherwise it becomes a ghost part.
+- **A placed part belongs to the mods it was placed with.** When one that brought it or changed it is missing, it becomes a ghost part, even if another mod brings a part with the same id and shape. What stands on the workbench is never swapped for something else.
 - **The player names each playthrough.** They keep several, with different mods, and a number would not tell them apart.
 - **The last good file is never at risk.** A save is written beside it, then takes its place, and the one before is kept. That one is opened only when the last cannot be read, and the player is told: it is a repair, not a way back.
 
 ## Considered options
 
-- **A part whose mod is missing is always a ghost part**: exact, but a mod that only changed the price of a part would keep the workbench switched off once taken out.
+- **Another part with the same id and shape takes the place of one whose mod is missing**: the build would still run, but with a part the player did not place. Refused by the author.
 - **A digest of the shape**, as in V1: shorter, and enough to see that a part has changed, but a missing breadboard could not be drawn, nor the wires in its holes.
 - **One file for the rules and one for each workbench**, as in V1: a crash between two writes could leave them from two different saves, such as a part both placed and in the inventory.
 - **Playthroughs known by a number and a date**, as in V1: nothing to type, but the player has to open one to recognise it.
@@ -31,7 +31,7 @@ Added for V2, where a **playthrough** replaces the career of this text and mods 
 - The save format describes the build as placed, so it stays small, readable and stable across versions of the simulator; each file carries a schema version and old files are migrated, never written back by an older game.
 - Powering up after loading takes a new seed, like any power-up; the saved seed only serves "replay the same seed".
 - Killing the process can roll back up to the save interval, for instance a part that burnt; in a single-player game this is accepted.
-- Two mods that give the same id and shape to two different parts can stand in for one another in a saved build, as they already do when both are loaded (ADR-0006).
+- A mod that only changed the price of a part leaves ghost parts when it is taken out, and the workbench stays off until they are removed or the mod is back.
 - A build with many different parts carries their shapes. Each is written once, whatever the number of copies.
 
 Amended in [Le format de sauvegarde](https://github.com/ciN-6/electronic/issues/18).
