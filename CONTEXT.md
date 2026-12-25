@@ -9,11 +9,11 @@ What is placed on one workbench: parts, wires, where their controls are set, and
 _Avoid_: Circuit, project, save
 
 **Undo step**:
-One change the player made to the build, which an undo takes back and a redo makes again: a part placed, removed, moved or turned, a wire drawn, bent or removed, a chip moved to the programmer or written from the editor. What was refused or changed nothing is not one. Taking a step back restores only what that step changed: a part removed comes back as it was, at its grade, with its program and where its controls were set. An undo or a redo moves copies between the build and the inventory as the change it takes back did, and touches nothing else of the career: money, unlocked techs and records stay as they are. When the copy it needs is no longer in the inventory, the player may buy one at the step's grade; otherwise nothing happens and the step stays. Like any change to the build, it breaks the trial. Operating a control is not an undo step, and an undo never sets one back on a part that stays in place. Burning out is not one either, and no undo repairs a part: it stays burnt wherever an undo moves it, and like any burnt-out part it is lost, not put back in the inventory, when an undo takes it off the build. Each workbench keeps its own steps to undo and to redo for the whole **session**, however many there are; switching the power on or off leaves them as they are, and an undo is allowed while the build runs.
+One change the player made to the build, which an undo takes back and a redo makes again: a part placed, removed, moved or turned, a wire drawn, bent or removed, a chip moved to the programmer or written from the editor. What was refused or changed nothing is not one. Taking a step back restores only what that step changed: a part removed comes back as it was, at its grade, with its program and where its controls were set. An undo or a redo moves copies between the build and the inventory as the change it takes back did, and touches nothing else of the playthrough: money, unlocked techs and records stay as they are. When the copy it needs is no longer in the inventory, the player may buy one at the step's grade; otherwise nothing happens and the step stays. Like any change to the build, it breaks the trial. Operating a control is not an undo step, and an undo never sets one back on a part that stays in place. Burning out is not one either, and no undo repairs a part: it stays burnt wherever an undo moves it, and like any burnt-out part it is lost, not put back in the inventory, when an undo takes it off the build. Each workbench keeps its own steps to undo and to redo for the whole **session**, however many there are; switching the power on or off leaves them as they are, and an undo is allowed while the build runs.
 _Avoid_: Action, history entry, edit
 
 **Session**:
-The time one career stays open, from the moment the player opens it, new or saved, until they go back to the main menu or close the game. Undo steps live as long as the session; opening the career again starts with none.
+The time one playthrough stays open, from the moment the player opens it, new or saved, until they go back to the main menu or close the game. Undo steps live as long as the session; opening the playthrough again starts with none.
 _Avoid_: Run, play session
 
 **Validation**:
@@ -65,7 +65,7 @@ A tech once a tech that follows it in the tech tree has unlocked. The parts it u
 _Avoid_: Done, finished, succeeded tech
 
 **Unlock condition**:
-What a tech waits for before it unlocks: another tech succeeded. A tech with no unlock condition is unlocked when the career starts.
+What a tech waits for before it unlocks: another tech succeeded. A tech with no unlock condition is unlocked when the playthrough starts.
 _Avoid_: Gesture, trigger, requirement, milestone
 
 **Tech tree**:
@@ -73,7 +73,7 @@ The graph of techs and their prerequisites, which follow from their unlock condi
 _Avoid_: Campaign, stages, levels
 
 **Instruction panel**:
-The panel of the desktop that shows the explanation of one tech, its hints, and how far the player is with it: the current trial of each of its success conditions still unmet, a mark and the record's value on each one met, and its parts to place. It never shows the trial of another tech's validation, nor says why a trial does not grow, which only a hint does. The player chooses which tech, among the techs unlocked, there or in the tech tree; a locked tech cannot be chosen. A new career shows its first tech, and nothing but the player changes what is shown: an unlock is only announced, the announcement opens the new explanation when clicked, and the tech is marked as new, in the panel's list and in the tech tree, until the player opens it. A career comes back showing the explanation the player left. Not to be confused with a processor's instruction, which the editor's assembly writes as a mnemonic.
+The panel of the desktop that shows the explanation of one tech, its hints, and how far the player is with it: the current trial of each of its success conditions still unmet, a mark and the record's value on each one met, and its parts to place. It never shows the trial of another tech's validation, nor says why a trial does not grow, which only a hint does. The player chooses which tech, among the techs unlocked, there or in the tech tree; a locked tech cannot be chosen. A new playthrough shows its first tech, and nothing but the player changes what is shown: an unlock is only announced, the announcement opens the new explanation when clicked, and the tech is marked as new, in the panel's list and in the tech tree, until the player opens it. A playthrough comes back showing the explanation the player left. Not to be confused with a processor's instruction, which the editor's assembly writes as a mnemonic.
 _Avoid_: Tech panel, Tech tab, lesson
 
 **Parts to place**:
@@ -101,7 +101,7 @@ The number the game draws a validation's inputs and the build's noise from; the 
 _Avoid_: Random seed, graine
 
 **Part**:
-Anything the player places in the build: a chip, a resistor, an LED, a button, a wire, a cable, an off-board module. A part can burn out when it is pushed past its limits: what burnt in it stops working until the part is replaced, and the rest of it goes on. An LED or a resistor is then dead; an LCD whose backlight burnt still shows its text, unlit. Either way the whole part counts as burnt out. The player sees it burn out: a cloud of smoke at that moment, then a discreet **burn mark** that stays on the part, wherever it goes and after the career is opened again, and an announcement that names what burnt and why, never how to repair it: a part whose element has a name (the 8×2 LCD's backlight) announces that name alone. A part taken off the build is lost, not put back in the Inventory.
+Anything the player places in the build: a chip, a resistor, an LED, a button, a wire, a cable, an off-board module. A part can burn out when it is pushed past its limits: what burnt in it stops working until the part is replaced, and the rest of it goes on. An LED or a resistor is then dead; an LCD whose backlight burnt still shows its text, unlit. Either way the whole part counts as burnt out. The player sees it burn out: a cloud of smoke at that moment, then a discreet **burn mark** that stays on the part, wherever it goes and after the playthrough is opened again, and an announcement that names what burnt and why, never how to repair it: a part whose element has a name (the 8×2 LCD's backlight) announces that name alone. A part taken off the build is lost, not put back in the Inventory.
 _Avoid_: Component, item, piece
 
 **Name**:
@@ -109,11 +109,11 @@ What the player calls a placed part, such as "Reset" for a push button: at most 
 _Avoid_: Label, title, nickname, tag, rename
 
 **Ghost part**:
-A part placed in a build that the game no longer knows as it was placed: its mod is missing from the career, or a mod has changed its shape. It keeps its place and its wires, nothing is lost, but its workbench cannot be switched on until the player removes it or brings the mod back.
+A part placed in a build that the game no longer knows as it was placed: its mod is missing from the playthrough, or a mod has changed its shape. It keeps its place and its wires, nothing is lost, but its workbench cannot be switched on until the player removes it or brings the mod back.
 _Avoid_: Missing part, unknown part, placeholder
 
 **Pending part**:
-A part a blueprint placed before the career unlocked the tech it comes from. It is drawn as an outline and takes no part in the simulation: its wires stay connected, its pins are left floating, and the workbench can still be switched on. It is installed by itself once its tech unlocks, taken from the inventory or bought, and can be removed for free until then.
+A part a blueprint placed before the playthrough unlocked the tech it comes from. It is drawn as an outline and takes no part in the simulation: its wires stay connected, its pins are left floating, and the workbench can still be switched on. It is installed by itself once its tech unlocks, taken from the inventory or bought, and can be removed for free until then.
 _Avoid_: Ghost part, placeholder, locked part
 
 **Hand**:
@@ -132,20 +132,20 @@ _Avoid_: Rotation, direction, angle
 The copies of parts the player owns but has not placed, each at its grade. Every copy in it was bought in the Shop: no tech hands parts out. Placing a part takes one copy out, removing an intact part puts it back, and a burnt-out part or a **Damaged chip** is lost when it is removed.
 _Avoid_: Stock
 
-**Career**:
-One game the player has going, from its start onward: its main build and products in progress, its records and unlocked techs, its money, inventory and orders, the mods it runs with, where the panels of its drawers sit and which panels the player closed, and the explanation its Instruction panel shows. The player can keep several side by side. Quitting cuts the power: a career comes back with every workbench switched off, so what only lived while the build ran, such as the contents of memory and the current trial, is gone.
-_Avoid_: Save, slot, profile, game
+**Playthrough**:
+One game the player has going, in one **game mode**, from its start onward: its main build, the mods it runs with, where the panels of its drawers sit and which panels the player closed, and what its game mode and its mods keep, such as, in the Career, the products in progress, the records and unlocked techs, the money, the inventory and orders, and the explanation the Instruction panel shows. The player can keep several side by side. Quitting cuts the power: a playthrough comes back with every workbench switched off, so what only lived while the build ran, such as the contents of memory and the current trial, is gone. In French, and in the French menu, it is a « partie »; the English menu says "New game" and "Saved games".
+_Avoid_: Career, save, slot, profile, game
 
 **Desktop**:
 The player's computer, where they deal with everything that is not built: the editor and the consoles, buying parts and grades, customers and their orders, the tech tree with its records and hints. It is not a place apart from the workbench: each of these is a panel kept in a drawer around the workbench on screen.
 _Avoid_: Workstation, desk, menu, PC
 
 **Drawer**:
-One of the four edges of the screen around the workbench (left, right, top, bottom) that holds panels as tabs, in one or more tab groups side by side along its edge: the desktop's panels, the control panel among them, and the enlarged faces of instruments. It folds away and can be resized as a whole, all its tab groups at once, and the player drags a tab from one drawer to another. Where each panel sits is part of the career.
+One of the four edges of the screen around the workbench (left, right, top, bottom) that holds panels as tabs, in one or more tab groups side by side along its edge: the desktop's panels, the control panel among them, and the enlarged faces of instruments. It folds away and can be resized as a whole, all its tab groups at once, and the player drags a tab from one drawer to another. Where each panel sits is part of the playthrough.
 _Avoid_: Dock, sidebar, pane, tray
 
 **View menu**:
-The menu of the top bar that lists every panel of the desktop the career has, apart from Datasheets, ticking those open. Choosing a ticked one highlights it; choosing another reopens it where it was. The player closes a panel from its tab, and a closed panel stays closed until they reopen it or an action needs it.
+The menu of the top bar that lists every panel of the desktop the playthrough has, apart from Datasheets, ticking those open. Choosing a ticked one highlights it; choosing another reopens it where it was. The player closes a panel from its tab, and a closed panel stays closed until they reopen it or an action needs it.
 _Avoid_: Panel list, window menu
 
 **Datasheet menu**:
@@ -153,7 +153,7 @@ The menu of the top bar, next to the View menu, that lists the Datasheets of the
 _Avoid_: Part list, Datasheet picker
 
 **Section**:
-A part of an explanation under its own heading, which the player opens and closes. Which Sections of each tech are open is part of the career.
+A part of an explanation under its own heading, which the player opens and closes. Which Sections of each tech are open is part of the playthrough.
 _Avoid_: Drawer
 
 **Tab group**:
@@ -161,18 +161,18 @@ A run of tabs within a drawer that shows one of them at a time, beside the drawe
 _Avoid_: Pane, stack, split
 
 **Zoom**:
-How close the player looks. On the workbench it goes with where the view is moved, and decides whether pins' names are legible. On a panel it is the scale of everything the panel shows, text and drawings alike, except that pixel lettering goes to the nearest size at which it is sharp; it follows the panel from drawer to drawer, never changes the size of its drawer or tab group, and belongs to the player rather than to a career, so every career shows that panel at the same zoom.
+How close the player looks. On the workbench it goes with where the view is moved, and decides whether pins' names are legible. On a panel it is the scale of everything the panel shows, text and drawings alike, except that pixel lettering goes to the nearest size at which it is sharp; it follows the panel from drawer to drawer, never changes the size of its drawer or tab group, and belongs to the player rather than to a playthrough, so every playthrough shows that panel at the same zoom.
 _Avoid_: Scale, magnification, font size
 
 **Palette**:
-The set of colours of everything around the workbench: the main menu, the top bar, the drawers with their panels, the notices. The player picks one among the game's own; it changes colours alone, never shapes, places or how the workbench is drawn. It belongs to the player rather than to a career, so every career shows in the same one.
+The set of colours of everything around the workbench: the main menu, the top bar, the drawers with their panels, the notices. The player picks one among the game's own; it changes colours alone, never shapes, places or how the workbench is drawn. It belongs to the player rather than to a playthrough, so every playthrough shows in the same one.
 _Avoid_: Theme, skin, colour scheme
 
 **Display**:
 How the game fills the screen, full screen or a window. Like the Palette it belongs to the player, set in the Options of the main menu; the window is the default.
 
 **Editor**:
-Where the player writes what the build will hold: a chip's assembly source, its bytes in hex, the sketch an Arduino runs. From it a program is assembled and written into a chip through the programmer. The bytes it holds for a chip are its **image**, 32 KiB in the first milestone, kept with the career; it has its own undo, apart from the build's.
+Where the player writes what the build will hold: a chip's assembly source, its bytes in hex, the sketch an Arduino runs. From it a program is assembled and written into a chip through the programmer. The bytes it holds for a chip are its **image**, 32 KiB in the first milestone, kept with the playthrough; it has its own undo, apart from the build's.
 _Avoid_: IDE, code window
 
 **Assembly**:
@@ -188,15 +188,15 @@ Where the machine writes: the live stream of characters an instrument sends out,
 _Avoid_: Terminal, serial monitor, log
 
 **Calculator**:
-A panel of the desktop, there from the start of a career, that shows a value in binary, hex and decimal at once, 8 or 16 bits wide, unsigned or signed as two's complement, and lets the player type it in any of them. It also computes a value from two others (adding, subtracting, the logical operations, shifts and rotations) at that width, and shows the carry, zero, negative and overflow flags a 6502 would set for it. It touches nothing of the build, and nothing it holds is kept.
+A panel of the desktop, there from the start of a playthrough, that shows a value in binary, hex and decimal at once, 8 or 16 bits wide, unsigned or signed as two's complement, and lets the player type it in any of them. It also computes a value from two others (adding, subtracting, the logical operations, shifts and rotations) at that width, and shows the carry, zero, negative and overflow flags a 6502 would set for it. It touches nothing of the build, and nothing it holds is kept.
 _Avoid_: Converter, tool
 
 **Opcode sheet**:
-A panel of the desktop that shows the instruction set of one processor the player knows (see Datasheet): each instruction with a short description and the flags it changes, and each of its addressing modes with its opcode, bytes and cycles, plus the cycles a page crossed or a branch taken adds. The player reads it by mnemonic, or as a grid of the 256 opcodes, undefined ones included, to decode raw bytes. The processor and the way it is read are kept with the career. Not to be confused with the Instruction panel, which shows a tech's explanation.
+A panel of the desktop that shows the instruction set of one processor the player knows (see Datasheet): each instruction with a short description and the flags it changes, and each of its addressing modes with its opcode, bytes and cycles, plus the cycles a page crossed or a branch taken adds. The player reads it by mnemonic, or as a grid of the 256 opcodes, undefined ones included, to decode raw bytes. The processor and the way it is read are kept with the playthrough. Not to be confused with the Instruction panel, which shows a tech's explanation.
 _Avoid_: Opcode table, instruction reference, cheat sheet
 
 **Datasheet**:
-A panel of the desktop that shows one part the player knows: there is at most one for each part, which the player opens from the Datasheet menu of the top bar or from the part wherever it appears, and closes like any panel: what the game draws from the part's data (its pinout, its pins, its grades and what sets them apart) and, when the part's mod wrote one, a text per language like an explanation's. Every part has one, even with no text. The parts the player knows are those a tech of the career put on sale and those in one of its builds or its inventory. Which Datasheets are open, and where, is kept with the career.
+A panel of the desktop that shows one part the player knows: there is at most one for each part, which the player opens from the Datasheet menu of the top bar or from the part wherever it appears, and closes like any panel: what the game draws from the part's data (its pinout, its pins, its grades and what sets them apart) and, when the part's mod wrote one, a text per language like an explanation's. Every part has one, even with no text. The parts the player knows are those a tech of the playthrough put on sale and those in one of its builds or its inventory. Which Datasheets are open, and where, is kept with the playthrough.
 _Avoid_: Tech sheet, part sheet, spec sheet
 
 **Control**:
@@ -204,7 +204,7 @@ A knob, switch or button on a part that the player operates by hand while the bu
 _Avoid_: Setting, knob, input, widget
 
 **Control panel**:
-A panel of the desktop, there from the start of a career, that gathers what the player operates by hand on the workbench on screen: its power switch first, then one titled section per part placed that has a control or a socket, in the order they were placed. A section shows every control of its part, or the programmer's socket with its read and write buttons. A part gets its section by what its data declares, a mod's part included. A section is titled by the part's **Name** when it has one, and otherwise by its model's name; only the copies with no Name are told apart by a number, and only when there are several, so that of two push buttons one named "Reset" reads "Reset" and "Push button". The player renames a part by double-clicking its section's title. Pointing at a section highlights its part on the workbench. It is a second place to operate a control, never the only one: the part on the workbench and its section always show the same value.
+A panel of the desktop, there from the start of a playthrough, that gathers what the player operates by hand on the workbench on screen: its power switch first, then one titled section per part placed that has a control or a socket, in the order they were placed. A section shows every control of its part, or the programmer's socket with its read and write buttons. A part gets its section by what its data declares, a mod's part included. A section is titled by the part's **Name** when it has one, and otherwise by its model's name; only the copies with no Name are told apart by a number, and only when there are several, so that of two push buttons one named "Reset" reads "Reset" and "Push button". The player renames a part by double-clicking its section's title. Pointing at a section highlights its part on the workbench. It is a second place to operate a control, never the only one: the part on the workbench and its section always show the same value.
 _Avoid_: Control window, dashboard, console
 
 **Equipment**:
@@ -301,7 +301,7 @@ How far a chip has come, from 0 to 100 %, towards burning out from the **content
 _Avoid_: Overload, temperature, wear
 
 **Damaged chip**:
-A chip whose **Heat** has reached 25 % and that is not burnt out. Some of the levels its outputs take come out inverted: 1 % of the time once it reached 25 %, 5 % from 50 %, 15 % from 75 %, drawn from the **Seed**. The damage is permanent: the chip keeps the highest step it reached, power off and after the career is opened again, and only a replacement repairs it. It shows a **crack** that grows at each step, with no announcement and no text. It can still go into the **Programmer**, but taken off to the **Inventory** it is lost, as a burnt-out part is; soldered on a **Circuit board**, it is repaired for its price as a burnt one is.
+A chip whose **Heat** has reached 25 % and that is not burnt out. Some of the levels its outputs take come out inverted: 1 % of the time once it reached 25 %, 5 % from 50 %, 15 % from 75 %, drawn from the **Seed**. The damage is permanent: the chip keeps the highest step it reached, power off and after the playthrough is opened again, and only a replacement repairs it. It shows a **crack** that grows at each step, with no announcement and no text. It can still go into the **Programmer**, but taken off to the **Inventory** it is lost, as a burnt-out part is; soldered on a **Circuit board**, it is repaired for its price as a burnt one is.
 _Avoid_: Faulty chip, broken chip, worn chip
 
 **Potentiometer**:
@@ -393,11 +393,11 @@ What the player keeps to make circuit boards: a blueprint of a build that works,
 _Avoid_: Layout, schematic, revision
 
 **Blueprint**:
-A piece of a build saved to be placed again: the parts whose pins fall inside a selection, breadboards included when they lie wholly inside it, with their wires, settings and the contents of programmable chips. It belongs to no career and travels between games as a string to copy and paste. Placing one on a workbench is like paying someone to wire it: it saves the wiring, not the checking. A board design is made from a blueprint.
+A piece of a build saved to be placed again: the parts whose pins fall inside a selection, breadboards included when they lie wholly inside it, with their wires, settings and the contents of programmable chips. It belongs to no playthrough and travels between playthroughs as a string to copy and paste. Placing one on a workbench is like paying someone to wire it: it saves the wiring, not the checking. A board design is made from a blueprint.
 _Avoid_: Template, prefab, macro
 
 **Blueprint book**:
-Where the player keeps blueprints. There is a global book, outside every career, whose blueprints are there in all of them, and each career has its own. A new blueprint goes into the career's book, and either book can copy a blueprint into the other.
+Where the player keeps blueprints. There is a global book, outside every playthrough, whose blueprints are there in all of them, and each playthrough has its own. A new blueprint goes into the playthrough's book, and either book can copy a blueprint into the other.
 _Avoid_: Library, catalogue, notebook
 
 **Product**:
@@ -421,19 +421,19 @@ What the player owns and spends, at the price of each part: those put into a pro
 _Avoid_: Credits, coins, gold
 
 **Shop**:
-Where the player buys with money, a panel beside the inventory. It sells each part, at its grade, that a tech of the career unlocked: from that unlock when the tech puts it on sale then, so that whatever its explanation has the player place they can buy, and replace when it burns out; otherwise once the tech is completed. It is the only way a copy enters the inventory. Beside the parts to place, the Instruction panel offers to buy in one go what the main build still lacks. Parts may be bought into debt; a better grade of equipment, a copy like any other, only out of a positive balance.
+Where the player buys with money, a panel beside the inventory. It sells each part, at its grade, that a tech of the playthrough unlocked: from that unlock when the tech puts it on sale then, so that whatever its explanation has the player place they can buy, and replace when it burns out; otherwise once the tech is completed. It is the only way a copy enters the inventory. Beside the parts to place, the Instruction panel offers to buy in one go what the main build still lacks. Parts may be bought into debt; a better grade of equipment, a copy like any other, only out of a positive balance.
 _Avoid_: Store, market, catalogue
 
 **Search field**:
-The field under the title of the Shop, of the Inventory and of the Opcode sheet that filters what they show as the player types. Case, accents and spaces are ignored, and every word typed must be there, in any order, even in the middle of a word. In the Shop and the Inventory it looks at the name shown in the player's language, never at a part's id nor its Datasheet. In the Opcode sheet it looks at the mnemonic, the description in the player's language and the opcode in hexadecimal, never at the addressing mode, its notation nor the flags: by mnemonic an instruction stays whole or goes, and in the grid the cells that do not match are dimmed, never removed. The list keeps its order, and the Shop searches only what is for sale. Each panel keeps its own text until the career is closed; it is not saved, and a part in hand stays in hand when the filter hides its line. It is hidden while there is nothing to search, and never takes the focus by itself.
+The field under the title of the Shop, of the Inventory and of the Opcode sheet that filters what they show as the player types. Case, accents and spaces are ignored, and every word typed must be there, in any order, even in the middle of a word. In the Shop and the Inventory it looks at the name shown in the player's language, never at a part's id nor its Datasheet. In the Opcode sheet it looks at the mnemonic, the description in the player's language and the opcode in hexadecimal, never at the addressing mode, its notation nor the flags: by mnemonic an instruction stays whole or goes, and in the grid the cells that do not match are dimmed, never removed. The list keeps its order, and the Shop searches only what is for sale. Each panel keeps its own text until the playthrough is closed; it is not saved, and a part in hand stays in hand when the filter hides its line. It is hidden while there is nothing to search, and never takes the focus by itself.
 _Avoid_: Filter box, find
 
 **Active panel**:
-The panel of the desktop the player last clicked or typed in, even on its background or on its tab: the one the keyboard shortcuts that belong to a panel act on, such as Ctrl+F (Cmd+F on macOS), which puts the cursor in the Shop's or the Inventory's search field with its text selected, or opens the Assembly's search in the Editor. Several panels are on screen at once, so the keyboard focus alone does not tell it: a click on a panel's background gives it no focus. A click on the workbench leaves no panel active, and a panel whose tab is no longer shown is no longer the active one. A panel with nothing to search, such as the Console, the Datasheet or the Editor in hex, does nothing for the shortcut; nor does a modal window, which lets no shortcut through. It is not saved with the career.
+The panel of the desktop the player last clicked or typed in, even on its background or on its tab: the one the keyboard shortcuts that belong to a panel act on, such as Ctrl+F (Cmd+F on macOS), which puts the cursor in the Shop's or the Inventory's search field with its text selected, or opens the Assembly's search in the Editor. Several panels are on screen at once, so the keyboard focus alone does not tell it: a click on a panel's background gives it no focus. A click on the workbench leaves no panel active, and a panel whose tab is no longer shown is no longer the active one. A panel with nothing to search, such as the Console, the Datasheet or the Editor in hex, does nothing for the shortcut; nor does a modal window, which lets no shortcut through. It is not saved with the playthrough.
 _Avoid_: Focused panel, selected panel, current panel
 
 **Mod**:
-A package that adds to the program, changes what other mods brought or takes things out of it: parts with their grades, panels, game modes, validations, techs. The game itself is one, the `core` mod, and nothing in it works in a way another mod could not. Each career chooses its mods; whatever a mod took away or a missing mod brought stays in the career, unused, until it comes back.
+A package that adds to the program, changes what other mods brought or takes things out of it: parts with their grades, panels, game modes, validations, techs. The game itself is one, the `core` mod, and nothing in it works in a way another mod could not. Each playthrough chooses its mods; whatever a mod took away or a missing mod brought stays in the playthrough, unused, until it comes back.
 _Avoid_: Plugin, addon, extension, DLC
 
 **Load order**:
@@ -457,5 +457,9 @@ A named list that a contract opens and that mods add items to, in code or with d
 _Avoid_: Hook, registry, slot
 
 **Game mode**:
-What sets the rules of a game the player has going: which parts are available, what is allowed, what is won. A mod provides it; the Career is one.
+What sets the rules of a **playthrough**: which parts are available, what is allowed, what is won. A mod provides it; the **Career** is one. A playthrough has one, chosen when it starts and never changed. The player chooses it, and sees its name beside each saved playthrough, only when several are installed.
 _Avoid_: Ruleset, scenario
+
+**Career**:
+The game mode of the `core` mod: the player advances through the tech tree, buys parts with money and keeps records. In French, « Carrière ». It names the mode only, never a game the player has going, which is a **playthrough**.
+_Avoid_: Campaign, story mode
