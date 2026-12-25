@@ -52,7 +52,7 @@ public sealed class PartData
 
         Id = id;
         Package = package;
-        Pins = [.. pins.Select((name, i) => new PinData(i + 1, name))];
+        Pins = [.. pins.Select((name, i) => new PartPin(i + 1, name))];
         Grades = [.. grades];
         Holes = [.. holes];
         Part = part;
@@ -63,7 +63,7 @@ public sealed class PartData
     public Package Package { get; }
 
     /// <summary>Pin <c>n</c> at index <c>n − 1</c>.</summary>
-    public IReadOnlyList<PinData> Pins { get; }
+    public IReadOnlyList<PartPin> Pins { get; }
 
     /// <summary>In the order of the data.</summary>
     public IReadOnlyList<GradeData> Grades { get; }
@@ -82,7 +82,7 @@ public sealed class PartData
     public Hole? FindHole(string name) => _holes.GetValueOrDefault(name);
 }
 
-public sealed record PinData(int Number, string Name);
+public sealed record PartPin(int Number, string Name);
 
 public sealed record GradeData(string Id, decimal Price);
 
