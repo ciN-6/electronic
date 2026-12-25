@@ -4,6 +4,7 @@ using Avalonia.Media;
 using Avalonia.Media.Immutable;
 using Avalonia.Threading;
 using Electronic.Contract;
+using Electronic.Host.Logic;
 
 namespace Electronic.App.Workbenches;
 
@@ -70,6 +71,75 @@ internal sealed class BuildLayer : WorkbenchLayer
         // A part's drawing that threw may have drawn half: draw again, that part as its package alone.
         if (_painter?.Draw(new DrawingContextPainter(context, _formatter!, _zoom * Camera.PixelsPerMil), _layout, _zoom) == true)
             Dispatcher.UIThread.Post(InvalidateVisual);
+    }
+}
+
+/// <summary>The light the parts give while the power is on. Drawn again when what runs shows something else.</summary>
+internal sealed class LightLayer : WorkbenchLayer
+{
+    private MessageFormatter? _formatter;
+    private LightPainter? _painter;
+    private WorkbenchLayout _layout = WorkbenchLayout.Empty;
+    private double _zoom = 1;
+
+    /// <summary>What it draws the light of; null while the power is off.</summary>
+    public RunState? Run { get; private set; }
+
+    public void Attach(MessageFormatter formatter, DrawingFailed failed) =>
+        (_formatter, _painter) = (formatter, new(failed));
+
+    public void Show(WorkbenchLayout layout, RunState? run, double zoom)
+    {
+        // Off, it stays empty whatever the build and the zoom.
+        if (ReferenceEquals(run, Run) && (run is null || (layout == _layout && zoom == _zoom)))
+            return;
+
+        (_layout, Run, _zoom) = (layout, run, zoom);
+        InvalidateVisual();
+    }
+
+    protected override void Draw(DrawingContext context)
+    {
+        if (Run is { } run
+            && _painter?.Draw(new DrawingContextPainter(context, _formatter!, _zoom * Camera.PixelsPerMil), _layout, run) == true)
+            Dispatcher.UIThread.Post(InvalidateVisual);
+    }
+}
+
+/// <summary>The smoke of a part that burnt out, <paramref name="Age"/> seconds ago.</summary>
+internal sealed record Smoke(int Id, double Age);
+
+/// <summary>The smoke rising from the parts that just burnt out.</summary>
+internal sealed class SmokeLayer : WorkbenchLayer
+{
+    private MessageFormatter? _formatter;
+    private WorkbenchLayout _layout = WorkbenchLayout.Empty;
+    private double _zoom = 1;
+
+    public IReadOnlyList<Smoke> Shown { get; private set; } = [];
+
+    public void Attach(MessageFormatter formatter) => _formatter = formatter;
+
+    public void Show(WorkbenchLayout layout, IReadOnlyList<Smoke> smokes, double zoom)
+    {
+        if (smokes.Count == 0 && Shown.Count == 0)
+            return;
+
+        (_layout, Shown, _zoom) = (layout, smokes, zoom);
+        InvalidateVisual();
+    }
+
+    protected override void Draw(DrawingContext context)
+    {
+        if (_formatter is null)
+            return;
+
+        var painter = new DrawingContextPainter(context, _formatter, _zoom * Camera.PixelsPerMil);
+        foreach (var smoke in Shown)
+        {
+            if (_layout.Part(smoke.Id) is { } part)
+                BurnOutPainter.DrawSmoke(painter, part.Bounds, smoke.Age);
+        }
     }
 }
 

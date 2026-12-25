@@ -5,6 +5,7 @@ using Avalonia.Media;
 using Electronic.App.Workbenches.Gestures;
 using Electronic.Contract;
 using Electronic.Host.Builds;
+using Electronic.Host.Logic;
 
 namespace Electronic.App.Workbenches;
 
@@ -19,6 +20,11 @@ internal sealed partial class WorkbenchView : UserControl
     private GestureDispatcher? _gestures;
     private bool _spaceHeld;
     private bool _ended;
+    private TimeProvider _time = TimeProvider.System;
+    private RunState? _run;
+
+    // When each part still smoking burnt out, by its id.
+    private readonly Dictionary<int, long> _burntAt = [];
 
     // Where the pointer last was over the viewport.
     private Point? _pointerAt;
@@ -50,24 +56,55 @@ internal sealed partial class WorkbenchView : UserControl
 
     public WorkbenchState State => _state ?? throw new InvalidOperationException("The workbench has no state yet.");
 
-    public void Attach(WorkbenchState state, MessageFormatter formatter, Action<string> log)
+    public void Attach(WorkbenchState state, MessageFormatter formatter, TimeProvider time, Action<string> log)
     {
         _state = state;
+        _time = time;
         _placer = new(state);
         _gestures = GestureDispatcher.For(state, _placer);
-        void Failed(PartData data, Exception error) => log(formatter.Format(new(
-            "app.drawing-failed", MessageArgument.Raw("part", data.Id),
+        DrawingFailed Failed(string said) => (data, error) => log(formatter.Format(new(
+            said, MessageArgument.Raw("part", data.Id),
             MessageArgument.Raw("type", error.GetType().Name), MessageArgument.Raw("message", error.Message))));
-        Build.Attach(formatter, Failed);
-        PreviewParts.Attach(formatter, Failed);
+        Build.Attach(formatter, Failed("app.drawing-failed"));
+        Lights.Attach(formatter, Failed("app.light-failed"));
+        PreviewParts.Attach(formatter, Failed("app.drawing-failed"));
+        Smokes.Attach(formatter);
         Effects.Attach(formatter);
         Refresh();
     }
 
-    public void Show(BuildState build)
+    public void Show(BuildState build, RunState? run)
     {
+        // Switching off ends the smoke.
+        if (_run is not null && run is null)
+            _burntAt.Clear();
+        _run = run;
         if (_state?.Show(build) == true)
             Refresh();
+        else if (_state is { } state)
+            Lights.Show(state.Layout, run, state.Camera.Zoom);
+    }
+
+    /// <summary>A part burnt out just now: its smoke starts.</summary>
+    public void Smoke(int id) => _burntAt[id] = _time.GetTimestamp();
+
+    /// <summary>One frame of what moves by itself: the smoke.</summary>
+    public void Animate()
+    {
+        if (_state is not { } state)
+            return;
+
+        List<Smoke> smokes = [];
+        foreach (var (id, burntAt) in _burntAt.ToArray())
+        {
+            var age = _time.GetElapsedTime(burntAt).TotalSeconds;
+            if (age < BurnOutPainter.SmokeSeconds)
+                smokes.Add(new(id, age));
+            else
+                _burntAt.Remove(id);
+        }
+
+        Smokes.Show(state.Layout, smokes, state.Camera.Zoom);
     }
 
     /// <summary>
@@ -192,13 +229,17 @@ internal sealed partial class WorkbenchView : UserControl
         var camera = state.Camera;
         Layers.RenderTransform = new MatrixTransform(new Matrix(camera.Zoom, 0, 0, camera.Zoom, camera.PanX, camera.PanY));
         Build.Show(state.Layout, camera.Zoom);
+        Lights.Show(state.Layout, _run, camera.Zoom);
         PreviewParts.Show(_gestures.Preview ?? _placer.Preview(), camera.Zoom);
 
         PaintPoint? pointer = _pointerAt is { } p ? camera.ToWorkbench(p.X, p.Y) : null;
         Effects.Show(new(
             camera.Zoom,
             SelectionOutline(state),
-            pointer is { } over && state.Hand.Part is null ? state.Layout.ConnectionAt(over)?.At : null,
+            // Over a control, a press operates it: the hole under it is out of reach, but for a wire being drawn.
+            pointer is { } over && state.Hand.Part is null
+                && (_gestures.WireInProgress is not null || state.Layout.ControlAt(over) is null)
+                ? state.Layout.ConnectionAt(over)?.At : null,
             _gestures.WireInProgress,
             pointer is { } named ? state.Layout.PinTagAt(named) : null));
         Refreshed?.Invoke(state.Hand);
