@@ -85,5 +85,20 @@
   "mods.log.nothing-to-remove-text": "{mod} removes the text {key} ({language}), which is not there.",
   "mods.log.code-item-kept": "In {point}, {mod} cannot remove the item {item}: it is made by code.",
   "mods.log.removed": "In {point}, {mod} removes the item {item} of {overridden}.",
-  "mods.log.override": "In {point}, {mod} overrides the item {item} of {overridden}{fields,  (fields: {fields})}."
+  "mods.log.override": "In {point}, {mod} overrides the item {item} of {overridden}{fields,  (fields: {fields})}.",
+  "build.refused.no-such-item": "Nothing in the build has the number {id}.",
+  "build.refused.unknown-part": "There is no part {part}.",
+  "build.refused.unknown-grade": "{part} has no grade {grade}.",
+  "build.refused.not-placed": "{part} is a wire: draw it from one hole or pin to another.",
+  "build.refused.not-a-wire": "{part} is not a wire.",
+  "build.refused.wrong-pins": "The pins of {part} do not fit these holes.",
+  "build.refused.no-such-hole": "There is no hole {hole}.",
+  "build.refused.hole-occupied": "The hole {hole} is taken.",
+  "build.refused.same-metal": "Two pins of {part} would be on the same piece of metal.",
+  "build.refused.leads-too-far": "The leads of {part} reach {span} pin pitches at most.",
+  "build.refused.no-such-pin": "There is no pin {pin}.",
+  "build.refused.wire-ends-together": "A wire joins two different places.",
+  "build.refused.part-not-free": "Remove first what hangs on {part}.",
+  "build.refused.part-straddles": "{part} is also held elsewhere, so it cannot follow.",
+  "logic.failed": "The logic stopped on {type}: {message} Nothing more can change."
 }

@@ -1,0 +1,293 @@
+using Electronic.Contract;
+using Electronic.Host.Logic;
+
+namespace Electronic.Host.Builds;
+
+/// <summary>
+/// What is placed on one workbench, and the only way it changes: <see cref="Apply"/>, where undo steps will be noted.
+/// The host checks everything first, then asks the game mode once, then applies (ADR-0026).
+/// </summary>
+/// <remarks>Brought over from Build.cs and LogicLoop.cs in V1 (6502-builder, c25b817).</remarks>
+internal sealed class Workbench
+{
+    private readonly Dictionary<string, PartData> _parts;
+    private readonly IGameMode _mode;
+
+    // Parts and wires share the numbers, and none is given twice: an undo will give one back its own.
+    private int _lastId;
+
+    public Workbench(Playthrough playthrough)
+    {
+        _parts = playthrough.Parts.ToDictionary(part => part.Id, StringComparer.Ordinal);
+        _mode = playthrough.Mode;
+    }
+
+    /// <summary>The same instance while nothing changed.</summary>
+    public BuildState State { get; private set; } = new(0, [], []);
+
+    /// <summary>What the mode had left after the last change; null until <see cref="Open"/>.</summary>
+    public AvailableParts? Available { get; private set; }
+
+    public void Open() => Available = _mode.Available;
+
+    /// <summary>
+    /// Applies a command, whole or not at all. A game mode that throws lets its exception out, and the build stays as
+    /// it was.
+    /// </summary>
+    public LogicEvent Apply(Command command)
+    {
+        var change = command switch
+        {
+            PlacePart place => Place(place),
+            AddWire wire => Add(wire),
+            RemoveItem remove => Remove(remove.Id),
+            MovePart move => Move(move),
+            _ => throw new NotSupportedException($"No command {command.GetType().Name}."),
+        };
+        if (change.Refusal is { } refusal)
+            return new CommandRefused(command.Number, refusal);
+        if (change.Parts is null)
+            return new CommandDone(command.Number, null);
+
+        if (change.Exchange is { } exchange && _mode.Exchange(exchange) is { } denied && exchange.Taken.Count > 0)
+            return new CommandRefused(command.Number, denied);
+
+        var before = State;
+        State = new(before.Version + 1, change.Parts, change.Wires!);
+        try
+        {
+            _mode.BuildChanged();
+            Available = _mode.Available;
+        }
+        catch
+        {
+            State = before;
+            throw;
+        }
+
+        if (change.PlacedId is { } id)
+            _lastId = id;
+        return new CommandDone(command.Number, change.PlacedId);
+    }
+
+    /// <summary>What a command comes to: a refusal, nothing to do, or the parts and wires after it.</summary>
+    private readonly record struct Change(
+        Message? Refusal = null,
+        IReadOnlyList<PlacedPart>? Parts = null,
+        IReadOnlyList<PlacedWire>? Wires = null,
+        CopyExchange? Exchange = null,
+        int? PlacedId = null)
+    {
+        public static implicit operator Change(Message refusal) => new(refusal);
+    }
+
+    private Change Place(PlacePart command)
+    {
+        if (CheckCopy(command.Copy, out var data) is { } refusal)
+            return refusal;
+        if (data.Package is WirePackage)
+            return BuildMessages.NotPlaced(data.NameKey);
+
+        PlantedPin[] pins = [.. command.Pins.OrderBy(pin => pin.Pin)];
+        if (CheckPins(data, command.Position, pins, movedId: null) is { } wrong)
+            return wrong;
+
+        var id = _lastId + 1;
+        var placed = new PlacedPart(id, data.Id, command.Copy.Grade, command.Position, [.. pins]);
+        return new(Parts: [.. State.Parts, placed], Wires: State.Wires, Exchange: new([command.Copy], []), PlacedId: id);
+    }
+
+    private Change Add(AddWire command)
+    {
+        if (CheckCopy(command.Copy, out var data) is { } refusal)
+            return refusal;
+        if (data.Package is not WirePackage)
+            return BuildMessages.NotAWire(data.NameKey);
+
+        var (from, to) = (Plug(command.From), Plug(command.To));
+        if (from == to)
+            return BuildMessages.WireEndsTogether();
+        if ((CheckPlug(from) ?? CheckPlug(to)) is { } wrong)
+            return wrong;
+
+        var id = _lastId + 1;
+        var wire = new PlacedWire(id, data.Id, command.Copy.Grade, from, to);
+        return new(Parts: State.Parts, Wires: [.. State.Wires, wire], Exchange: new([command.Copy], []), PlacedId: id);
+
+        // A hole has no pin number: two plugs in one hole must compare equal.
+        static PlugPoint Plug(PlugPoint plug) => plug.Hole is null ? plug : plug with { Pin = 0 };
+    }
+
+    private Change Remove(int id)
+    {
+        if (State.Wires.FirstOrDefault(wire => wire.Id == id) is { } wire)
+            return new(Parts: State.Parts, Wires: [.. State.Wires.Where(each => each != wire)], Exchange: GiveBack(wire.PartId, wire.Grade));
+
+        if (Find(id) is not { } part)
+            return BuildMessages.NoSuchItem(id);
+        // Only a part nothing hangs on: no pin in its holes, no wire in its holes or on its pins.
+        if (State.Parts.Any(other => other.Pins.Any(pin => pin.HolderId == id))
+            || State.Wires.Any(each => each.From.PartId == id || each.To.PartId == id))
+            return BuildMessages.PartNotFree(_parts[part.PartId].NameKey);
+
+        return new(Parts: [.. State.Parts.Where(each => each != part)], Wires: State.Wires, Exchange: GiveBack(part.PartId, part.Grade));
+
+        static CopyExchange GiveBack(string partId, string grade) =>
+            new([], [new(new(partId, grade), CopyCondition.Intact)]);
+    }
+
+    /// <summary>
+    /// A part with holes carries the parts planted in it alone; a part with two leads held by it and by another one
+    /// stretches, any other held so refuses the move. Wires keep their plugs, so they follow.
+    /// </summary>
+    private Change Move(MovePart command)
+    {
+        if (Find(command.Id) is not { } part)
+            return BuildMessages.NoSuchItem(command.Id);
+
+        var data = _parts[part.PartId];
+        PlantedPin[] pins = [.. command.Pins.OrderBy(pin => pin.Pin)];
+        if (CheckPins(data, command.Position, pins, movedId: part.Id) is { } wrong)
+            return wrong;
+        if (command.Position == part.Position && pins.SequenceEqual(part.Pins))
+            return default;
+
+        var (dx, dy) = (command.Position.X - part.Position.X, command.Position.Y - part.Position.Y);
+        var parts = new List<PlacedPart>(State.Parts.Count);
+        foreach (var other in State.Parts)
+        {
+            if (other == part)
+            {
+                parts.Add(part with { Position = command.Position, Pins = [.. pins] });
+                continue;
+            }
+
+            var held = other.Pins.Count(pin => pin.HolderId == part.Id);
+            if (held == 0)
+            {
+                parts.Add(other);
+                continue;
+            }
+            if (held == other.Pins.Count)
+            {
+                parts.Add(other with { Position = new(other.Position.X + dx, other.Position.Y + dy) });
+                continue;
+            }
+
+            var otherData = _parts[other.PartId];
+            if (otherData.Package is not TwoLeadPackage leads)
+                return BuildMessages.PartStraddles(otherData.NameKey);
+
+            var ends = other.Pins.Select(pin =>
+            {
+                var at = At(pin);
+                return pin.HolderId == part.Id ? new(at.X + dx, at.Y + dy) : at;
+            }).ToList();
+            if (!Reaches(leads, ends[0], ends[1]))
+                return BuildMessages.LeadsTooFar(otherData.NameKey, leads.MaxSpan!.Value);
+
+            // It lies where its first lead is.
+            parts.Add(other with { Position = ends[0] });
+        }
+
+        return new(Parts: [.. parts], Wires: State.Wires);
+    }
+
+    private PlacedPart? Find(int id) => State.Parts.FirstOrDefault(part => part.Id == id);
+
+    private Message? CheckCopy(PartCopy copy, out PartData data)
+    {
+        if (!_parts.TryGetValue(copy.PartId, out data!))
+            return BuildMessages.UnknownPart(copy.PartId);
+
+        return data.FindGrade(copy.Grade) is null ? BuildMessages.UnknownGrade(data.NameKey, copy.Grade) : null;
+    }
+
+    /// <summary>
+    /// A board takes no pin; two leads go in two holes; a DIP or a module has all its pins in the holes its package puts
+    /// them over, each on its own piece of metal, or lies loose.
+    /// </summary>
+    /// <param name="pins">In the order of the pins.</param>
+    /// <param name="movedId">The part moved, whose own holes count as free.</param>
+    private Message? CheckPins(PartData data, WorkbenchPoint position, PlantedPin[] pins, int? movedId)
+    {
+        var complete = data.Package is TwoLeadPackage
+            ? pins.Length == 2
+            : pins.Length == 0 || pins.Length == data.Package.PinCount;
+        // Sorted, so a pin given twice or unknown shows as a gap in the numbers.
+        if (!complete || pins.Where((pin, i) => pin.Pin != i + 1).Any())
+            return BuildMessages.WrongPins(data.NameKey);
+
+        var holes = new HashSet<(int, string)>();
+        foreach (var pin in pins)
+        {
+            if (pin.HolderId == movedId || !holes.Add((pin.HolderId, pin.Hole)))
+                return BuildMessages.HoleOccupied(pin.Hole);
+            if (CheckFreeHole(pin.HolderId, pin.Hole, movedId) is { } wrong)
+                return wrong;
+        }
+
+        switch (data.Package)
+        {
+            case TwoLeadPackage leads when !Reaches(leads, At(pins[0]), At(pins[1])):
+                return BuildMessages.LeadsTooFar(data.NameKey, leads.MaxSpan!.Value);
+            case DipPackage or ModulePackage:
+                var offsets = PinLayout.Offsets(data.Package);
+                var metal = new HashSet<(int, int)>();
+                foreach (var pin in pins)
+                {
+                    var (at, offset) = (At(pin), offsets[pin.Pin - 1]);
+                    if (at.X != position.X + offset.X || at.Y != position.Y + offset.Y)
+                        return BuildMessages.WrongPins(data.NameKey);
+                    if (!metal.Add((pin.HolderId, _parts[Find(pin.HolderId)!.PartId].FindHole(pin.Hole)!.Group)))
+                        return BuildMessages.SameMetal(data.NameKey);
+                }
+
+                break;
+        }
+
+        return null;
+    }
+
+    private Message? CheckPlug(PlugPoint plug)
+    {
+        if (plug.Hole is not null)
+            return CheckFreeHole(plug.PartId, plug.Hole, movedId: null);
+        if (Find(plug.PartId) is not { } part)
+            return BuildMessages.NoSuchItem(plug.PartId);
+
+        // A pin takes as many wires as the player likes.
+        return plug.Pin < 1 || plug.Pin > _parts[part.PartId].Pins.Count ? BuildMessages.NoSuchPin(plug.Pin) : null;
+    }
+
+    private Message? CheckFreeHole(int holderId, string hole, int? movedId)
+    {
+        if (Find(holderId) is not { } holder)
+            return BuildMessages.NoSuchItem(holderId);
+        if (_parts[holder.PartId].FindHole(hole) is null)
+            return BuildMessages.NoSuchHole(hole);
+
+        var taken = State.Parts.Any(part => part.Id != movedId && part.Pins.Any(pin => pin.HolderId == holderId && pin.Hole == hole))
+            || State.Wires.Any(wire => Plugged(wire.From) || Plugged(wire.To));
+        return taken ? BuildMessages.HoleOccupied(hole) : null;
+
+        bool Plugged(PlugPoint plug) => plug.PartId == holderId && plug.Hole == hole;
+    }
+
+    /// <summary>Where a planted pin is: its hole.</summary>
+    private WorkbenchPoint At(PlantedPin pin)
+    {
+        var holder = Find(pin.HolderId)!;
+        var hole = _parts[holder.PartId].FindHole(pin.Hole)!;
+        return new(holder.Position.X + hole.X, holder.Position.Y + hole.Y);
+    }
+
+    private static bool Reaches(TwoLeadPackage leads, WorkbenchPoint first, WorkbenchPoint second)
+    {
+        if (leads.MaxSpan is not { } span)
+            return true;
+
+        long x = first.X - second.X, y = first.Y - second.Y, reach = (long)span * Package.PinPitchMils;
+        return x * x + y * y <= reach * reach;
+    }
+}

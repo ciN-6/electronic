@@ -4,7 +4,7 @@ using Electronic.Host.Mods;
 
 namespace Electronic.App.Tests;
 
-/// <summary>The English texts of the program say every message of the loader and of the parts.</summary>
+/// <summary>The English texts of the program say every message of the host.</summary>
 public sealed class AppTextsTests
 {
     private static readonly IReadOnlyDictionary<string, string> English = AppTexts.Read(TextFile);
@@ -35,13 +35,18 @@ public sealed class AppTextsTests
     }
 
     private static MethodInfo[] Methods() =>
-        [.. new[] { "Electronic.Host.Mods.ModMessages", "Electronic.Host.PartMessages" }
+        [.. new[]
+        {
+            "Electronic.Host.Mods.ModMessages", "Electronic.Host.PartMessages", "Electronic.Host.Builds.BuildMessages",
+            "Electronic.Host.Logic.LogicMessages",
+        }
             .SelectMany(type => typeof(LoadedMods).Assembly.GetType(type, throwOnError: true)!
                 .GetMethods(BindingFlags.Public | BindingFlags.Static))
             .Where(method => method.ReturnType == typeof(Message))];
 
     private static Message Make(MethodInfo method) => (Message)method.Invoke(null, [.. method.GetParameters().Select(
         parameter => parameter.ParameterType == typeof(string) ? "x"
+            : parameter.ParameterType == typeof(int) ? 1
             : parameter.ParameterType == typeof(IEnumerable<string>) ? new[] { "x" }
             : parameter.ParameterType == typeof(Message) ? (object)new Message("x")
             : throw new NotSupportedException($"{method.Name}: no value for {parameter.ParameterType}."))])!;
