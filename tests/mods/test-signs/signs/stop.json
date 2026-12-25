@@ -1,0 +1,6 @@
+{
+  "text": "sign.stop",
+  "size": 3,
+  "colour": "red",
+  "marks": { "border": { "width": 2 }, "word": { "width": 1 } }
+}

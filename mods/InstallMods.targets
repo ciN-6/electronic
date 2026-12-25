@@ -1,0 +1,84 @@
+<Project>
+
+  <!--
+    Builds mods and installs them in mods/<id>/ of the output of the importing project, without a reference that gives
+    it their assemblies. Import it after the items:
+      <Mod Include="id" Folder="the mod's folder" Projects="a.csproj;b.csproj" />
+    The projects lie under the mod's folder.
+    Installed: mod.json, the assemblies of those projects with their symbols, lang/ and the data folders (those of the
+    mod's folder that hold no project), and every <name>.part.json, .tech.json and .mode.json as parts/<name>.json,
+    techs/ or modes/. README.md files stay out.
+  -->
+  <ItemGroup>
+    <!-- A reference per project, so that a solution build orders them and builds each once. -->
+    <ProjectReference Include="@(Mod->Metadata('Projects'))" ReferenceOutputAssembly="false" Private="false"
+                      OutputItemType="ModAssembly" />
+  </ItemGroup>
+
+  <!-- No inputs nor outputs: an edited data file must be copied again. Once per mod. -->
+  <Target Name="InstallMods" AfterTargets="Build" Outputs="%(Mod.Identity)">
+    <PropertyGroup>
+      <_ModId>%(Mod.Identity)</_ModId>
+      <_ModSource>$([System.IO.Path]::GetFullPath('%(Mod.Folder)', '$(MSBuildProjectDirectory)'))</_ModSource>
+      <_ModTarget>$([System.IO.Path]::GetFullPath('$(OutDir)mods/$(_ModId)', '$(MSBuildProjectDirectory)'))</_ModTarget>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <_ModFile Remove="@(_ModFile)" />
+      <_ModDll Remove="@(_ModDll)" />
+      <_ModDll Include="@(ModAssembly)"
+               Condition="$([System.String]::Copy('%(ModAssembly.MSBuildSourceProjectFile)').StartsWith('$(_ModSource)$([System.IO.Path]::DirectorySeparatorChar)'))" />
+      <_ModFile Include="$(_ModSource)/mod.json;@(_ModDll);@(_ModDll->'%(RootDir)%(Directory)%(Filename).pdb')" />
+
+      <_ModProject Remove="@(_ModProject)" />
+      <_ModProject Include="$(_ModSource)/**/*.csproj" />
+      <_ModEntry Remove="@(_ModEntry)" />
+      <!-- Every file of the mod that may be data, with the first folder it lies in. -->
+      <_ModEntry Include="$(_ModSource)/**/*" Exclude="$(_ModSource)/**/bin/**;$(_ModSource)/**/obj/**;$(_ModSource)/**/README.md" />
+      <_ModEntry Update="@(_ModEntry)">
+        <Top>$([System.String]::Copy('%(RecursiveDir)').Replace('\', '/').Split('/')[0])</Top>
+      </_ModEntry>
+
+      <_ModData Remove="@(_ModData)" />
+      <_ModData Include="@(_ModEntry)" Condition="'%(Top)' != ''" />
+      <_ModProjectTop Remove="@(_ModProjectTop)" />
+      <_ModProjectTop Include="@(_ModProject->'%(RecursiveDir)')" />
+      <_ModProjectTop Update="@(_ModProjectTop)">
+        <Top>$([System.String]::Copy('%(Identity)').Replace('\', '/').Split('/')[0])</Top>
+      </_ModProjectTop>
+      <_ModSourceTop Remove="@(_ModSourceTop)" />
+      <_ModSourceTop Include="@(_ModProjectTop->'%(Top)')" />
+
+      <_ModSuffixed Remove="@(_ModSuffixed)" />
+      <_ModSuffixed Include="@(_ModEntry)" Condition="$([System.String]::Copy('%(Filename)%(Extension)').EndsWith('.part.json'))">
+        <Into>parts</Into>
+        <Suffix>.part</Suffix>
+      </_ModSuffixed>
+      <_ModSuffixed Include="@(_ModEntry)" Condition="$([System.String]::Copy('%(Filename)%(Extension)').EndsWith('.tech.json'))">
+        <Into>techs</Into>
+        <Suffix>.tech</Suffix>
+      </_ModSuffixed>
+      <_ModSuffixed Include="@(_ModEntry)" Condition="$([System.String]::Copy('%(Filename)%(Extension)').EndsWith('.mode.json'))">
+        <Into>modes</Into>
+        <Suffix>.mode</Suffix>
+      </_ModSuffixed>
+      <_ModData Remove="@(_ModSuffixed)" />
+
+    </ItemGroup>
+
+    <!-- A folder that holds a project is sources, not data. -->
+    <PropertyGroup>
+      <_ModSourceTops>;@(_ModSourceTop);</_ModSourceTops>
+    </PropertyGroup>
+    <ItemGroup>
+      <_ModData Remove="@(_ModData)" Condition="$([System.String]::Copy('$(_ModSourceTops)').Contains(';%(_ModData.Top);'))" />
+    </ItemGroup>
+
+    <RemoveDir Directories="$(_ModTarget)" />
+    <Copy SourceFiles="@(_ModFile)" DestinationFolder="$(_ModTarget)" />
+    <Copy SourceFiles="@(_ModData)" DestinationFiles="@(_ModData->'$(_ModTarget)/%(RecursiveDir)%(Filename)%(Extension)')" />
+    <Copy Condition="'@(_ModSuffixed)' != ''" SourceFiles="@(_ModSuffixed)"
+          DestinationFiles="@(_ModSuffixed->'$(_ModTarget)/%(Into)/$([System.String]::Copy('%(Filename)').Replace('%(Suffix)', '')).json')" />
+  </Target>
+
+</Project>
