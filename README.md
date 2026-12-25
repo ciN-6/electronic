@@ -1,6 +1,6 @@
-# Workbench host
+# Electronic
 
-Working name. An electronics workbench that accepts mods; the game, 6502 Builder, becomes a set of mods for it.
+Code name of the game: an electronics workbench that accepts mods, and the game made of mods that runs on it.
 
 No code yet. Start with `Docs/v2.md`: what the host is, how mods build on each other, and the first slice to build.
 
