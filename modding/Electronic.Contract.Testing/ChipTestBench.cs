@@ -12,7 +12,8 @@ namespace Electronic.Contract.Testing;
 /// <para>
 /// <see cref="Drive(int, int)"/>, <see cref="Release"/> and <see cref="SetControl"/> act at <see cref="Now"/> and wake the chip
 /// before they return, if it is due then. Only <see cref="Advance"/> moves time: a write of the chip lands at least 1 ns
-/// after it, so a test advances to see it.
+/// after it, so a test advances to see it. At an instant where <see cref="Advance"/> has already woken the chip, they act
+/// after that wake and wake it again, whereas the program applies every change of an instant before it wakes.
 /// </para>
 /// <para>
 /// A pin the test drives takes its level whatever the chip drives. A pin let go keeps its level for 5 µs, then is
