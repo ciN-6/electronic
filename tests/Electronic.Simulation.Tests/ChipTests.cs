@@ -194,7 +194,7 @@ public sealed class ChipTests
 
         rig.Load().Advance(1000);
 
-        Assert.Equal([(0L, probe.Seen[0].Value), (50, 0)], probe.Seen.Where(s => s.Time is 0 or 20 or 50).Take(2));
+        Assert.Equal((50L, 0), probe.Seen[^1]);
         Assert.DoesNotContain(probe.Seen, s => s.Time == 20);
     }
 
