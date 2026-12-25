@@ -4,4 +4,8 @@
     <ProjectReference Include="../../modding/Electronic.Contract/Electronic.Contract.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="Electronic.Simulation.Tests" />
+  </ItemGroup>
+
 </Project>
