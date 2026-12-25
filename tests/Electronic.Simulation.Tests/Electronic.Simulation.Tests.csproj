@@ -12,6 +12,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The bench is held to the engine: BenchAgreementTests. -->
+    <ProjectReference Include="../../modding/Electronic.Contract.Testing/Electronic.Contract.Testing.csproj" />
     <ProjectReference Include="../../src/Electronic.Simulation/Electronic.Simulation.csproj" />
   </ItemGroup>
 
