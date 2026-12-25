@@ -28,7 +28,11 @@ Each rule says why. There is no code yet: the tests and the determinism analyzer
 
 ### Issue tracker
 
-None yet: this repository is local only. Do not create a GitHub repository or issues for it unless the author asks.
+Issues live in this repo's GitHub Issues, managed with the `gh` CLI. See `Docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five canonical roles, each label named after its role. See `Docs/agents/triage-labels.md`.
 
 ### Domain docs
 
