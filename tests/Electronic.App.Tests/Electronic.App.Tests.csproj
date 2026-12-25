@@ -17,4 +17,8 @@
     <ProjectReference Include="../../modding/Electronic.Contract/Electronic.Contract.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Include="../Shared/TemporaryFolder.cs" LinkBase="Shared" />
+  </ItemGroup>
+
 </Project>

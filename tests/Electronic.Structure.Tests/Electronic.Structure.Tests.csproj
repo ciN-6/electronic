@@ -16,4 +16,8 @@
     <ProjectReference Include="../../tools/Electronic.Structure/Electronic.Structure.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Include="../Shared/*.cs" LinkBase="Shared" />
+  </ItemGroup>
+
 </Project>

@@ -1,9 +1,11 @@
+using Electronic.Tests;
+
 namespace Electronic.App.Tests;
 
 /// <summary>The report of a start, on folders written for one test.</summary>
 public sealed class StartupTests : IDisposable
 {
-    private readonly string _root = Directory.CreateTempSubdirectory("app-").FullName;
+    private readonly TemporaryFolder _folder = new("app-");
 
     public StartupTests()
     {
@@ -12,22 +14,13 @@ public sealed class StartupTests : IDisposable
         File.Copy(AppTexts.File(AppContext.BaseDirectory), texts);
     }
 
-    private string Program => Path.Combine(_root, "program");
+    private string Program => Path.Combine(_folder.Path, "program");
 
-    private string Data => Path.Combine(_root, "data");
+    private string Data => Path.Combine(_folder.Path, "data");
 
     private AppFolders Folders => new(Program, Data);
 
-    public void Dispose()
-    {
-        try
-        {
-            Directory.Delete(_root, recursive: true);
-        }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
-        {
-        }
-    }
+    public void Dispose() => _folder.Dispose();
 
     [Fact]
     public void The_folder_of_the_player_is_made_at_start()

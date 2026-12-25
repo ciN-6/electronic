@@ -1,12 +1,13 @@
 using Electronic.Contract.Panels;
 using Electronic.Host.Mods;
+using Electronic.Tests;
 
 namespace Electronic.Integration.Tests;
 
 /// <summary>The real <c>core</c>, as the build of the program installs it, through the loader.</summary>
 public sealed class ShippedModsTests : IDisposable
 {
-    private readonly TemporaryFolder _player = new();
+    private readonly TemporaryFolder _player = new("integration-");
 
     public void Dispose() => _player.Dispose();
 

@@ -1,4 +1,5 @@
 using System.Reflection;
+using Electronic.Tests;
 
 namespace Electronic.Integration.Tests;
 
@@ -34,12 +35,6 @@ internal static class ProgramOutput
         var configuration = typeof(ProgramOutput).Assembly
             .GetCustomAttributes<AssemblyMetadataAttribute>()
             .Single(attribute => attribute.Key == "Configuration").Value!;
-        for (var folder = new DirectoryInfo(AppContext.BaseDirectory); folder is not null; folder = folder.Parent)
-        {
-            if (File.Exists(Path.Combine(folder.FullName, "Electronic.slnx")))
-                return Path.Combine(folder.FullName, "src", "Electronic.App", "bin", configuration, "net10.0");
-        }
-
-        throw new DirectoryNotFoundException($"Electronic.slnx not found above {AppContext.BaseDirectory}.");
+        return Path.Combine(RepositoryRoot.Path, "src", "Electronic.App", "bin", configuration, "net10.0");
     }
 }

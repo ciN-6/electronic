@@ -22,4 +22,8 @@
     <AssemblyMetadata Include="Configuration" Value="$(Configuration)" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Include="../Shared/RepositoryRoot.cs" LinkBase="Shared" />
+  </ItemGroup>
+
 </Project>

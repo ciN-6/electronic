@@ -1,5 +1,6 @@
 using Electronic.Contract;
 using Electronic.Host.Mods;
+using Electronic.Tests;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 
@@ -9,12 +10,12 @@ namespace Electronic.Host.Tests;
 /// <remarks>Brought over from ModLoaderTests.cs in V1 (6502-builder, c25b817).</remarks>
 internal sealed class TestMods : IDisposable
 {
-    private readonly string _root = Directory.CreateTempSubdirectory("mods-").FullName;
+    private readonly TemporaryFolder _folder = new("mods-");
     private readonly HashSet<string> _shipped = [];
 
-    public string Shipped => Path.Combine(_root, "shipped");
+    public string Shipped => Path.Combine(_folder.Path, "shipped");
 
-    public string Player => Path.Combine(_root, "player");
+    public string Player => Path.Combine(_folder.Path, "player");
 
     public static string Deps(params string[] ids) =>
         $$"""
@@ -101,15 +102,5 @@ internal sealed class TestMods : IDisposable
         PanelsContract = panels ? typeof(Electronic.Contract.Panels.IPanel).Assembly : null,
     });
 
-    public void Dispose()
-    {
-        try
-        {
-            Directory.Delete(_root, recursive: true);
-        }
-        // Windows keeps a loaded dll: the temporary folder is left to the system.
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-        {
-        }
-    }
+    public void Dispose() => _folder.Dispose();
 }

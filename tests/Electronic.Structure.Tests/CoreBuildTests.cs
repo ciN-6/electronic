@@ -1,4 +1,4 @@
-using System.Diagnostics;
+using Electronic.Tests;
 
 namespace Electronic.Structure.Tests;
 
@@ -8,34 +8,28 @@ namespace Electronic.Structure.Tests;
 /// </summary>
 public sealed class CoreBuildTests : IDisposable
 {
-    private readonly string _copy = Directory.CreateTempSubdirectory("structure-").FullName;
+    private readonly TemporaryFolder _folder = new("structure-");
 
-    // A loaded analyzer may still be locked on Windows: the folder is then left to the system.
-    public void Dispose()
-    {
-        try
-        {
-            Directory.Delete(_copy, recursive: true);
-        }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
-        {
-        }
-    }
+    private string Copied => _folder.Path;
+
+    public void Dispose() => _folder.Dispose();
 
     [Fact]
     public async Task The_build_of_Core_fails_on_a_folder_that_sees_another()
     {
-        var root = RepositoryRoot();
+        var root = RepositoryRoot.Path;
         foreach (var folder in (string[])["mods/core", "modding", "tools"])
             Copy(root, folder);
         foreach (var file in (string[])["Directory.Build.props", "global.json"])
-            File.Copy(Path.Combine(root, file), Path.Combine(_copy, file));
+            File.Copy(Path.Combine(root, file), Path.Combine(Copied, file));
         // Names no file of the real Core would take.
         Write("Panels/TrespassedPanel.cs", "namespace Core.Panels;\n\npublic class TrespassedPanel;\n");
         Write("Rules/TrespassingRule.cs",
             "namespace Core.Rules;\n\npublic class TrespassingRule : Core.Panels.TrespassedPanel;\n");
 
-        var (exitCode, output) = await Build(Path.Combine(_copy, "mods", "core", "Core", "Core.csproj"));
+        var (exitCode, stdout, stderr) = await Dotnet.Build(
+            Copied, "build", Path.Combine(Copied, "mods", "core", "Core", "Core.csproj"));
+        var output = stdout + stderr;
 
         Assert.True(exitCode != 0, output);
         var errors = output.Split('\n').Where(line => line.Contains(": error ", StringComparison.Ordinal)).ToList();
@@ -47,30 +41,6 @@ public sealed class CoreBuildTests : IDisposable
         });
     }
 
-    private async Task<(int ExitCode, string Output)> Build(string project)
-    {
-        var start = new ProcessStartInfo(Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") ?? "dotnet")
-        {
-            WorkingDirectory = _copy,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-        };
-        // No build server nor reused node: nothing keeps running, nor holds the copy.
-        foreach (var argument in (string[])["build", project, "--disable-build-servers", "-nodeReuse:false",
-            "-p:UseSharedCompilation=false"])
-        {
-            start.ArgumentList.Add(argument);
-        }
-
-        var cancellation = TestContext.Current.CancellationToken;
-        using var process = Process.Start(start)!;
-        var output = process.StandardOutput.ReadToEndAsync(cancellation);
-        var errors = process.StandardError.ReadToEndAsync(cancellation);
-        await process.WaitForExitAsync(cancellation);
-
-        return (process.ExitCode, await output + await errors);
-    }
-
     private void Copy(string root, string folder)
     {
         foreach (var file in Directory.EnumerateFiles(Path.Combine(root, folder), "*", SearchOption.AllDirectories))
@@ -79,23 +49,12 @@ public sealed class CoreBuildTests : IDisposable
             if (relative.Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj"))
                 continue;
 
-            var target = Path.Combine(_copy, relative);
+            var target = Path.Combine(Copied, relative);
             Directory.CreateDirectory(Path.GetDirectoryName(target)!);
             File.Copy(file, target);
         }
     }
 
     private void Write(string file, string source) =>
-        File.WriteAllText(Path.Combine(_copy, "mods", "core", "Core", file), source);
-
-    private static string RepositoryRoot()
-    {
-        for (var folder = new DirectoryInfo(AppContext.BaseDirectory); folder is not null; folder = folder.Parent)
-        {
-            if (File.Exists(Path.Combine(folder.FullName, "Electronic.slnx")))
-                return folder.FullName;
-        }
-
-        throw new DirectoryNotFoundException($"Electronic.slnx not found above {AppContext.BaseDirectory}.");
-    }
+        File.WriteAllText(Path.Combine(Copied, "mods", "core", "Core", file), source);
 }

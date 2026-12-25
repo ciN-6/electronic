@@ -1,12 +1,11 @@
-using System.Diagnostics;
-using System.Text;
+using Electronic.Tests;
 
 namespace Electronic.Integration.Tests;
 
 /// <summary>The real executable, on a copy of its output with a faulty mod added.</summary>
 public sealed class ProgramTests : IDisposable
 {
-    private readonly TemporaryFolder _folder = new();
+    private readonly TemporaryFolder _folder = new("integration-");
 
     public void Dispose() => _folder.Dispose();
 
@@ -18,7 +17,8 @@ public sealed class ProgramTests : IDisposable
         ProgramOutput.CopyTo(ProgramOutput.Folder, program);
         ProgramOutput.AddFaultyMod(Path.Combine(program, "mods"));
 
-        var (exitCode, output, errors) = await Run(Path.Combine(program, "Electronic.App.dll"), "--data", data);
+        var (exitCode, output, errors) = await Dotnet.Run(
+            _folder.Path, Path.Combine(program, "Electronic.App.dll"), "--data", data);
 
         Assert.True(exitCode == 0, output + errors);
         Assert.Contains("core 0.1.0 — Core (shipped)", output);
@@ -27,24 +27,4 @@ public sealed class ProgramTests : IDisposable
         Assert.Equal(output, File.ReadAllText(Path.Combine(data, "log.txt")));
     }
 
-    private async Task<(int ExitCode, string Output, string Errors)> Run(params string[] arguments)
-    {
-        var start = new ProcessStartInfo(Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") ?? "dotnet")
-        {
-            WorkingDirectory = _folder.Path,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            StandardOutputEncoding = Encoding.UTF8,
-        };
-        foreach (var argument in arguments)
-            start.ArgumentList.Add(argument);
-
-        var cancellation = TestContext.Current.CancellationToken;
-        using var process = Process.Start(start)!;
-        var output = process.StandardOutput.ReadToEndAsync(cancellation);
-        var errors = process.StandardError.ReadToEndAsync(cancellation);
-        await process.WaitForExitAsync(cancellation);
-
-        return (process.ExitCode, await output, await errors);
-    }
 }

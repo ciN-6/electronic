@@ -28,4 +28,8 @@
   </ItemGroup>
   <Import Project="../../mods/InstallMods.targets" />
 
+  <ItemGroup>
+    <Compile Include="../Shared/*.cs" LinkBase="Shared" />
+  </ItemGroup>
+
 </Project>
