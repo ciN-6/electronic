@@ -1,3 +1,4 @@
+using Electronic.Contract.Chips;
 using Electronic.Simulation;
 using Electronic.Simulation.Tests;
 
@@ -75,6 +76,22 @@ public sealed class SimulationEngineAllocationTests
     }
 
     [Fact]
+    public void A_chip_that_asks_again_and_again_to_be_woken_later_and_writes_over_what_is_on_its_way()
+    {
+        var allocated = Allocated(() =>
+        {
+            var rig = new Rig();
+            var (clock, output) = (rig.Net(), rig.Net());
+            rig.Drive(new Clock(50), clock);
+            rig.Chip(new Watchdog(), [clock], [output]);
+            var engine = rig.Load();
+            return () => engine.Advance(10 * Millisecond);
+        });
+
+        Assert.Equal(0, allocated);
+    }
+
+    [Fact]
     public void An_LED_a_chip_and_supplies_that_burn_out()
     {
         var allocated = Allocated(() =>
@@ -103,5 +120,24 @@ public sealed class SimulationEngineAllocationTests
         });
 
         Assert.Equal(0, allocated);
+    }
+
+    /// <summary>At each edge of the clock on pin 1, asks to be woken in a millisecond and writes pin 2 in 20 µs.</summary>
+    private sealed class Watchdog : IChip
+    {
+        private PinGroup _clock, _out;
+        private int _value;
+
+        public void Declare(IPinDeclarations pins)
+        {
+            _clock = pins.Group([1], WakeOn.Edge);
+            _out = pins.Group([2]);
+        }
+
+        public void Wake(in Pins pins)
+        {
+            pins.WakeIn(1_000_000);
+            pins.Write(_out, _value ^= 1, after: 20_000);
+        }
     }
 }

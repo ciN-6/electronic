@@ -43,7 +43,7 @@ internal sealed class Stepper
         _writes = new GroupState[circuit.Groups.Length];
         _delayed = new ChipState[circuit.Chips.Length];
         _requests = new ChipState[circuit.Chips.Length];
-        time.Events.EnsureCapacity(8 * (circuit.Groups.Length + circuit.Chips.Length));
+        time.Events.EnsureCapacity(circuit.Groups.Length + 2 * circuit.Chips.Length);
     }
 
     /// <summary>The rails must be worked out again at the next instant run.</summary>
@@ -133,19 +133,13 @@ internal sealed class Stepper
             switch (due.Kind)
             {
                 case EventKind.Write:
-                    var group = (GroupState)due.Target;
-                    if (group.IsPending && group.Generation == due.Generation)
-                        _writes[_writeCount++] = group;
+                    _writes[_writeCount++] = (GroupState)due.Target;
                     break;
                 case EventKind.Delay:
-                    var delayed = (ChipState)due.Target;
-                    if (delayed.DelayGeneration == due.Generation)
-                        _delayed[_delayedCount++] = delayed;
+                    _delayed[_delayedCount++] = (ChipState)due.Target;
                     break;
                 default:
-                    var asked = (ChipState)due.Target;
-                    if (asked.RequestGeneration == due.Generation)
-                        _requests[_requestCount++] = asked;
+                    _requests[_requestCount++] = (ChipState)due.Target;
                     break;
             }
         }
@@ -166,7 +160,6 @@ internal sealed class Stepper
         for (var w = 0; w < _writeCount; w++)
         {
             var group = _writes[w];
-            group.IsPending = false;
             var changed = (group.Driven ^ group.PendingDriven) | ((group.Value ^ group.PendingValue) & group.PendingDriven);
             group.Value = group.PendingValue;
             group.Driven = group.PendingDriven;
@@ -289,30 +282,20 @@ internal sealed class Stepper
                 if (groups[g].Wake == WakeOn.Change)
                     due = Math.Max(due, groups[g].LastChange + groups[g].Delay);
 
-            if (due == _time.Now)
+            if (due > _time.Now)
             {
-                chip.Due = -1;
-                _watch.List(chip);
+                _time.Events.Schedule(chip.Delayed, due);
                 continue;
             }
-            chip.Due = due;
-            if (!chip.IsQueued) Queue(chip);
+            _time.Events.Cancel(chip.Delayed);
+            _watch.List(chip);
         }
         _watch.TouchedCount = 0;
 
+        // A delay that has passed, unless an input changed at this very instant and put it back.
         for (var i = 0; i < _delayedCount; i++)
-        {
-            var chip = _delayed[i];
-            if (!chip.IsOn) continue;
-            chip.IsQueued = false;
-            // Too early: an input changed since, so it is put back at its new time.
-            if (chip.Due > _time.Now) Queue(chip);
-            else if (chip.Due == _time.Now)
-            {
-                chip.Due = -1;
+            if (_delayed[i] is { IsOn: true, PowerOnPending: false, Delayed.IsPending: false } chip)
                 _watch.List(chip);
-            }
-        }
 
         for (var i = 0; i < _requestCount; i++)
         {
@@ -322,12 +305,6 @@ internal sealed class Stepper
             _watch.List(chip);
         }
         _delayedCount = _requestCount = 0;
-    }
-
-    private void Queue(ChipState chip)
-    {
-        chip.IsQueued = true;
-        _time.Events.Enqueue(chip.Due, EventKind.Delay, chip, chip.DelayGeneration);
     }
 
     private void Wake()

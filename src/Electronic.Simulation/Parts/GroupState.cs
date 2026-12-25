@@ -1,11 +1,17 @@
 using Electronic.Contract.Chips;
 using Electronic.Simulation.Nets;
+using Electronic.Simulation.Timing;
 
 namespace Electronic.Simulation.Parts;
 
 /// <summary>One pin group a chip declared: where it is in memory, what it drives and what is on its way.</summary>
 internal sealed class GroupState
 {
+    public GroupState() => Landing = new(EventKind.Write, this);
+
+    /// <summary>When its write on the way lands.</summary>
+    public ScheduledEvent Landing { get; }
+
     public required ChipState Chip { get; init; }
     public required WakeOn Wake { get; init; }
     public required int Delay { get; init; }
@@ -24,8 +30,6 @@ internal sealed class GroupState
     public int Value, Driven;
 
     public int PendingValue, PendingDriven;
-    public bool IsPending;
-    public int Generation;
 
     public long LastChange = long.MinValue / 2;
     public long RoseAt, FellAt;
@@ -33,12 +37,10 @@ internal sealed class GroupState
     /// <summary>Its share of what drives each word it has outputs in.</summary>
     public DriverEntry[] Entries = [];
 
-    /// <summary>Drops what it drives and what is on its way.</summary>
+    /// <summary>Drops what it drives.</summary>
     public void Reset()
     {
         Value = Driven = 0;
-        IsPending = false;
-        Generation++;
         RefreshEntries();
     }
 

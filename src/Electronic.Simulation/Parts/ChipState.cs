@@ -19,6 +19,8 @@ internal sealed class ChipState : IPinDeclarations, IPinAccess
         _time = time;
         _seed = seed;
         Random = new SeededRandom(Noise.Hash(seed, (ulong)part.Id));
+        Delayed = new(EventKind.Delay, this);
+        Request = new(EventKind.Request, this);
     }
 
     public PartState Part { get; }
@@ -37,10 +39,12 @@ internal sealed class ChipState : IPinDeclarations, IPinAccess
     public readonly FaultClock Overload = new();
 
     // What it is to be woken for.
-    public bool IsListed, IsTouched, PowerOnPending, IsQueued;
-    public long Due = -1;
+    public bool IsListed, IsTouched, PowerOnPending;
     public long TimeUpAt;
-    public int DelayGeneration, RequestGeneration;
+
+    /// <summary>When its delay has passed, and when the time it asked for has come.</summary>
+    public ScheduledEvent Delayed { get; }
+    public ScheduledEvent Request { get; }
 
     public long Now => _time.Now;
 
@@ -154,17 +158,16 @@ internal sealed class ChipState : IPinDeclarations, IPinAccess
         value &= driven;
         if ((driven & ~state.Outputs) != 0) throw new InvalidOperationException("A pin that is not an output cannot be driven.");
 
-        if (!state.IsPending && value == state.Value && driven == state.Driven) return;
+        if (!state.Landing.IsPending && value == state.Value && driven == state.Driven) return;
         state.PendingValue = value;
         state.PendingDriven = driven;
-        state.IsPending = true;
-        _time.Events.Enqueue(_time.Now + after, EventKind.Write, state, ++state.Generation);
+        _time.Events.Schedule(state.Landing, _time.Now + after);
     }
 
     public void WakeIn(long nanoseconds)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(nanoseconds, 1);
-        _time.Events.Enqueue(_time.Now + nanoseconds, EventKind.Request, this, ++RequestGeneration);
+        _time.Events.Schedule(Request, _time.Now + nanoseconds);
     }
 
     public int Control(int index) =>
@@ -177,15 +180,14 @@ internal sealed class ChipState : IPinDeclarations, IPinAccess
     {
         for (var i = 0; i < Groups.Length; i++)
         {
+            _time.Events.Cancel(Groups[i].Landing);
             Groups[i].Reset();
             Groups[i].LastChange = long.MinValue / 2;
             Groups[i].RoseAt = Groups[i].FellAt = 0;
         }
-        DelayGeneration++;
-        RequestGeneration++;
-        IsQueued = false;
+        _time.Events.Cancel(Delayed);
+        _time.Events.Cancel(Request);
         PowerOnPending = false;
-        Due = -1;
         TimeUpAt = 0;
     }
 }
