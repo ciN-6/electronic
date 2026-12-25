@@ -1,4 +1,4 @@
-using System.Diagnostics;
+using Electronic.Tests;
 
 namespace Electronic.Analyzers.Tests;
 
@@ -61,18 +61,12 @@ public static class Build
     /// <summary>Builds <paramref name="project"/> from a copy of the sources with one more file at <paramref name="added"/>.</summary>
     private static async Task<(int ExitCode, string Output)> With(string project, string added)
     {
-        var copy = Directory.CreateTempSubdirectory("determinism-build-").FullName;
-        try
-        {
-            CopySources(RepositoryRoot(), copy);
-            await File.WriteAllTextAsync(Path.Combine(copy, added), Nondeterministic, TestContext.Current.CancellationToken);
+        using var copy = new TemporaryFolder("determinism-build-");
+        CopySources(RepositoryRoot.Path, copy.Path);
+        await File.WriteAllTextAsync(Path.Combine(copy.Path, added), Nondeterministic, TestContext.Current.CancellationToken);
 
-            return await Dotnet(copy, "build", project, "--disable-build-servers");
-        }
-        finally
-        {
-            Directory.Delete(copy, recursive: true);
-        }
+        var (exitCode, output, errors) = await Dotnet.Build(copy.Path, "build", project);
+        return (exitCode, output + errors);
     }
 
     // The files at the root (global.json, Directory.Build.props and the like) and the folders the two projects build from.
@@ -97,49 +91,5 @@ public static class Build
             if (name is not ("bin" or "obj"))
                 CopyFolder(folder, Path.Combine(to, name));
         }
-    }
-
-    private static async Task<(int ExitCode, string Output)> Dotnet(string folder, params string[] arguments)
-    {
-        var start = new ProcessStartInfo(Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") ?? "dotnet")
-        {
-            WorkingDirectory = folder,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-        };
-        foreach (var argument in arguments)
-            start.ArgumentList.Add(argument);
-
-        // The test may itself run under MSBuild, whose variables would steer the inner build.
-        var steering = start.Environment.Keys.Where(key => key.StartsWith("MSBUILD", StringComparison.OrdinalIgnoreCase));
-        foreach (var variable in steering.ToList())
-            start.Environment.Remove(variable);
-
-        var cancellation = TestContext.Current.CancellationToken;
-        using var process = Process.Start(start)!;
-        try
-        {
-            var output = process.StandardOutput.ReadToEndAsync(cancellation);
-            var error = process.StandardError.ReadToEndAsync(cancellation);
-            await process.WaitForExitAsync(cancellation);
-
-            return (process.ExitCode, await output + await error);
-        }
-        finally
-        {
-            if (!process.HasExited)
-                process.Kill(entireProcessTree: true);
-        }
-    }
-
-    private static string RepositoryRoot()
-    {
-        for (var folder = new DirectoryInfo(AppContext.BaseDirectory); folder is not null; folder = folder.Parent)
-        {
-            if (File.Exists(Path.Combine(folder.FullName, "Electronic.slnx")))
-                return folder.FullName;
-        }
-
-        throw new DirectoryNotFoundException($"Electronic.slnx not found above {AppContext.BaseDirectory}.");
     }
 }
