@@ -26,5 +26,6 @@
     <Project Path="tests/Electronic.Architecture.Tests/Electronic.Architecture.Tests.csproj" />
     <Project Path="tests/Electronic.Contract.Tests/Electronic.Contract.Tests.csproj" />
     <Project Path="tests/Electronic.Host.Tests/Electronic.Host.Tests.csproj" />
+    <Project Path="tests/Electronic.Structure.Tests/Electronic.Structure.Tests.csproj" />
   </Folder>
 </Solution>
