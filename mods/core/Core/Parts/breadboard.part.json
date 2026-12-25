@@ -1,0 +1,16 @@
+// The 830-point board of V1. Positions are from the top left corner of the top plus rail's first column; the rails
+// leave a column empty every five holes and are centred on the 63 columns of the strips.
+{
+  "package": { "kind": "board" },
+  "class": "Core.Parts.Breadboard",
+  "price": 5.00,
+  "holes": {
+    "top-strips": { "rows": ["a", "b", "c", "d", "e"], "columns": 63, "x": 0, "y": 300, "joined": "column" },
+    // The groove between e and f has a narrow DIP's width.
+    "bottom-strips": { "rows": ["f", "g", "h", "i", "j"], "columns": 63, "x": 0, "y": 1000, "joined": "column" },
+    "top-plus": { "rows": ["tp"], "columns": 50, "x": 200, "y": 0, "joined": "row", "gapEvery": 5 },
+    "top-minus": { "rows": ["tn"], "columns": 50, "x": 200, "y": 100, "joined": "row", "gapEvery": 5 },
+    "bottom-plus": { "rows": ["bp"], "columns": 50, "x": 200, "y": 1600, "joined": "row", "gapEvery": 5 },
+    "bottom-minus": { "rows": ["bn"], "columns": 50, "x": 200, "y": 1700, "joined": "row", "gapEvery": 5 }
+  }
+}

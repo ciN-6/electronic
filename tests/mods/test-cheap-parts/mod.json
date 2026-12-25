@@ -1,0 +1,8 @@
+{
+  "id": "test-cheap-parts",
+  "name": "Test cheap parts",
+  "description": "Changes the price of the part of test-parts, and nothing else.",
+  "version": "0.1.0",
+  "host": "0.1.0",
+  "loadAfter": ["test-parts"]
+}

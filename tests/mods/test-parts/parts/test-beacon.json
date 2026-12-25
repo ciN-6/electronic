@@ -1,0 +1,6 @@
+{
+  "package": { "kind": "module", "pins": 2 },
+  "class": "TestParts.Beacon",
+  "pins": ["VCC", "GND"],
+  "price": 2.50
+}

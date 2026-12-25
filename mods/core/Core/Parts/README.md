@@ -1,6 +1,6 @@
 # Parts
 
-Every part, breadboards and wires included.
+Every part, breadboards and wires included. There are five: `breadboard`, `wire`, `resistor-220`, `resistor-1k` and `led`, each a `<id>.part.json`, with the class that draws it where the package is not all there is to see. Their names are in `../../lang/`.
 
 **Goes here**
 

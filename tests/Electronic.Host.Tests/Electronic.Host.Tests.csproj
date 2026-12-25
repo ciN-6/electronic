@@ -25,6 +25,8 @@
          Projects="../mods/test-signs/TestSigns.Contract/TestSigns.Contract.csproj;../mods/test-signs/TestSigns/TestSigns.csproj" />
     <Mod Include="test-more-signs" Folder="../mods/test-more-signs"
          Projects="../mods/test-more-signs/TestMoreSigns/TestMoreSigns.csproj" />
+    <Mod Include="test-parts" Folder="../mods/test-parts" Projects="../mods/test-parts/TestParts/TestParts.csproj" />
+    <Mod Include="test-cheap-parts" Folder="../mods/test-cheap-parts" />
   </ItemGroup>
   <Import Project="../../mods/InstallMods.targets" />
 
