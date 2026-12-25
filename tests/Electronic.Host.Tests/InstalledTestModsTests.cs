@@ -6,21 +6,21 @@ using Electronic.Host.Mods;
 
 namespace Electronic.Host.Tests;
 
-/// <summary>The two test mods, as the build installs them beside the tests.</summary>
+/// <summary>The two test mods of signs, as the build installs them beside the tests.</summary>
 public sealed class InstalledTestModsTests
 {
     private static readonly string Folder = Path.Combine(AppContext.BaseDirectory, "mods");
 
     // Loaded once for the class: each call would load its own copy of the contract.
     private static readonly Lazy<LoadedMods> Loaded =
-        new(() => ModLoader.Load(new(Folder, Path.Combine(Folder, "none"))));
+        new(() => ModLoader.Load(new(Folder, Path.Combine(Folder, "none")) { Program = new HostRegistration() }));
 
     [Fact]
-    public void Both_test_mods_load_with_nothing_refused_nor_ignored()
+    public void The_test_mods_load_with_nothing_refused_nor_ignored()
     {
         Assert.Empty(Loaded.Value.Refused);
-        Assert.Equal(["test-signs", "test-more-signs"], Loaded.Value.Ids());
-        Assert.Equal(["override"], Loaded.Value.Log.Select(message => message.Key.Split('.')[^1]));
+        Assert.Equal(["test-parts", "test-cheap-parts", "test-signs", "test-more-signs"], Loaded.Value.Ids());
+        Assert.Equal(["override", "override"], Loaded.Value.Log.Select(message => message.Key.Split('.')[^1]));
         Assert.Contains("sign.stop", Loaded.Value.Texts["en"].Keys);
     }
 

@@ -79,6 +79,7 @@ public sealed class ReferenceRuleTests : IDisposable
 
     [Theory]
     [InlineData("src/Electronic.App")]
+    [InlineData("mods/sandbox/Sandbox")]
     [InlineData("tests/Electronic.Integration.Tests")]
     [InlineData("tests/mods/probe")]
     [InlineData("bench/Electronic.Benchmarks")]

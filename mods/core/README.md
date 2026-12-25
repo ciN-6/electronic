@@ -4,7 +4,7 @@ The game. It is a mod like any other.
 
 **Goes here**
 
-- `mod.json`, its manifest.
+- `mod.json`, its manifest, and `lang/`, its texts.
 - `Core.Contract`, its public side, and `Core`, its private side.
 
 **Does not go here**

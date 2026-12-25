@@ -1,0 +1,9 @@
+{
+  "id": "sandbox",
+  "name": "Sandbox",
+  "description": "Free play: every part, no limit, nothing to win.",
+  "version": "0.1.0",
+  "host": "0.1.0",
+  "assembly": "Sandbox.dll",
+  "class": "Sandbox.SandboxMod"
+}

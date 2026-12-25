@@ -1,0 +1,6 @@
+{
+  "package": { "kind": "two-lead", "maxSpan": 4 },
+  "class": "Core.Parts.Led",
+  "pins": ["A", "K"],
+  "price": 0.20
+}
