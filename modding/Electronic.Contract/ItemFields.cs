@@ -29,6 +29,17 @@ public abstract class ItemFields
     public abstract IReadOnlyList<ItemValue> List(string field);
     public abstract IReadOnlyList<ItemValue>? OptionalList(string field);
 
+    /// <summary>
+    /// The class a field names, looked up in the private assembly of the mod that gave the field. It is public,
+    /// implements <typeparamref name="T"/> and has a public constructor with no parameter, or that mod is refused, as it
+    /// is when the constructor throws while loading.
+    /// </summary>
+    public abstract ItemClass<T> Class<T>(string field)
+        where T : class;
+
+    public abstract ItemClass<T>? OptionalClass<T>(string field)
+        where T : class;
+
     /// <summary>The exception a reader throws to refuse the value of <paramref name="field"/>.</summary>
     public abstract Exception Refuse(string field, Message reason);
 }

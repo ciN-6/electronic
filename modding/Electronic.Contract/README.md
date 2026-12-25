@@ -11,7 +11,9 @@ The host's contract: the public types that a mod is written against.
 - `Chips/`: how a chip declares, reads and drives its pins.
 - `Electrical/`: what a part is to the circuit, in data.
 - Extension points, commands, saved state, figure kinds, named values, palettes.
-- `IPainter`, which draws a part.
+- The extension points of the host and the data of their items: parts with their packages, grades and holes, game modes.
+- The copies a game mode hands out and takes back, and how many are left.
+- `IPainter`, which draws a part, what it paints with, and where a package puts its pins.
 
 **Does not go here**
 

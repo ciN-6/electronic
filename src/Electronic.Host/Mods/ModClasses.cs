@@ -20,6 +20,11 @@ internal sealed class ModClasses(Assembly? panels)
         _contexts[mod] = new(mod, panels, dependencies);
     }
 
+    /// <returns>Null when the mod has no such class in its private assembly, or no private assembly.</returns>
+    public Type? Find(ModCandidate mod, string name) => mod.PrivateAssembly is { } assembly
+        ? _contexts[mod].LoadFromAssemblyPath(assembly.Path).GetType(name, throwOnError: false)
+        : null;
+
     /// <returns>A new instance, or null for a mod with no code.</returns>
     public IModClass? Make(ModCandidate mod)
     {
@@ -27,8 +32,7 @@ internal sealed class ModClasses(Assembly? panels)
             return null;
 
         var file = mod.PrivateAssembly!.Path;
-        var type = _contexts[mod].LoadFromAssemblyPath(file).GetType(name, throwOnError: false)
-            ?? throw new ModFault(mod.Id, ModMessages.ClassAbsent(name), file);
+        var type = Find(mod, name) ?? throw new ModFault(mod.Id, ModMessages.ClassAbsent(name), file);
         if (!typeof(IModClass).IsAssignableFrom(type))
             throw new ModFault(mod.Id, ModMessages.NotModClass(name), file);
         if (type.IsAbstract || type.ContainsGenericParameters || type.GetConstructor(Type.EmptyTypes) is null)

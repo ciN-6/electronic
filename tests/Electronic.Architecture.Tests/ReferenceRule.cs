@@ -27,6 +27,7 @@ internal static class ReferenceRule
         ["Electronic.App"] = new(["Electronic.Host", "Electronic.Contract", "Electronic.Contract.Panels"], Avalonia: true),
         ["Core.Contract"] = new(["Electronic.Contract"]),
         [Core] = new(["Core.Contract", "Electronic.Contract", "Electronic.Contract.Panels"], Avalonia: true),
+        ["Sandbox"] = new(["Electronic.Contract"]),
         ["Electronic.Analyzers"] = Analyzer,
         ["Electronic.Structure"] = Analyzer,
     };

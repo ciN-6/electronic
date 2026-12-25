@@ -107,6 +107,12 @@ internal static class ModMessages
             "needed-item", point, item, field,
             Raw("needed-point", neededPoint), Raw("needed", needed), MessageArgument.Nested("reason", reason));
 
+    public static Message ItemClassAbsent(string point, string item, string field, string name) =>
+        DataFault("item-class-absent", point, item, field, Raw("class", name));
+
+    public static Message ItemClassUnfit(string point, string item, string field, string name, string type) =>
+        DataFault("item-class-unfit", point, item, field, Raw("class", name), Raw("type", type));
+
     // Log.
     public static Message IgnoredFolder(string mod, string folder) =>
         Logged("ignored-folder", Raw("mod", mod), Raw("folder", folder));

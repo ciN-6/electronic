@@ -1,3 +1,6 @@
+using Avalonia.Controls;
+using Avalonia.Headless.XUnit;
+using Electronic.Host;
 using Electronic.Tests;
 
 namespace Electronic.App.Tests;
@@ -122,6 +125,20 @@ public sealed class StartupTests : IDisposable
 
         Assert.Contains(lines, line => line.StartsWith("Your mods folder could not be made: ", StringComparison.Ordinal));
         Assert.Contains("No mod refused.", lines);
+    }
+
+    [AvaloniaFact]
+    public void With_an_empty_mods_folder_the_program_opens_a_window_on_an_empty_workbench()
+    {
+        Directory.CreateDirectory(Folders.ShippedMods);
+        var loaded = Startup.Run(Folders, TextWriter.Null);
+
+        var ui = new Ui(Playthrough.From(loaded.Mods), loaded.Formatter);
+
+        Assert.True(ui.Window.IsVisible);
+        Assert.Empty(ui.Build.Parts);
+        Assert.Empty(ui.Build.Wires);
+        Assert.Equal(0, ui.Find<ItemsControl>("PartsList").ItemCount);
     }
 
     private string[] Run()

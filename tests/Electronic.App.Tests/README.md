@@ -5,9 +5,10 @@ The tests of the program's own project: what it says at start and, through `Aval
 **Goes here**
 
 - The report of a start, the texts of the program and their formatting.
-- Workbench, drawers, main menu, languages, palettes.
+- Workbench, drawers, main menu, languages, palettes. The workbench is driven with the mouse and the keyboard over a stepped logic (`Ui`, `SteppedLogic`), on parts written in code.
+- One picture of the window with the shipped mods, loaded from the program's output: `ELECTRONIC_CAPTURE_DIR=<folder>` saves it.
 
 **Does not go here**
 
 - The panels of `core`: `Core.Tests`.
-- What needs the real `core`: `Electronic.Integration.Tests`.
+- What needs the real `core` beyond that picture: `Electronic.Integration.Tests`.

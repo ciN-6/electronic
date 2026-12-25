@@ -8,6 +8,8 @@
 
   <ItemGroup>
     <PackageReference Include="xunit.v3.mtp-v2" Version="3.2.2" />
+    <PackageReference Include="Avalonia.Headless.XUnit" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Skia" Version="12.2.1" />
     <Using Include="Xunit" />
   </ItemGroup>
 
@@ -18,7 +20,12 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Include="../Shared/TemporaryFolder.cs" LinkBase="Shared" />
+    <Compile Include="../Shared/RepositoryRoot.cs;../Shared/TemporaryFolder.cs" LinkBase="Shared" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Where to find the program's output and its mods: the configuration the tests are built in. -->
+    <AssemblyMetadata Include="Configuration" Value="$(Configuration)" />
   </ItemGroup>
 
 </Project>
