@@ -117,8 +117,12 @@ A part a blueprint placed before the playthrough unlocked the tech it comes from
 _Avoid_: Ghost part, placeholder, locked part
 
 **Hand**:
-What holds the one part the player has taken from the inventory to place on the workbench, until they place it or put it back. The copy in hand still counts in the inventory: only placing it takes it out.
+What holds the one part the player has taken from the inventory, or from the **Parts list**, to place on the workbench, until they place it or put it back. The copy in hand still counts in the inventory: only placing it takes it out.
 _Avoid_: Cursor, clipboard, picked part, selection
+
+**Parts list**:
+What the player takes parts from when none of the playthrough's mods brings a **Game mode**: every part of the mods in use, with no count and no price. The program shows it itself. In a **Career** the **Inventory** takes its place.
+_Avoid_: Inventory, palette, catalogue, toolbox
 
 **Placement preview**:
 The part in the player's hand, or a placed part they are dragging to move it, shown on the workbench where it would land if they let go now, and marked when it cannot go there. It is not part of the build, and is seen only while the pointer is over the workbench.
