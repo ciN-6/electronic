@@ -7,9 +7,11 @@ namespace Electronic.Allocation.Tests;
 public sealed class NopBuildAllocationTests
 {
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void The_hard_wired_NOP_with_its_three_LEDs(bool at1MHz)
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    // A playthrough with a file, in the two minutes between two saves.
+    [InlineData(false, true)]
+    public void The_hard_wired_NOP_with_its_three_LEDs(bool at1MHz, bool saved)
     {
         // Run twice: the first time pays for what the runtime makes once.
         Allocated();
@@ -19,7 +21,7 @@ public sealed class NopBuildAllocationTests
         long Allocated()
         {
             var clock = at1MHz ? FastClock.Copy : NopBuild.ClockModule;
-            var run = new NopRun(clock);
+            var run = saved ? NopRun.Saved() : new NopRun(clock);
             if (!at1MHz)
                 run.Set("clock", 0, 8);
             run.Switch(on: true);
