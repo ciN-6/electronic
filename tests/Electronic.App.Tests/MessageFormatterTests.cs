@@ -29,6 +29,12 @@ public sealed class MessageFormatterTests
     }
 
     [Theory]
+    [InlineData("part.lcd-8x1", "lcd-8x1")]
+    [InlineData("tech.lcd", "tech.lcd")]
+    public void A_part_whose_mod_is_gone_with_its_name_is_said_by_its_id(string key, string said) =>
+        Assert.Equal(said, Format("{part}", MessageArgument.Key("part", key)));
+
+    [Theory]
     [InlineData("", "Lost.")]
     [InlineData("a", "Lost. Missing: a.")]
     public void A_conditional_text_is_said_only_when_its_argument_is_not_empty(string missing, string expected)

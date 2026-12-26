@@ -36,7 +36,8 @@ internal sealed class DrawnPart(DrawingFailed failed)
 }
 
 /// <summary>
-/// Draws a build: each part, its burn mark if it burnt out and its pins' names once legible, then the wires.
+/// Draws a build: each part, its burn mark if it burnt out and its pins' names once legible, then the wires. A ghost
+/// part or wire is drawn as such.
 /// </summary>
 /// <remarks>Brought over from BuildPainter.cs in V1 (6502-builder, c25b817).</remarks>
 internal sealed class BuildPainter(DrawingFailed failed)
@@ -49,6 +50,12 @@ internal sealed class BuildPainter(DrawingFailed failed)
         var threw = false;
         foreach (var part in layout.Parts)
         {
+            if (part.Part.Ghost is not null)
+            {
+                GhostPainter.Part(workbench, part.Data, part.Origin, part.Pins);
+                continue;
+            }
+
             threw |= _parts.Draw(workbench, part.Data, part.Part.Grade, part.Origin, part.Pins, part.Controls);
             if (part.Part.IsBurntOut)
                 BurnOutPainter.DrawMark(workbench, part.Bounds);
@@ -56,7 +63,12 @@ internal sealed class BuildPainter(DrawingFailed failed)
         }
 
         foreach (var wire in layout.Wires)
-            PackagePainter.Wire(workbench, wire.Curve, wire.Wire.Id);
+        {
+            if (wire.Wire.Ghost is null)
+                PackagePainter.Wire(workbench, wire.Curve, wire.Wire.Id);
+            else
+                GhostPainter.Wire(workbench, wire.Curve);
+        }
 
         return threw;
     }

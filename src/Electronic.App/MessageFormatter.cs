@@ -19,9 +19,11 @@ internal sealed class MessageFormatter(IReadOnlyDictionary<string, string> texts
         if (texts.TryGetValue(message.Key, out var text))
             return Fill(text, arguments);
 
-        // Without a text, what the message carries is all there is to tell.
+        // Without a text, what the message carries is all there is to tell. A part whose mod is gone went with its name:
+        // its id is what is left.
+        const string part = "part.";
         return arguments.Count == 0
-            ? message.Key
+            ? message.Key.StartsWith(part, StringComparison.Ordinal) ? message.Key[part.Length..] : message.Key
             : $"{message.Key} ({string.Join("; ", arguments.Select(a => $"{a.Key}: {a.Value}"))})";
     }
 
