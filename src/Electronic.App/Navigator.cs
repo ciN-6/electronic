@@ -33,7 +33,7 @@ internal sealed class Navigator : IDisposable
     private MessageFormatter? _mods;
 
     // The playthrough open, if one is.
-    private Game? _game;
+    private Playing? _playing;
     private long _leaves;
 
     /// <param name="logic">Makes the logic of a playthrough, which writes it with the second argument.</param>
@@ -71,7 +71,7 @@ internal sealed class Navigator : IDisposable
     {
         _window.Closing -= OnClosing;
         Dispatcher.UIThread.UnhandledException -= OnFault;
-        CloseGame();
+        ClosePlaythrough();
     }
 
     public void Log(string line)
@@ -88,9 +88,9 @@ internal sealed class Navigator : IDisposable
     }
 
     private void ShowMenu() => _window.ShowScreen(new MainMenuView(
-        ModCatalog.Read(_options), _saves, _program, id => Open(id), NewGame, _window.Close));
+        ModCatalog.Read(_options), _saves, _program, id => Open(id), NewPlaythrough, _window.Close));
 
-    private void NewGame(string name, IReadOnlySet<string> mods, string? mode)
+    private void NewPlaythrough(string name, IReadOnlySet<string> mods, string? mode)
     {
         if (_opener.Create(name, mods, mode, out var id) is { } refusal)
         {
@@ -98,7 +98,7 @@ internal sealed class Navigator : IDisposable
             return;
         }
 
-        // Made, it is one of the saved games whatever opening it comes to: the page that made it is out of date.
+        // Made, it is one of the saved playthroughs whatever opening it comes to: the page that made it is out of date.
         ShowMenu();
         Open(id!);
     }
@@ -138,9 +138,9 @@ internal sealed class Navigator : IDisposable
         var formatter = _mods!;
         var logic = _logic(opened.Playthrough, opened.File.Write);
         // Before the view: should it fail, the playthrough is closed with the rest.
-        var game = _game = new(logic, opened.File, formatter);
+        var playing = _playing = new(logic, opened.File, formatter);
         var view = new PlaythroughView(logic, opened.Playthrough, formatter, _time, Log, () => Leave(quit: false), Hear);
-        game.View = view;
+        playing.View = view;
         _window.ShowScreen(view);
 
         var build = opened.Playthrough.Build;
@@ -156,48 +156,48 @@ internal sealed class Navigator : IDisposable
 
     private void Leave(bool quit, bool save = true)
     {
-        var game = _game!;
+        var playing = _playing!;
         // Already leaving: a request to close the window then closes it once left.
-        if (game.Leaving is { } under)
+        if (playing.Leaving is { } under)
         {
-            game.Leaving = under with { Quit = under.Quit || quit };
+            playing.Leaving = under with { Quit = under.Quit || quit };
             return;
         }
 
-        game.Leaving = new(++_leaves, quit);
-        game.Logic.Send(new Leave(_leaves, save));
+        playing.Leaving = new(++_leaves, quit);
+        playing.Logic.Send(new Leave(_leaves, save));
     }
 
     private void Hear(LogicEvent logicEvent)
     {
-        if (_game is not { } game)
+        if (_playing is not { } playing)
             return;
 
         switch (logicEvent)
         {
-            case PlaythroughLeft when game.Leaving is { } leaving:
-                CloseGame();
+            case PlaythroughLeft when playing.Leaving is { } leaving:
+                ClosePlaythrough();
                 if (leaving.Quit)
                     _window.Close();
                 else
                     ShowMenu();
                 break;
-            case SaveRefused refused when game.Leaving is { } leaving && refused.Number == leaving.Number:
-                game.Leaving = null;
-                Log(game.Formatter.Format(refused.Reason));
+            case SaveRefused refused when playing.Leaving is { } leaving && refused.Number == leaving.Number:
+                playing.Leaving = null;
+                Log(playing.Formatter.Format(refused.Reason));
                 _window.Ask(
-                    game.Formatter.Format(refused.Reason),
+                    playing.Formatter.Format(refused.Reason),
                     new(Text("app.stay")),
                     new(Text("app.leave-without-saving"), () => Leave(leaving.Quit, save: false)));
                 break;
             case SaveRefused refused:
-                Log(game.Formatter.Format(refused.Reason));
-                game.View!.Notify(refused.Reason);
+                Log(playing.Formatter.Format(refused.Reason));
+                playing.View!.Notify(refused.Reason);
                 break;
             case LogicFailed failed:
-                var reason = game.Formatter.Format(failed.Reason);
+                var reason = playing.Formatter.Format(failed.Reason);
                 Log(reason);
-                CloseGame();
+                ClosePlaythrough();
                 ShowMenu();
                 Say(reason);
                 break;
@@ -206,7 +206,7 @@ internal sealed class Navigator : IDisposable
 
     private void OnClosing(object? sender, WindowClosingEventArgs e)
     {
-        if (_game is null)
+        if (_playing is null)
             return;
 
         e.Cancel = true;
@@ -220,27 +220,27 @@ internal sealed class Navigator : IDisposable
     {
         e.Handled = true;
         Log(e.Exception.ToString());
-        var playing = _game is not null;
-        CloseGame();
+        var wasPlaying = _playing is not null;
+        ClosePlaythrough();
         ShowMenu();
         Say(_program.Format(new(
-            playing ? "app.game-failed" : "app.failed", MessageArgument.Raw("file", _folders.LogFile))));
+            wasPlaying ? "app.game-failed" : "app.failed", MessageArgument.Raw("file", _folders.LogFile))));
     }
 
     /// <summary>The logic stops before the file it writes is let go.</summary>
-    private void CloseGame()
+    private void ClosePlaythrough()
     {
-        if (_game is not { } game)
+        if (_playing is not { } playing)
             return;
 
-        _game = null;
+        _playing = null;
         try
         {
-            (game.Logic as IDisposable)?.Dispose();
+            (playing.Logic as IDisposable)?.Dispose();
         }
         finally
         {
-            game.File.Dispose();
+            playing.File.Dispose();
         }
     }
 
@@ -248,7 +248,7 @@ internal sealed class Navigator : IDisposable
 
     private string Text(string key) => _program.Format(new(key));
 
-    private sealed class Game(ILogicChannels logic, OpenPlaythrough file, MessageFormatter formatter)
+    private sealed class Playing(ILogicChannels logic, OpenPlaythrough file, MessageFormatter formatter)
     {
         public ILogicChannels Logic { get; } = logic;
 

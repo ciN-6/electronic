@@ -16,7 +16,7 @@ public sealed class MainMenuViewTests : IDisposable
     private Menu Open() => new(_folders);
 
     [AvaloniaFact]
-    public void The_menu_offers_a_new_game_the_saved_games_the_mods_and_to_quit()
+    public void The_menu_offers_a_new_playthrough_the_saved_games_the_mods_and_to_quit()
     {
         var menu = Open();
 
@@ -69,7 +69,7 @@ public sealed class MainMenuViewTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void A_new_game_proposes_the_first_free_name_and_Enter_starts_it()
+    public void A_new_playthrough_proposes_the_first_free_name_and_Enter_starts_it()
     {
         _folders.Save("Game 1");
         _folders.Save("Game 3");
@@ -182,7 +182,7 @@ public sealed class MainMenuViewTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void With_no_mod_installed_the_pages_say_so_and_a_game_can_still_start()
+    public void With_no_mod_installed_the_pages_say_so_and_a_playthrough_can_still_start()
     {
         var menu = Open();
 
@@ -198,7 +198,7 @@ public sealed class MainMenuViewTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Without_a_saved_game_the_page_says_so()
+    public void Without_a_saved_playthrough_the_page_says_so()
     {
         var menu = Open();
 
@@ -209,7 +209,7 @@ public sealed class MainMenuViewTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void A_saved_game_shows_its_name_and_local_date_and_opens_with_Enter()
+    public void A_saved_playthrough_shows_its_name_and_local_date_and_opens_with_Enter()
     {
         var id = _folders.Save("NOP counter");
         var menu = Open();
@@ -253,7 +253,7 @@ public sealed class MainMenuViewTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void A_game_that_cannot_open_is_shown_disabled_with_its_reason()
+    public void A_playthrough_that_cannot_open_is_shown_disabled_with_its_reason()
     {
         _folders.Write("data/saves/playthrough-1.json", "not a save");
         var menu = Open();
@@ -267,7 +267,7 @@ public sealed class MainMenuViewTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void A_game_is_renamed_in_place_with_Enter_and_Escape_leaves_it_as_it_was()
+    public void A_playthrough_is_renamed_in_place_with_Enter_and_Escape_leaves_it_as_it_was()
     {
         var id = _folders.Save("Old");
         var menu = Open();

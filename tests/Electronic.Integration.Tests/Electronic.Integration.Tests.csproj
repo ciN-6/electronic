@@ -15,8 +15,8 @@
     <ProjectReference Include="../../src/Electronic.Host/Electronic.Host.csproj" />
     <ProjectReference Include="../../modding/Electronic.Contract/Electronic.Contract.csproj" />
     <ProjectReference Include="../../modding/Electronic.Contract.Panels/Electronic.Contract.Panels.csproj" />
-    <!-- Built first, with its mods: the tests read its output, and how it starts again. -->
-    <ProjectReference Include="../../src/Electronic.App/Electronic.App.csproj" />
+    <!-- Only so that the program, which installs its mods, is built first: the tests read its output. -->
+    <ProjectReference Include="../../src/Electronic.App/Electronic.App.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
   <ItemGroup>

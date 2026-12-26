@@ -1,6 +1,4 @@
-using Electronic.App;
-
-namespace Electronic.Integration.Tests;
+namespace Electronic.App.Tests;
 
 /// <summary>How the program starts again, to open a playthrough with other mods than those it loaded.</summary>
 public sealed class RestartTests

@@ -6,7 +6,7 @@ namespace Electronic.Host.Tests;
 /// <summary>Opening a playthrough: what it asks, what it refuses, and the mods it loads.</summary>
 public sealed class PlaythroughOpenerTests : IDisposable
 {
-    private readonly GameFolder _folder = new();
+    private readonly PlaythroughFolder _folder = new();
 
     public PlaythroughOpenerTests() => _folder.Base();
 
@@ -165,7 +165,7 @@ public sealed class PlaythroughOpenerTests : IDisposable
         Assert.Equal(["faulty"], then.Mods.Select(mod => mod.Id));
         Free(id);
 
-        using var game = new Game(Assert.IsType<PlaythroughOpened>(_folder.Opener.Open(id, then.Accepting)));
+        using var played = new PlayedPlaythrough(Assert.IsType<PlaythroughOpened>(_folder.Opener.Open(id, then.Accepting)));
     }
 
     [Fact]
@@ -189,12 +189,12 @@ public sealed class PlaythroughOpenerTests : IDisposable
     {
         var first = _folder.Create("base");
         var second = _folder.Create("base");
-        var game = _folder.Open(first);
-        game.Leave();
+        var played = _folder.Open(first);
+        played.Leave();
 
         using var again = _folder.Open(second);
 
-        Assert.Same(game.Opened.Mods, again.Opened.Mods);
+        Assert.Same(played.Opened.Mods, again.Opened.Mods);
     }
 
     [Fact]
@@ -214,8 +214,8 @@ public sealed class PlaythroughOpenerTests : IDisposable
         _folder.Open(id).Leave();
         File.WriteAllText(_folder.File(id), "cut");
 
-        using var game = _folder.Open(id);
+        using var played = _folder.Open(id);
 
-        Assert.True(game.Opened.File.FromBackup);
+        Assert.True(played.Opened.File.FromBackup);
     }
 }

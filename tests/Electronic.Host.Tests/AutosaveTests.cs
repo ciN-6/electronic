@@ -7,7 +7,7 @@ namespace Electronic.Host.Tests;
 /// <summary>When the logic saves, and what a disk that refuses leaves.</summary>
 public sealed class AutosaveTests : IDisposable
 {
-    private readonly GameFolder _folder = new();
+    private readonly PlaythroughFolder _folder = new();
     private readonly List<PlaythroughSave> _written = [];
     private readonly LogicDriver _logic;
     private readonly PlaythroughOpened _opened;

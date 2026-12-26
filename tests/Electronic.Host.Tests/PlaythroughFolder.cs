@@ -9,11 +9,11 @@ using Electronic.Tests;
 namespace Electronic.Host.Tests;
 
 /// <summary>Test mods and the saves of a player, opened as the program opens them.</summary>
-internal sealed class GameFolder : IDisposable
+internal sealed class PlaythroughFolder : IDisposable
 {
     private readonly TemporaryFolder _saves = new("saves-");
 
-    public GameFolder()
+    public PlaythroughFolder()
     {
         Saves = new(_saves.Path, new HandClock());
         Opener = NewProcess();
@@ -80,7 +80,7 @@ internal sealed class GameFolder : IDisposable
         return id!;
     }
 
-    public Game Open(string id, params string[] accepted) =>
+    public PlayedPlaythrough Open(string id, params string[] accepted) =>
         new(Assert.IsType<PlaythroughOpened>(Opener.Open(id, accepted.ToHashSet())));
 
     public string File(string id) => Path.Combine(_saves.Path, id + ".json");
@@ -103,9 +103,9 @@ internal sealed class GameFolder : IDisposable
 }
 
 /// <summary>A playthrough open, its logic run by hand and saving to its file.</summary>
-internal sealed class Game : IDisposable
+internal sealed class PlayedPlaythrough : IDisposable
 {
-    public Game(PlaythroughOpened opened)
+    public PlayedPlaythrough(PlaythroughOpened opened)
     {
         Opened = opened;
         Logic = new(opened.Playthrough, opened.File.Write);

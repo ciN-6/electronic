@@ -25,8 +25,8 @@ internal sealed partial class MainMenuView : UserControl, IScreen
     private enum Page
     {
         Main,
-        NewGame,
-        SavedGames,
+        NewPlaythrough,
+        SavedPlaythroughs,
         Mods,
     }
 
@@ -48,17 +48,17 @@ internal sealed partial class MainMenuView : UserControl, IScreen
     private Page _page;
     private Item? _selected;
 
-    // What the player chose for the new game.
+    // What the player chose for the new playthrough.
     private readonly HashSet<string> _ticked = new(StringComparer.Ordinal);
     private string _proposed = "";
     private string _name = "";
     private string? _mode;
 
-    /// <summary>The id of the game being renamed, if one is.</summary>
+    /// <summary>The id of the playthrough being renamed, if one is.</summary>
     private string? _renaming;
 
-    /// <param name="open">Opens a saved game, by its id.</param>
-    /// <param name="start">Starts a new game: its name, the ids of its mods, its game mode or null when they bring none.</param>
+    /// <param name="open">Opens a saved playthrough, by its id.</param>
+    /// <param name="start">Starts a new playthrough: its name, the ids of its mods, its game mode or null when they bring none.</param>
     public MainMenuView(
         ModCatalog catalog, SaveFolder saves, MessageFormatter formatter, Action<string> open,
         Action<string, IReadOnlySet<string>, string?> start, Action quit)
@@ -126,13 +126,13 @@ internal sealed partial class MainMenuView : UserControl, IScreen
             case Page.Main:
                 MainPage();
                 break;
-            case Page.NewGame:
+            case Page.NewPlaythrough:
                 Heading.Text = Say("menu.new-game");
-                NewGamePage();
+                NewPlaythroughPage();
                 break;
-            case Page.SavedGames:
+            case Page.SavedPlaythroughs:
                 Heading.Text = Say("menu.saved-games");
-                SavedGamesPage();
+                SavedPlaythroughsPage();
                 break;
             case Page.Mods:
                 Heading.Text = Say("menu.mods");
@@ -152,25 +152,25 @@ internal sealed partial class MainMenuView : UserControl, IScreen
         if (_renaming is { } renamed)
         {
             _renaming = null;
-            Show(Page.SavedGames, "rename-" + renamed);
+            Show(Page.SavedPlaythroughs, "rename-" + renamed);
             return;
         }
 
         if (_page == Page.Main)
             return;
 
-        Show(Page.Main, _page switch { Page.NewGame => "new-game", Page.SavedGames => "saved-games", _ => "mods" });
+        Show(Page.Main, _page switch { Page.NewPlaythrough => "new-game", Page.SavedPlaythroughs => "saved-games", _ => "mods" });
     }
 
     private void MainPage()
     {
-        AddRow(Body, "new-game", Say("menu.new-game"), NewGame);
-        AddRow(Body, "saved-games", Say("menu.saved-games"), () => Show(Page.SavedGames));
+        AddRow(Body, "new-game", Say("menu.new-game"), NewPlaythrough);
+        AddRow(Body, "saved-games", Say("menu.saved-games"), () => Show(Page.SavedPlaythroughs));
         AddRow(Body, "mods", Say("menu.mods"), () => Show(Page.Mods));
         AddRow(Body, "quit", Say("menu.quit"), _quit);
     }
 
-    private void NewGame()
+    private void NewPlaythrough()
     {
         _proposed = FreeName();
         _name = _proposed;
@@ -178,12 +178,12 @@ internal sealed partial class MainMenuView : UserControl, IScreen
         _ticked.Clear();
         _ticked.UnionWith(_catalog.WithDependencies(
             _catalog.Mods.Where(mod => mod.Shipped && mod.Refusal is null).Select(mod => mod.Id)));
-        Show(Page.NewGame);
+        Show(Page.NewPlaythrough);
     }
 
     private string FreeName()
     {
-        var taken = _saves.List().Select(game => game.Name).ToHashSet(StringComparer.Ordinal);
+        var taken = _saves.List().Select(playthrough => playthrough.Name).ToHashSet(StringComparer.Ordinal);
         for (var number = 1; ; number++)
         {
             var name = _formatter.Format(new("menu.game-name", MessageArgument.Number("number", number)));
@@ -192,7 +192,7 @@ internal sealed partial class MainMenuView : UserControl, IScreen
         }
     }
 
-    private void NewGamePage()
+    private void NewPlaythroughPage()
     {
         Body.Children.Add(Section(Say("menu.name")));
         var name = Box("name", _name);
@@ -219,7 +219,7 @@ internal sealed partial class MainMenuView : UserControl, IScreen
                 var row = AddRow(Body, "mode-" + mode.Id, Text(mode.Name ?? mode.Id), () =>
                 {
                     _mode = mode.Id;
-                    Show(Page.NewGame, "mode-" + mode.Id);
+                    Show(Page.NewPlaythrough, "mode-" + mode.Id);
                 }, mark: Box(radio: true));
                 row.Classes.Set("ticked", mode.Id == chosen);
             }
@@ -234,7 +234,7 @@ internal sealed partial class MainMenuView : UserControl, IScreen
             _ticked.ExceptWith(_catalog.WithDependents([id]));
         else
             _ticked.UnionWith(_catalog.WithDependencies([id]));
-        Show(Page.NewGame, "mod-" + id);
+        Show(Page.NewPlaythrough, "mod-" + id);
     }
 
     /// <summary>The one chosen while its mod is ticked, else the first; null when the mods bring none.</summary>
@@ -246,53 +246,53 @@ internal sealed partial class MainMenuView : UserControl, IScreen
         _ticked.ToHashSet(StringComparer.Ordinal),
         Mode(_catalog.Modes(_ticked)));
 
-    private void SavedGamesPage()
+    private void SavedPlaythroughsPage()
     {
-        var games = _saves.List();
-        if (games.Count == 0)
+        var playthroughs = _saves.List();
+        if (playthroughs.Count == 0)
         {
             Body.Children.Add(Sentence(Say("menu.no-saved-game")));
             return;
         }
 
         var modes = _catalog.Modes(_catalog.Mods.Select(mod => mod.Id).ToHashSet(StringComparer.Ordinal));
-        foreach (var game in games)
+        foreach (var playthrough in playthroughs)
         {
-            if (game.Status != SaveStatus.Ready)
+            if (playthrough.Status != SaveStatus.Ready)
             {
-                var lines = new StackPanel { Spacing = 2, Children = { Text(game.Id), Reason(game.Refusal!) } };
-                AddRow(Body, "save-" + game.Id, lines, () => { }, enabled: false);
+                var lines = new StackPanel { Spacing = 2, Children = { Text(playthrough.Id), Reason(playthrough.Refusal!) } };
+                AddRow(Body, "save-" + playthrough.Id, lines, () => { }, enabled: false);
                 continue;
             }
 
-            if (game.Id == _renaming)
+            if (playthrough.Id == _renaming)
             {
-                var box = Box("rename-box", game.Name!);
+                var box = Box("rename-box", playthrough.Name!);
                 Body.Children.Add(box);
-                _lines.Add([new(box, () => Rename(game.Id, box.Text))]);
+                _lines.Add([new(box, () => Rename(playthrough.Id, box.Text))]);
                 continue;
             }
 
             var columns = new Grid { ColumnDefinitions = new("*,Auto,Auto"), ColumnSpacing = 24 };
             var mode = modes.Count <= 1 ? ""
-                : game.Mode is not { } saved ? Say("menu.no-game-mode")
+                : playthrough.Mode is not { } saved ? Say("menu.no-game-mode")
                 : modes.FirstOrDefault(each => each.Id == saved.Id)?.Name ?? saved.Id;
-            var date = game.SavedAt!.Value.ToLocalTime().ToString(DateFormat, CultureInfo.InvariantCulture);
-            var name = Text(game.Name!);
+            var date = playthrough.SavedAt!.Value.ToLocalTime().ToString(DateFormat, CultureInfo.InvariantCulture);
+            var name = Text(playthrough.Name!);
             name.TextTrimming = TextTrimming.CharacterEllipsis;
             columns.Children.Add(name);
             columns.Children.Add(Quiet(mode, column: 1));
             columns.Children.Add(Quiet(date, column: 2));
 
-            void Open() => _open(game.Id);
+            void Open() => _open(playthrough.Id);
             void StartRename()
             {
-                _renaming = game.Id;
-                Show(Page.SavedGames, "rename-box");
+                _renaming = playthrough.Id;
+                Show(Page.SavedPlaythroughs, "rename-box");
             }
 
-            var open = Row("save-" + game.Id, columns, Open);
-            var rename = Row("rename-" + game.Id, Text(Say("menu.rename")), StartRename);
+            var open = Row("save-" + playthrough.Id, columns, Open);
+            var rename = Row("rename-" + playthrough.Id, Text(Say("menu.rename")), StartRename);
             var line = new Grid { ColumnDefinitions = new("*,Auto"), ColumnSpacing = 8 };
             Grid.SetColumn(rename, 1);
             line.Children.Add(open);
@@ -306,7 +306,7 @@ internal sealed partial class MainMenuView : UserControl, IScreen
     {
         _renaming = null;
         var refusal = string.IsNullOrWhiteSpace(name) ? null : _saves.Rename(id, name.Trim());
-        Show(Page.SavedGames, "save-" + id);
+        Show(Page.SavedPlaythroughs, "save-" + id);
         if (refusal is not null)
         {
             RefusalText.Text = _formatter.Format(refusal);

@@ -45,10 +45,10 @@ public sealed class NavigatorTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void A_new_game_wired_then_left_opens_again_as_it_was_with_the_power_off()
+    public void A_new_playthrough_wired_then_left_opens_again_as_it_was_with_the_power_off()
     {
         using var run = Start();
-        run.NewGame("My first LED");
+        run.NewPlaythrough("My first LED");
         Assert.True(run.Playing);
         SmallBuild.Wire(run);
         run.Press("PowerSwitch");
@@ -71,7 +71,7 @@ public sealed class NavigatorTests : IDisposable
     public void Closing_the_window_saves_and_another_start_opens_the_same_build()
     {
         using var run = Start();
-        run.NewGame();
+        run.NewPlaythrough();
         SmallBuild.Wire(run);
         var built = SmallBuild.Describe(run.Ui.Build);
 
@@ -94,7 +94,7 @@ public sealed class NavigatorTests : IDisposable
     public void Closing_while_minimised_saves_and_closes_or_shows_the_question(bool refused)
     {
         using var run = Start();
-        run.NewGame();
+        run.NewPlaythrough();
         if (refused)
             BreakDisk(First);
         run.Window.WindowState = WindowState.Minimized;
@@ -114,7 +114,7 @@ public sealed class NavigatorTests : IDisposable
     {
         using (var run = Start())
         {
-            run.NewGame();
+            run.NewPlaythrough();
             run.Leave();
         }
 
@@ -127,7 +127,7 @@ public sealed class NavigatorTests : IDisposable
     public void A_playthrough_open_elsewhere_is_said()
     {
         using var run = Start();
-        run.NewGame();
+        run.NewPlaythrough();
         run.Leave();
         Assert.Null(_player.Saves.Open(First, out var held));
 
@@ -144,7 +144,7 @@ public sealed class NavigatorTests : IDisposable
     public void The_copy_saved_before_opens_when_the_file_cannot_be_read_and_its_time_is_said()
     {
         using var run = Start();
-        run.NewGame();
+        run.NewPlaythrough();
         run.Leave();
         File.WriteAllText(Path.Combine(_player.Folders.Saves, First + ".json"), "cut");
 
@@ -158,12 +158,12 @@ public sealed class NavigatorTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void A_missing_mod_is_named_and_Cancel_leaves_the_game_closed()
+    public void A_missing_mod_is_named_and_Cancel_leaves_the_playthrough_closed()
     {
         _player.CheapParts();
         using (var run = Start())
         {
-            run.NewGame("My first LED", "mod-cheap-parts");
+            run.NewPlaythrough("My first LED", "mod-cheap-parts");
             SmallBuild.Wire(run);
             run.Leave();
         }
@@ -192,7 +192,7 @@ public sealed class NavigatorTests : IDisposable
         IReadOnlyList<string> built;
         using (var run = Start())
         {
-            run.NewGame("My first LED", "mod-cheap-parts");
+            run.NewPlaythrough("My first LED", "mod-cheap-parts");
             SmallBuild.Wire(run);
             built = SmallBuild.Describe(run.Ui.Build);
             run.Leave();
@@ -232,7 +232,7 @@ public sealed class NavigatorTests : IDisposable
         _player.Display();
         using (var run = Start())
         {
-            run.NewGame(null, "mod-display");
+            run.NewPlaythrough(null, "mod-display");
             Assert.True(run.Playing, run.Message);
             run.Ui.Take("lcd-8x1");
             run.Ui.Click(new PaintPoint(2000, 2000));
@@ -284,7 +284,7 @@ public sealed class NavigatorTests : IDisposable
         _player.Display();
         using (var run = Start())
         {
-            run.NewGame("My first LED", "mod-cheap-parts", "mod-display");
+            run.NewPlaythrough("My first LED", "mod-cheap-parts", "mod-display");
             SmallBuild.Wire(run);
             var ui = run.Ui;
             ui.Take("lcd-8x1");
@@ -322,12 +322,12 @@ public sealed class NavigatorTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Without_the_mod_of_its_mode_a_game_does_not_open()
+    public void Without_the_mod_of_its_mode_a_playthrough_does_not_open()
     {
         _player.Strict();
         using (var run = Start())
         {
-            run.NewGame(null, "mod-sandbox", "mod-rules");
+            run.NewPlaythrough(null, "mod-sandbox", "mod-rules");
             run.Leave();
         }
 
@@ -348,9 +348,9 @@ public sealed class NavigatorTests : IDisposable
         _player.Display();
         using (var before = Start())
         {
-            before.NewGame();
+            before.NewPlaythrough();
             before.Leave();
-            before.NewGame(null, "mod-display");
+            before.NewPlaythrough(null, "mod-display");
             Assert.Equal(Second, Assert.Single(before.Restarts).Id);
             Assert.True(before.Closed);
         }
@@ -362,7 +362,7 @@ public sealed class NavigatorTests : IDisposable
         run.OpenSaved(First);
         Assert.Empty(run.Restarts);
         run.Leave();
-        run.NewGame(null, "mod-cheap-parts");
+        run.NewPlaythrough(null, "mod-cheap-parts");
 
         var restart = Assert.Single(run.Restarts);
         Assert.Equal("playthrough-3", restart.Id);
@@ -377,14 +377,14 @@ public sealed class NavigatorTests : IDisposable
         _player.Display();
         using (var before = Start())
         {
-            before.NewGame(null, "mod-display");
+            before.NewPlaythrough(null, "mod-display");
             before.Leave();
         }
 
         _player.Remove("display");
         _player.CheapParts();
         using var run = Start();
-        run.NewGame(null, "mod-cheap-parts");
+        run.NewPlaythrough(null, "mod-cheap-parts");
         run.Leave();
         run.OpenSaved(First);
         run.Press("OtherChoice");
@@ -394,10 +394,10 @@ public sealed class NavigatorTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void A_save_refused_while_playing_is_a_notice_and_the_game_goes_on()
+    public void A_save_refused_while_playing_is_a_notice_and_the_playthrough_goes_on()
     {
         using var run = Start();
-        run.NewGame();
+        run.NewPlaythrough();
         BreakDisk(First);
 
         run.Advance(Electronic.Host.Logic.LogicLoop.SaveEvery);
@@ -412,7 +412,7 @@ public sealed class NavigatorTests : IDisposable
     public void A_save_refused_while_leaving_lets_stay_or_leave_without_saving(bool closing)
     {
         using var run = Start();
-        run.NewGame();
+        run.NewPlaythrough();
         BreakDisk(First);
         var file = _player.File(First);
         void Leave()
@@ -444,7 +444,7 @@ public sealed class NavigatorTests : IDisposable
     {
         _player.Strict();
         using var run = Start();
-        run.NewGame(null, "mod-sandbox", "mod-rules");
+        run.NewPlaythrough(null, "mod-sandbox", "mod-rules");
         var file = _player.File(First);
 
         run.Ui.Take("breadboard");
@@ -463,10 +463,10 @@ public sealed class NavigatorTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void A_fault_of_the_window_closes_the_game_without_saving_and_is_logged()
+    public void A_fault_of_the_window_closes_the_playthrough_without_saving_and_is_logged()
     {
         using var run = Start();
-        run.NewGame();
+        run.NewPlaythrough();
         var file = _player.File(First);
 
         Dispatcher.UIThread.Post(() => throw new InvalidOperationException("boom"));
@@ -484,7 +484,7 @@ public sealed class NavigatorTests : IDisposable
     public void The_log_holds_the_report_of_the_mods_loaded()
     {
         using var run = Start();
-        run.NewGame();
+        run.NewPlaythrough();
 
         Assert.Contains("core 0.1.0 — Core (shipped)", _player.Log);
     }

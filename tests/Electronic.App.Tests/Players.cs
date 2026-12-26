@@ -185,8 +185,8 @@ internal sealed class Run : IDisposable
         Ui.Settle();
     }
 
-    /// <summary>A new game, by the menu; <paramref name="ticks"/> are the rows clicked on its page.</summary>
-    public void NewGame(string? name = null, params string[] ticks)
+    /// <summary>A new playthrough, by the menu; <paramref name="ticks"/> are the rows clicked on its page.</summary>
+    public void NewPlaythrough(string? name = null, params string[] ticks)
     {
         Press("new-game");
         if (name is not null)

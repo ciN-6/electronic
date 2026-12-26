@@ -8,7 +8,7 @@ namespace Electronic.Host.Tests;
 /// <summary>A part placed that the mods no longer know as it was placed (CONTEXT.md, Ghost part).</summary>
 public sealed class GhostTests : IDisposable
 {
-    private readonly GameFolder _folder = new();
+    private readonly PlaythroughFolder _folder = new();
 
     public GhostTests() => _folder.Base();
 
@@ -26,12 +26,12 @@ public sealed class GhostTests : IDisposable
     private string Saved(params string[] mods)
     {
         var id = _folder.Create(mods);
-        var game = _folder.Open(id);
-        game.Place("board");
-        game.Place("resistor", new(1, 1, "a1"), new(2, 1, "a3"));
-        game.Place("cell");
-        game.Do(n => TestParts.Wire(n, TestParts.Hole(1, "b1"), TestParts.Hole(1, "b3")));
-        game.Leave();
+        var played = _folder.Open(id);
+        played.Place("board");
+        played.Place("resistor", new(1, 1, "a1"), new(2, 1, "a3"));
+        played.Place("cell");
+        played.Do(n => TestParts.Wire(n, TestParts.Hole(1, "b1"), TestParts.Hole(1, "b3")));
+        played.Leave();
         _folder.NewProcess();
         return id;
     }
@@ -51,13 +51,13 @@ public sealed class GhostTests : IDisposable
 
         for (var opening = 0; opening < 2; opening++)
         {
-            var game = _folder.Open(id, "cheap");
-            Assert.Equal(["cheap"], game.Opened.GhostMods.Select(mod => mod.Id));
-            Assert.Equal([false, true, false, false], Ghosts(game.Build));
-            var ghost = game.Build.Parts[1];
+            var played = _folder.Open(id, "cheap");
+            Assert.Equal(["cheap"], played.Opened.GhostMods.Select(mod => mod.Id));
+            Assert.Equal([false, true, false, false], Ghosts(played.Build));
+            var ghost = played.Build.Parts[1];
             Assert.Equal((ghost.Position, 2), (written.Workbenches[0].Parts[1].Position, ghost.Pins.Count));
             Assert.Equal(new TwoLeadPackage(5), ghost.Ghost!.Data.Package);
-            game.Leave();
+            played.Leave();
             _folder.NewProcess();
         }
 
@@ -80,9 +80,9 @@ public sealed class GhostTests : IDisposable
         Cheap();
         _folder.Rewrite(id, save => save with { Mods = [.. save.Mods, new("cheap", "Cheap", "1.0.0", ModUse.Loaded)] });
 
-        var game = _folder.Open(id);
-        Assert.Equal([false, false, false, false], Ghosts(game.Build));
-        game.Leave();
+        var played = _folder.Open(id);
+        Assert.Equal([false, false, false, false], Ghosts(played.Build));
+        played.Leave();
 
         Assert.Equal(["base", "cheap"], _folder.Read(id).Models.Single(model => model.Part == "resistor").Mods);
     }
@@ -93,9 +93,9 @@ public sealed class GhostTests : IDisposable
         var id = Saved("base");
         File.Delete(Path.Combine(_folder.Mods.Folder("base"), "parts", "cell.json"));
 
-        using var game = _folder.Open(id);
+        using var played = _folder.Open(id);
 
-        Assert.Equal([false, false, true, false], Ghosts(game.Build));
+        Assert.Equal([false, false, true, false], Ghosts(played.Build));
     }
 
     [Fact]
@@ -106,21 +106,21 @@ public sealed class GhostTests : IDisposable
             { "package": { "kind": "module", "pins": 2 }, "price": 1, "pins": ["+", "-"], "grades": { "fine": {} } }
             """);
 
-        using var game = _folder.Open(id);
+        using var played = _folder.Open(id);
 
-        Assert.Equal([false, false, true, false], Ghosts(game.Build));
+        Assert.Equal([false, false, true, false], Ghosts(played.Build));
     }
 
     [Fact]
     public void A_part_of_another_shape_is_a_ghost()
     {
         var id = Saved("base");
-        _folder.Part("resistor", GameFolder.Resistor(6));
+        _folder.Part("resistor", PlaythroughFolder.Resistor(6));
 
-        using var game = _folder.Open(id);
+        using var played = _folder.Open(id);
 
-        Assert.Equal([false, true, false, false], Ghosts(game.Build));
-        Assert.Equal(new TwoLeadPackage(5), game.Build.Parts[1].Ghost!.Data.Package);
+        Assert.Equal([false, true, false, false], Ghosts(played.Build));
+        Assert.Equal(new TwoLeadPackage(5), played.Build.Parts[1].Ghost!.Data.Package);
     }
 
     [Fact]
@@ -129,10 +129,10 @@ public sealed class GhostTests : IDisposable
         var id = Saved("base");
         File.Delete(Path.Combine(_folder.Mods.Folder("base"), "parts", "wire.json"));
 
-        using var game = _folder.Open(id);
+        using var played = _folder.Open(id);
 
-        Assert.Equal([false, false, false, true], Ghosts(game.Build));
-        Assert.Equal("build.refused.ghost-parts", game.Refusal(n => new SwitchPower(n, true)));
+        Assert.Equal([false, false, false, true], Ghosts(played.Build));
+        Assert.Equal("build.refused.ghost-parts", played.Refusal(n => new SwitchPower(n, true)));
     }
 
     [Fact]
@@ -140,13 +140,13 @@ public sealed class GhostTests : IDisposable
     {
         var id = Saved("base");
         File.Delete(Path.Combine(_folder.Mods.Folder("base"), "parts", "board.json"));
-        using var game = _folder.Open(id);
-        Assert.Equal([true, false, false, false], Ghosts(game.Build));
+        using var played = _folder.Open(id);
+        Assert.Equal([true, false, false, false], Ghosts(played.Build));
 
-        game.Do(n => new MovePart(n, 1, new(500, 0), []));
+        played.Do(n => new MovePart(n, 1, new(500, 0), []));
 
-        Assert.Equal(new WorkbenchPoint(500, 0), game.Build.Parts[1].Position);
-        Assert.Equal("build.refused.part-not-free", game.Refusal(n => new RemoveItem(n, 1)));
+        Assert.Equal(new WorkbenchPoint(500, 0), played.Build.Parts[1].Position);
+        Assert.Equal("build.refused.part-not-free", played.Refusal(n => new RemoveItem(n, 1)));
     }
 
     [Fact]
@@ -154,12 +154,12 @@ public sealed class GhostTests : IDisposable
     {
         var id = Saved("base");
         File.Delete(Path.Combine(_folder.Mods.Folder("base"), "parts", "cell.json"));
-        using var game = _folder.Open(id);
+        using var played = _folder.Open(id);
 
-        Assert.Equal("build.refused.ghost-parts", game.Refusal(n => new SwitchPower(n, true)));
-        Assert.Null(game.Logic.Slice().Run);
-        game.Do(n => new SwitchPower(n, false), n => new RemoveItem(n, 3), n => new SwitchPower(n, true));
-        Assert.NotNull(game.Logic.Slice().Run);
+        Assert.Equal("build.refused.ghost-parts", played.Refusal(n => new SwitchPower(n, true)));
+        Assert.Null(played.Logic.Slice().Run);
+        played.Do(n => new SwitchPower(n, false), n => new RemoveItem(n, 3), n => new SwitchPower(n, true));
+        Assert.NotNull(played.Logic.Slice().Run);
     }
 
     [Fact]
@@ -173,12 +173,12 @@ public sealed class GhostTests : IDisposable
         {
             Workbenches = [save.Workbenches[0] with { Parts = [save.Workbenches[0].Parts[0] with { Burnt = new(["led"], [], false) }] }],
         });
-        _folder.Part("weak-lamp", GameFolder.Lamp(10, "other"));
+        _folder.Part("weak-lamp", PlaythroughFolder.Lamp(10, "other"));
         _folder.NewProcess();
 
-        using var game = _folder.Open(id);
+        using var played = _folder.Open(id);
 
-        var ghost = Assert.Single(game.Build.Parts);
+        var ghost = Assert.Single(played.Build.Parts);
         Assert.NotNull(ghost.Ghost);
         Assert.True(ghost.IsBurntOut);
     }
@@ -192,15 +192,15 @@ public sealed class GhostTests : IDisposable
         made.Place("switch");
         made.Do(n => new SetControl(n, 1, 0, 3), n => new SetControl(n, 2, 0, 1));
         made.Leave();
-        _folder.Part("dial", GameFolder.Dial(2));
+        _folder.Part("dial", PlaythroughFolder.Dial(2));
         _folder.Part("switch", """{ "package": { "kind": "module", "pins": 2 }, "price": 1, "pins": ["1", "2"] }""");
         _folder.NewProcess();
 
-        using var game = _folder.Open(id);
+        using var played = _folder.Open(id);
 
-        Assert.Equal([1], game.Build.Parts[0].Controls);
-        Assert.Empty(game.Build.Parts[1].Controls);
-        Assert.Null(game.Build.Parts[1].Ghost);
+        Assert.Equal([1], played.Build.Parts[0].Controls);
+        Assert.Empty(played.Build.Parts[1].Controls);
+        Assert.Null(played.Build.Parts[1].Ghost);
     }
 
     [Fact]
@@ -214,9 +214,9 @@ public sealed class GhostTests : IDisposable
         File.Delete(Path.Combine(_folder.Mods.Folder("base"), "parts", "dial.json"));
         _folder.NewProcess();
 
-        var game = _folder.Open(id);
-        Assert.Equal("build.refused.no-such-control", game.Refusal(n => new SetControl(n, 1, 0, 0)));
-        game.Leave();
+        var played = _folder.Open(id);
+        Assert.Equal("build.refused.no-such-control", played.Refusal(n => new SetControl(n, 1, 0, 0)));
+        played.Leave();
 
         Assert.Equal(3, _folder.Read(id).Workbenches[0].Parts[0].Controls["speed"]);
     }

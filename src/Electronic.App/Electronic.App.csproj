@@ -17,7 +17,6 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="Electronic.App.Tests" />
-    <InternalsVisibleTo Include="Electronic.Integration.Tests" />
   </ItemGroup>
 
   <ItemGroup>

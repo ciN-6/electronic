@@ -20,7 +20,7 @@ internal sealed class MenuFolders : IDisposable
 
     public AppFolders Folders => new(At("program"), At("data"));
 
-    public SaveFolder Saves => new(Folders.Saves, new At_(Now));
+    public SaveFolder Saves => new(Folders.Saves, new FixedTime(Now));
 
     public ModCatalog Catalog => ModCatalog.Read(new(Folders.ShippedMods, Folders.PlayerMods)
     {
@@ -71,7 +71,7 @@ internal sealed class MenuFolders : IDisposable
             Write($"{folder}/lang/en.json", "{" + string.Join(",", modes.Select(m => $"\"mode.{m.Id}\": \"{m.Name}\"")) + "}");
     }
 
-    private sealed class At_(DateTimeOffset now) : TimeProvider
+    private sealed class FixedTime(DateTimeOffset now) : TimeProvider
     {
         public override DateTimeOffset GetUtcNow() => now;
     }

@@ -80,7 +80,7 @@ public sealed class ModStateTests : IDisposable
         }
         """;
 
-    private readonly GameFolder _folder = new();
+    private readonly PlaythroughFolder _folder = new();
 
     public ModStateTests()
     {
@@ -210,13 +210,13 @@ public sealed class ModStateTests : IDisposable
         var id = Saved();
         Keep(id, "1.0.0", "throw-write");
         var file = File.ReadAllBytes(_folder.File(id));
-        using var game = _folder.Open(id);
-        game.Place("board");
+        using var played = _folder.Open(id);
+        played.Place("board");
 
-        game.Logic.Send(n => new Leave(n));
-        game.Logic.Wait(TimeSpan.FromMinutes(5));
+        played.Logic.Send(n => new Leave(n));
+        played.Logic.Wait(TimeSpan.FromMinutes(5));
 
-        var events = game.Logic.Events();
+        var events = played.Logic.Events();
         var failed = Assert.Single(events.OfType<LogicFailed>()).Reason;
         Assert.Equal(("logic.state-failed", "keeper"), (failed.Key, failed.Arg("mod")));
         Assert.Empty(events.OfType<PlaythroughLeft>());
@@ -233,12 +233,12 @@ public sealed class ModStateTests : IDisposable
         var id = Saved();
         Keep(id, "1.0.0", text);
         var file = File.ReadAllBytes(_folder.File(id));
-        using var game = _folder.Open(id);
+        using var played = _folder.Open(id);
 
-        game.Logic.Send(n => new Leave(n));
-        game.Logic.RunSlice();
+        played.Logic.Send(n => new Leave(n));
+        played.Logic.RunSlice();
 
-        var failed = Assert.Single(game.Logic.Events().OfType<LogicFailed>()).Reason;
+        var failed = Assert.Single(played.Logic.Events().OfType<LogicFailed>()).Reason;
         Assert.Equal(("logic.state-failed", "keeper"), (failed.Key, failed.Arg("mod")));
         Assert.Equal(file, File.ReadAllBytes(_folder.File(id)));
     }
@@ -292,15 +292,15 @@ public sealed class ModStateTests : IDisposable
     {
         var id = Saved();
         var file = File.ReadAllBytes(_folder.File(id));
-        using var game = _folder.Open(id);
-        game.Place("board");
+        using var played = _folder.Open(id);
+        played.Place("board");
 
-        game.Logic.Send(n => TestParts.Place(n, "switch"));
-        game.Logic.Wait(TimeSpan.FromMinutes(5));
-        game.Logic.Send(n => new Leave(n));
-        game.Logic.RunSlice();
+        played.Logic.Send(n => TestParts.Place(n, "switch"));
+        played.Logic.Wait(TimeSpan.FromMinutes(5));
+        played.Logic.Send(n => new Leave(n));
+        played.Logic.RunSlice();
 
-        var failed = Assert.Single(game.Logic.Events().OfType<LogicFailed>()).Reason;
+        var failed = Assert.Single(played.Logic.Events().OfType<LogicFailed>()).Reason;
         Assert.Equal(("logic.mode-failed", "keeper"), (failed.Key, failed.Arg("mod")));
         Assert.Equal(file, File.ReadAllBytes(_folder.File(id)));
     }
@@ -309,11 +309,11 @@ public sealed class ModStateTests : IDisposable
     public void A_mod_that_asks_is_saved_at_the_end_of_the_slice()
     {
         var id = Saved();
-        using var game = _folder.Open(id);
+        using var played = _folder.Open(id);
 
-        game.Place("board");
+        played.Place("board");
         Assert.Empty(_folder.Read(id).Workbenches[0].Parts);
-        game.Place("cell");
+        played.Place("cell");
 
         Assert.Equal(2, _folder.Read(id).Workbenches[0].Parts.Count);
     }
