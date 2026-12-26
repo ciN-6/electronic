@@ -22,8 +22,7 @@ public sealed class CareerViewTests
 {
     private const int TenHertz = 3;
 
-    // What the parts are, for the places of their pins and holes.
-    private static readonly Lazy<Playthrough> Shipped = new(() => CaptureTests.Shipped().Playthrough);
+    private static Lazy<Playthrough> Shipped => CareerPlayer.Shipped;
 
     [AvaloniaFact]
     public void A_new_Career_has_money_a_Shop_and_an_empty_Inventory_in_place_of_the_Parts_list()
@@ -282,6 +281,8 @@ public sealed class CareerViewTests
             player.Buy($"{bought.Key.PartId}-{bought.Key.Grade}", bought.Count() + (bought.Key.PartId == "led" ? 2 : 0));
         player.Buy("wire-standard", NopBuild.Wires().Count + 5);
 
+        // Between the drawers the whole board is not in sight: one step further.
+        ui.Input(window => window.MouseWheel(ui.OnScreen(new(100, 1800)), new(0, -1)));
         player.Show("inventory");
         foreach (var step in steps)
             player.Place(step);
@@ -358,92 +359,4 @@ public sealed class CareerViewTests
         ((ISolidColorBrush)Application.Current!.Resources[role]!).Color;
 
     private static PaintPoint Hole(string name) => NopViewTests.Hole(Shipped.Value, name);
-
-    /// <summary>A player in a new Career.</summary>
-    private sealed class CareerPlayer : IDisposable
-    {
-        private readonly PlayerData _data = new();
-
-        public CareerPlayer(Action<PlayerData>? mods = null)
-        {
-            mods?.Invoke(_data);
-            Run = new(_data);
-            Run.NewPlaythrough("Career", mods is null ? ["mode-career"] : ["mod-faster-clock", "mode-career"]);
-            Ui.Settle();
-        }
-
-        public Run Run { get; }
-
-        public Ui Ui => Run.Ui;
-
-        /// <summary>The lines the panel first on screen shows, by name.</summary>
-        public IReadOnlyList<string> Lines =>
-            [.. Look<StackPanel>("lines")!.Children.Select(line => line.Name!)];
-
-        public void Dispose()
-        {
-            Run.Dispose();
-            _data.Dispose();
-        }
-
-        public void Reopen()
-        {
-            var id = Path.GetFileNameWithoutExtension(Directory.GetFiles(_data.Folders.Saves, "*.json").Single());
-            Run.Leave();
-            Run.OpenSaved(id);
-            Ui.Settle();
-        }
-
-        public T? Look<T>(string name)
-            where T : Control =>
-            Run.Window.GetVisualDescendants().OfType<T>()
-                .SingleOrDefault(control => control.Name == name && control.IsEffectivelyVisible);
-
-        public bool Sees(string name) => Look<Control>(name) is not null;
-
-        public string Text(string name) => Look<TextBlock>(name)!.Text!;
-
-        public Point Middle(string name)
-        {
-            var control = Look<Control>(name);
-            Assert.True(control is not null, $"{name} is not on screen");
-            control.BringIntoView();
-            Ui.Frame();
-            return control.TranslatePoint(new(control.Bounds.Width / 2, control.Bounds.Height / 2), Run.Window)!.Value;
-        }
-
-        public void Press(string name)
-        {
-            Ui.Click(Middle(name));
-            Ui.Settle();
-        }
-
-        /// <summary>Brings a panel of the drawers to the front, unless it is there.</summary>
-        public void Show(string panel)
-        {
-            // A click on the tab shown would fold its drawer.
-            if (!Sees($"panel-{panel}"))
-                Press($"tab-{panel}");
-        }
-
-        public void Type(string field, string text)
-        {
-            Press(field);
-            Ui.Input(window => window.KeyTextInput(text));
-            Ui.Settle();
-        }
-
-        public void Buy(string offer, int quantity)
-        {
-            Show("shop");
-            var box = Look<NumericUpDown>($"quantity-{offer}");
-            Assert.True(box is not null, $"{offer} takes no quantity");
-            box.Value = quantity;
-            Press($"buy-{offer}");
-        }
-
-        /// <summary>Takes a copy from the Inventory and places it as the build says.</summary>
-        public void Place(PartStep step) => NopViewTests.Place(
-            Ui, Shipped.Value, step, Middle($"stock-{step.Copy.PartId}-{step.Copy.Grade}"));
-    }
 }

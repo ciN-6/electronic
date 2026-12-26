@@ -26,6 +26,7 @@
     <Compile Include="../Electronic.Host.Tests/TestMods.cs" Link="Shared/TestMods.cs" />
     <!-- The build of the first slice, wired here by gestures. -->
     <Compile Include="../Electronic.Integration.Tests/NopBuild.cs" Link="Shared/NopBuild.cs" />
+    <Compile Include="../Electronic.Integration.Tests/ExplanationTables.cs" Link="Shared/ExplanationTables.cs" />
   </ItemGroup>
 
   <!-- The test mod of panels, built and copied to mods/ in the output, without a reference to it. -->

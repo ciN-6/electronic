@@ -20,6 +20,7 @@ public sealed class CoreMod : IModClass
         registry.Add(HostPoints.SavedStates, "core", new SavedStateData(context => context.Mode as Career));
         registry.Add(PanelPoints.Panels, "inventory", new InventoryPanel());
         registry.Add(PanelPoints.Panels, "shop", new ShopPanel());
+        registry.Add(PanelPoints.Panels, "instruction", new InstructionPanel());
     }
 
     public void Check(IModItems items) => TechCheck.Run(items);

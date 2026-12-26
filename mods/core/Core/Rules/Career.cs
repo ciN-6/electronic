@@ -31,7 +31,8 @@ public sealed class Career : IGameMode, ISavedState
         context.Handle<BuyPart>(Buy);
         context.Handle<BuyMissingParts>(BuyMissing);
         context.Handle<ShowTech>(Show);
-        Progress();
+        // What a new playthrough starts with is no news.
+        Progress(announce: false);
     }
 
     public AvailableParts Available => AvailableParts.Counted(_wallet.Inventory);
@@ -82,23 +83,24 @@ public sealed class Career : IGameMode, ISavedState
     {
         _wallet = Wallet.Read(data.Json);
         // What the save had unlocked is not paid again; what became ready since is.
-        Progress();
+        Progress(announce: true);
     }
 
     public JsonElement Write() => _wallet.Write();
 
     /// <summary>Takes what follows from what is kept, then publishes it.</summary>
-    private void Progress()
+    /// <param name="announce">Whether the player is told what succeeded and unlocked.</param>
+    private void Progress(bool announce)
     {
-        Succeed();
-        UnlockReady();
+        Succeed(announce);
+        UnlockReady(announce);
         _wallet.ShownTech ??= _techs.Find(tech => _wallet.Unlocked.Contains(tech.Id))?.Id;
         Judge();
         Publish();
     }
 
     /// <summary>A tech succeeds once every one of its conditions is met, and stays so.</summary>
-    private void Succeed()
+    private void Succeed(bool announce)
     {
         foreach (var tech in _techs)
         {
@@ -106,6 +108,8 @@ public sealed class Career : IGameMode, ISavedState
                 && tech.SuccessConditions.All(condition => _wallet.IsMet(tech.Id, condition.ValidationId))
                 && _wallet.Succeeded.Add(tech.Id))
             {
+                if (announce)
+                    Announce("career.tech-succeeded", tech);
                 _context.AskToSave();
             }
         }
@@ -136,12 +140,15 @@ public sealed class Career : IGameMode, ISavedState
         }
 
         if (met)
-            Progress();
+            Progress(announce: true);
         else if (!_validating.Pending.Select(_validating.State).SequenceEqual(_state!.Trials))
             Publish();
     }
 
-    private void UnlockReady()
+    private void Announce(string key, TechData tech) =>
+        _context.Announce(new(key, MessageArgument.Key("tech", tech.NameKey)));
+
+    private void UnlockReady(bool announce)
     {
         // A tech waits for successes only, so one pass is enough: unlocking readies nothing more.
         foreach (var tech in _techs)
@@ -150,6 +157,12 @@ public sealed class Career : IGameMode, ISavedState
                 continue;
 
             _wallet.Money += tech.Money;
+            if (announce)
+            {
+                _wallet.New.Add(tech.Id);
+                Announce("career.tech-unlocked", tech);
+            }
+
             _context.AskToSave();
         }
     }
@@ -201,6 +214,7 @@ public sealed class Career : IGameMode, ISavedState
             return NoSuchTech(command.TechId);
 
         _wallet.ShownTech = command.TechId;
+        _wallet.New.Remove(command.TechId);
         Publish();
         return null;
     }
@@ -256,6 +270,7 @@ public sealed class Career : IGameMode, ISavedState
                 .Select(stock => new CopyStock(stock.Key, stock.Value))])
         {
             // A tech no mod knows today stays kept, and the first one is shown meanwhile.
+            NewTechs = [.. _wallet.New.Where(Knows)],
             ShownTech = Unlocked(_wallet.ShownTech ?? "")?.Id ?? _techs.Find(tech => _wallet.Unlocked.Contains(tech.Id))?.Id,
             PartsToPlace =
             [

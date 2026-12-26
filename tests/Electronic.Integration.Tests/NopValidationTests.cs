@@ -49,7 +49,8 @@ public sealed class NopValidationTests : IDisposable
         // A step of the count every 200 ms at 10 Hz.
         Assert.InRange(record.GetProperty("Values")[0].GetProperty("Value").GetDouble(), 4.5, 5.5);
         Assert.InRange(seen.Most, 10, 15);
-        Assert.DoesNotContain(run.Events(), each => each is not CommandDone);
+        var said = Assert.IsType<Announced>(Assert.Single(run.Events(), each => each is not CommandDone));
+        Assert.Equal("career.tech-succeeded", said.Announcement.Key);
     }
 
     [Theory]

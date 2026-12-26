@@ -41,6 +41,13 @@ internal sealed class PlayerData : IDisposable
         Write("faster-clock/techs/faster.json", """{ "unlockedParts": { "clock-module": { "grade": "fast" } } }""");
     }
 
+    /// <summary>A mod, <c>sold-out</c>, which puts the LED of <c>core</c> on sale only once the trial tech is completed.</summary>
+    public void SoldOut()
+    {
+        Mod("sold-out", "Sold out", """, "dependencies": { "core": "0.2.0" }""");
+        Write("sold-out/techs/hard-wired-nop.json", """{ "unlockedParts": { "led": { "sale": "completion" } } }""");
+    }
+
     /// <summary>A mod whose parts and their names go with it: a small display, a board and a wire.</summary>
     public void Display()
     {

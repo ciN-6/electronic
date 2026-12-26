@@ -16,6 +16,9 @@ internal static class PanelLook
     /// <summary>On a <see cref="Row"/> whose part is in the player's hand.</summary>
     public const string InHand = "in-hand";
 
+    /// <summary>On a <see cref="Row"/> whose part a link of an explanation names.</summary>
+    public const string Pointed = "pointed";
+
     public static Style[] RowStyles() =>
     [
         new(row => row.OfType<Border>().Class(Row))
@@ -29,6 +32,10 @@ internal static class PanelLook
             },
         },
         new(row => row.OfType<Border>().Class(Row).Class(":pointerover"))
+        {
+            Setters = { new Setter(Border.BackgroundProperty, new DynamicResourceExtension(PaletteRoles.SubtleBorder)) },
+        },
+        new(row => row.OfType<Border>().Class(Row).Class(Pointed))
         {
             Setters = { new Setter(Border.BackgroundProperty, new DynamicResourceExtension(PaletteRoles.SubtleBorder)) },
         },

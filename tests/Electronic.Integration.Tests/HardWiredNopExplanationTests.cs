@@ -142,145 +142,34 @@ public sealed partial class HardWiredNopExplanationTests
     /// <summary>What the tables say, placed by commands on an empty workbench in the Sandbox.</summary>
     private sealed class TextBuild
     {
-        private static readonly PartData Board = Parts["breadboard"];
-
-        private readonly HashSet<string> _taken = [];
-        private readonly List<(string PartId, int Id, string[] Holes)> _placed = [];
-        private readonly Dictionary<int, int> _bits = [];
+        private readonly ExplanationTables _tables = new(Parts, Document);
         private long _number;
-        private int _lastId;
 
-        public TextBuild()
-        {
-            var tables = Blocks(Document.Blocks).OfType<Table>().ToList();
-            Place("breadboard", NopBuild.BoardAt, []);
-            // The two modules lie above the board, clear of its holes.
-            Place("power-module", new(400, 1300), []);
-            Place("clock-module", new(1600, 1300), []);
-            foreach (var row in Rows(tables, "Part"))
-                PlacePlanted(row);
-            var leds = _placed.Where(each => each.PartId == "led").ToList();
-            foreach (var row in Rows(tables, "From"))
-            {
-                var from = End(row[0], row[1]);
-                var to = End(row[1], row[0]);
-                Do(new AddWire(++_number, new("wire", PartData.StandardGradeId), from, to));
-                Wires++;
-                _lastId++;
-                // A wire from an address line to the column of an LED's anode makes that LED the bit of that line.
-                if (Link(row[0]) is { PartId: "w65c02s", Pin: >= 9 and <= 11 } line)
-                    _bits[line.Pin.Value - 9] = leds.Single(led => Column(led.Holes[0]) == Column(to.Hole!)).Id;
-            }
-
-            Assert.Equal([0, 1, 2], _bits.Keys.Order());
-        }
+        public TextBuild() => Run.Place(_tables.Parts, _tables.Wires);
 
         public NopRun Run { get; } = NopRun.Empty();
 
-        public int Wires { get; }
+        public int Wires => _tables.Wires.Count;
 
-        public IEnumerable<(string PartId, int Id, string[] Holes)> Placed => _placed;
+        public IEnumerable<(string PartId, int Id, IReadOnlyList<string> Holes)> Placed =>
+            _tables.Parts.Select((step, i) => (step.Copy.PartId, i + 1, step.Holes));
 
         public void Set(string partId, int control, int value) =>
-            Run.Do(new SetControl(++_number, _placed.Single(each => each.PartId == partId).Id, control, value));
+            Run.Do(new SetControl(++_number, Placed.Single(each => each.PartId == partId).Id, control, value));
 
         public int Count()
         {
             var elements = Run.Look().Run!.Elements;
-            return _bits.Sum(bit => elements[bit.Value][0].Brightness > 0.5 ? 1 << bit.Key : 0);
+            return _tables.Leds.Select((led, bit) =>
+                elements[NopBuild.IdOf(_tables.Parts, led)][0].Brightness > 0.5 ? 1 << bit : 0).Sum();
         }
-
-        private static IEnumerable<IReadOnlyList<IReadOnlyList<ExplanationInline>>> Rows(List<Table> tables, string first) =>
-            tables.Where(table => Say(table.Rows[0].Cells[0]) == first).SelectMany(table => table.Rows.Skip(1))
-                .Select(row => row.Cells);
-
-        private void PlacePlanted(IReadOnlyList<IReadOnlyList<ExplanationInline>> row)
-        {
-            var id = Link(row[0])!.PartId;
-            var first = HoleName().Match(Say(row[1])).Value;
-            var at = Board.FindHole(first)!;
-            WorkbenchPoint position = new(NopBuild.BoardAt.X + at.X, NopBuild.BoardAt.Y + at.Y);
-            if (row.Count == 3)
-            {
-                var second = End(row[2], row[1]);
-                Place(id, position, [new(1, 1, Take(first)), new(2, 1, second.Hole!)]);
-                return;
-            }
-
-            Place(id, position,
-            [
-                .. PinLayout.Offsets(Parts[id].Package).Select((offset, i) => new PlantedPin(
-                    i + 1, 1, Take(Board.Holes.Single(hole => hole.X == at.X + offset.X && hole.Y == at.Y + offset.Y).Name))),
-            ]);
-        }
-
-        private void Place(string id, WorkbenchPoint position, PlantedPin[] pins)
-        {
-            Do(new PlacePart(++_number, new(id, Parts[id].Grades[0].Id), position, pins));
-            _placed.Add((id, ++_lastId, [.. pins.Select(pin => pin.Hole)]));
-        }
-
-        private void Do(Command command)
-        {
-            Run.Do(command);
-            var refused = Run.Events().Where(each => each is not CommandDone).ToList();
-            Assert.True(refused.Count == 0, $"{command}: {string.Join(' ', refused)}");
-        }
-
-        /// <summary>Where an end of a wire or a leg plugs in, as a cell says it.</summary>
-        private PlugPoint End(IReadOnlyList<ExplanationInline> cell, IReadOnlyList<ExplanationInline> other)
-        {
-            var (words, link) = (Say(cell), Link(cell));
-            if (HoleName().Match(words) is { Success: true } hole)
-            {
-                // A pin said beside a hole is one whose strip the hole is on.
-                if (link is { Pin: { } pin })
-                {
-                    var planted = _placed.Single(each => each.PartId == link.PartId).Holes[pin - 1];
-                    Assert.Equal(Board.FindHole(planted)!.Group, Board.FindHole(hole.Value)!.Group);
-                }
-
-                return PlugPoint.AtHole(1, Take(hole.Value));
-            }
-
-            if (Rail().Match(words) is { Success: true } rail)
-            {
-                var row = (rail.Groups[1].Value == "top" ? "t" : "b") + (rail.Groups[2].Value == "+" ? "p" : "n");
-                var column = words.Contains("left end") ? 1 : words.Contains("right end") ? 63
-                    : HoleName().Match(Say(other)) is { Success: true } near ? Column(near.Value) : 1;
-                var x = (column - 1) * Package.PinPitchMils;
-                var free = Board.Holes.Where(each => each.Name.StartsWith(row, StringComparison.Ordinal) && !_taken.Contains(each.Name))
-                    .MinBy(each => Math.Abs(each.X - x))!;
-                return PlugPoint.AtHole(1, Take(free.Name));
-            }
-
-            Assert.NotNull(link?.Pin);
-            return PlugPoint.AtPin(_placed.Single(each => each.PartId == link.PartId).Id, link.Pin.Value);
-        }
-
-        private string Take(string hole)
-        {
-            Assert.True(_taken.Add(hole), $"The text puts two things in {hole}.");
-            return hole;
-        }
-
-        private static int Column(string hole) => int.Parse(hole.AsSpan(1), CultureInfo.InvariantCulture);
     }
 
-    private static ReferenceTarget? Link(IReadOnlyList<ExplanationInline> cell) =>
-        cell.OfType<Reference>().FirstOrDefault()?.Target;
+    private static ReferenceTarget? Link(IReadOnlyList<ExplanationInline> cell) => ExplanationTables.Link(cell);
 
-    private static string Say(IReadOnlyList<ExplanationInline> inlines) => string.Concat(inlines.Select(inline => inline switch
-    {
-        PlainText plain => plain.Text,
-        InlineCode code => code.Code,
-        Emphasis emphasis => Say(emphasis.Inlines),
-        Reference reference => Say(reference.Inlines),
-        _ => "",
-    }));
+    private static string Say(IReadOnlyList<ExplanationInline> inlines) => ExplanationTables.Say(inlines);
 
-    private static IEnumerable<ExplanationBlock> Blocks(IEnumerable<ExplanationBlock> blocks) => blocks.SelectMany(block =>
-        block is ExplanationList list ? list.Items.SelectMany(Blocks).Prepend(block) : [block]);
+    private static IEnumerable<ExplanationBlock> Blocks(IEnumerable<ExplanationBlock> blocks) => ExplanationTables.Blocks(blocks);
 
     private static IEnumerable<ExplanationInline> Inlines(IEnumerable<ExplanationBlock> blocks) =>
         Blocks(blocks).SelectMany(block => block switch
@@ -297,12 +186,6 @@ public sealed partial class HardWiredNopExplanationTests
         Reference reference => reference.Inlines.SelectMany(Flatten).Prepend(inline),
         _ => [inline],
     };
-
-    [GeneratedRegex(@"\b[a-j]\d+\b")]
-    private static partial Regex HoleName();
-
-    [GeneratedRegex(@"\b(top|bottom) ([+−]) rail")]
-    private static partial Regex Rail();
 
     [GeneratedRegex(@"(\d+) \[jumper wires\]")]
     private static partial Regex BuyWires();

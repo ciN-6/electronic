@@ -30,6 +30,9 @@ internal sealed class Wallet
 
     public SortedSet<string> Succeeded { get; } = new(StringComparer.Ordinal);
 
+    /// <summary>Unlocked while the player played, and not shown to them yet.</summary>
+    public SortedSet<string> New { get; } = new(StringComparer.Ordinal);
+
     /// <summary>By tech id, then validation id, then metric id: written once, one entry for each condition met.</summary>
     public SortedDictionary<string, SortedDictionary<string, SortedDictionary<string, double>>> Records { get; } =
         new(StringComparer.Ordinal);
@@ -69,6 +72,7 @@ internal sealed class Wallet
         wallet.Unlocked.UnionWith(saved.UnlockedTechs);
         wallet.Succeeded.UnionWith(saved.SucceededTechs);
         wallet.ShownTech = saved.ShownTech;
+        wallet.New.UnionWith(saved.NewTechs ?? []);
         foreach (var (tech, met) in saved.Records ?? [])
         {
             foreach (var (validation, values) in met)
@@ -88,14 +92,16 @@ internal sealed class Wallet
                 tech => tech.Key,
                 tech => tech.Value.ToDictionary(
                     validation => validation.Key, validation => new Dictionary<string, double>(validation.Value))),
-            ShownTech),
+            ShownTech,
+            [.. New]),
         Options);
 
     private sealed record Saved(
         decimal Money, IReadOnlyList<Stock> Inventory, IReadOnlyList<string> UnlockedTechs,
         IReadOnlyList<string> SucceededTechs,
         Dictionary<string, Dictionary<string, Dictionary<string, double>>>? Records = null,
-        string? ShownTech = null);
+        string? ShownTech = null,
+        IReadOnlyList<string>? NewTechs = null);
 
     private sealed record Stock(string Part, string Grade, int Count);
 }

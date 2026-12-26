@@ -21,6 +21,9 @@ public sealed record CareerState(
     /// <summary>The tech the Instruction panel shows; null when no tech is unlocked.</summary>
     public string? ShownTech { get; init; }
 
+    /// <summary>The techs unlocked by a success that the player has not shown yet, sorted.</summary>
+    public IReadOnlyList<string> NewTechs { get; init; } = [];
+
     /// <summary>What the main build holds of the parts to place of each unlocked tech that has some, by tech id.</summary>
     public IReadOnlyList<TechParts> PartsToPlace { get; init; } = [];
 

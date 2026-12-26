@@ -108,6 +108,35 @@ public sealed class ValidationTests
     }
 
     [Fact]
+    public void A_success_is_announced_once_with_what_it_unlocks_which_stays_new_until_it_is_shown()
+    {
+        var (career, context, watch) = Running();
+        // What a new playthrough starts with is no news.
+        Assert.Empty(context.Announced);
+        Assert.Empty(context.State.NewTechs);
+
+        Count(watch, [.. Enumerable.Range(1, 18)]);
+        watch.Deliver();
+
+        Assert.Equal(
+            [
+                new("career.tech-succeeded", MessageArgument.Key("tech", "tech.start")),
+                new("career.tech-unlocked", MessageArgument.Key("tech", "tech.next")),
+            ],
+            context.Announced);
+        Assert.Equal(["next"], context.State.NewTechs);
+
+        var (again, read) = New();
+        again.Read(new("0.1.0", career.Write()));
+        Assert.Empty(read.Announced);
+        Assert.Equal(["next"], read.State.NewTechs);
+
+        Assert.Null(context.Send(new ShowTech("next")));
+        Assert.Empty(context.State.NewTechs);
+        Assert.Equal(2, context.Announced.Count);
+    }
+
+    [Fact]
     public void A_trial_short_of_the_threshold_meets_nothing_and_the_next_one_may()
     {
         var fast = new TechData("start", successConditions: [new("count", "work-units-per-second", 2)]);
