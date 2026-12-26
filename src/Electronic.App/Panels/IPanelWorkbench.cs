@@ -9,6 +9,9 @@ internal interface IPanelWorkbench
 {
     PartCopy? InHand { get; }
 
+    /// <summary>The part a link of an explanation under the pointer names.</summary>
+    string? PointedPart { get; }
+
     void Send(object command);
 
     Control DrawPart(string partId);

@@ -43,6 +43,10 @@ internal sealed class CareerContext(
         Published++;
     }
 
+    public List<Message> Announced { get; } = [];
+
+    public void Announce(Message message) => Announced.Add(message);
+
     public void AskToSave() => SavesAsked++;
 
     public Message? Send(object command) => _handlers[command.GetType()](command);

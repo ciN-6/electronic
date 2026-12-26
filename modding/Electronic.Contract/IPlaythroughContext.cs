@@ -48,6 +48,12 @@ public interface IPlaythroughContext
     /// </exception>
     IRunWatch Watch(IRunObserver observer, IReadOnlyList<int> partIds);
 
+    /// <summary>
+    /// Tells the player something good that happened, such as a success. The program shows it for a while over the
+    /// workbench, apart from what went wrong. It keeps nothing of it: a mod says it once.
+    /// </summary>
+    void Announce(Message message);
+
     /// <summary>Asks for a save, heard at the end of the current slice.</summary>
     void AskToSave();
 }

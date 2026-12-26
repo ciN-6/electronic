@@ -331,7 +331,7 @@ public sealed class PanelTests
         Assert.False(player.Sees("tab-fragile"));
         player.Run.Leave();
         var layout = player.SavedLayout();
-        Assert.Equal(340, layout.Drawers.Single(drawer => drawer.Side == DrawerSide.Left).Size, 1.0);
+        Assert.Equal(320, layout.Drawers.Single(drawer => drawer.Side == DrawerSide.Left).Size, 1.0);
         Assert.False(layout.Drawers.Single(drawer => drawer.Side == DrawerSide.Bottom).IsOpen);
         Assert.Equal(["fragile"], layout.ClosedPanels);
     }

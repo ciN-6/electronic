@@ -8,6 +8,7 @@ The interface, and the executable.
 - The window, the main menu, the screen that enables mods, and the way from one to a playthrough and back.
 - The workbench: drawing, placing, wiring, selection, zoom, net trace, probes.
 - The drawers and their layout, the languages, the palettes.
+- What happened, and what the mods announce, said over the workbench.
 - The rendering of explanations and figures.
 - `lang/en.json`, the texts of the program, which those of the mods override.
 

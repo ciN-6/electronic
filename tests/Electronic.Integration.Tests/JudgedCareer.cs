@@ -71,6 +71,8 @@ internal sealed class JudgedCareer(LoadedMods mods) : IGameMode
         public IRunWatch Watch(IRunObserver observer, IReadOnlyList<int> partIds) =>
             host.Watch(new Counted(observer, counts), partIds);
 
+        public void Announce(Message message) => host.Announce(message);
+
         public void AskToSave() => host.AskToSave();
     }
 

@@ -106,6 +106,13 @@ internal sealed class PanelDesk
         Catch();
     }
 
+    public void ShowPointed()
+    {
+        foreach (var host in _hosts)
+            host.Context?.PointedMoved();
+        Catch();
+    }
+
     /// <summary>Makes the views of the panels on screen, and tells them what is due to them.</summary>
     public void Catch()
     {

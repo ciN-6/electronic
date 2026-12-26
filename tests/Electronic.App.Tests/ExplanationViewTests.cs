@@ -127,7 +127,7 @@ public sealed class ExplanationViewTests
             Ui.Settle();
             var grip = Ui.Find<Control>("grip-right");
             var at = grip.TranslatePoint(new(grip.Bounds.Width / 2, grip.Bounds.Height / 2), Ui.Window)!.Value;
-            Ui.Drag(at, at + new Vector(60, 0));
+            Ui.Drag(at, at + new Vector(20, 0));
             Ui.Settle();
         }
 

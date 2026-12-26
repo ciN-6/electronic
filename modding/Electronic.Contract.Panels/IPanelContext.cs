@@ -50,6 +50,15 @@ public interface IPanelContext
     /// </summary>
     void TakeInHand(PartCopy copy, PointerPressedEventArgs? pressed = null);
 
+    /// <summary>
+    /// The id of the part a link of an explanation under the pointer names, placed or not; null while the pointer is on
+    /// none. A panel that lists parts marks it, so that the player finds one still to place.
+    /// </summary>
+    string? PointedPart { get; }
+
+    /// <summary><see cref="PointedPart"/> changed, raised as <see cref="StateChanged"/> is.</summary>
+    event Action? PointedPartChanged;
+
     /// <summary>Brings a placed part to the middle of the workbench and outlines it until the player presses there.</summary>
     /// <param name="partId">The <see cref="BuiltPart.Id"/> of the part.</param>
     void ShowOnWorkbench(int partId);

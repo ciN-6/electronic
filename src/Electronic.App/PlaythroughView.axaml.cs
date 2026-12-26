@@ -30,9 +30,12 @@ internal sealed partial class PlaythroughView : UserControl, IScreen, IPanelWork
     private readonly Action<LogicEvent> _heard;
     private long _refusedAt;
     private readonly List<(string Text, long At)> _notices = [];
+    private readonly List<(string Text, long At)> _announcements = [];
     private bool _powered;
     private readonly Action<string> _log;
     private readonly IReadOnlyDictionary<string, PartData> _parts;
+
+    private string? _pointedPart;
 
     // Null when no mod brings a panel.
     private readonly PanelDesk? _desk;
@@ -129,10 +132,18 @@ internal sealed partial class PlaythroughView : UserControl, IScreen, IPanelWork
             ExplanationReader.Read(markdown, id => _parts.TryGetValue(id, out var part) ? part.Pins.Count : null),
             _formatter.Format, Hover, Follow);
 
-    // A link under the pointer lights what it names, on the workbench and in the Parts list.
+    string? IPanelWorkbench.PointedPart => _pointedPart;
+
+    // A link under the pointer lights what it names: on the workbench, in the Parts list and in the panels that list parts.
     private void Hover(ReferenceTarget? target)
     {
         Workbench.Hover(target);
+        if (_pointedPart != target?.PartId)
+        {
+            _pointedPart = target?.PartId;
+            _desk!.ShowPointed();
+        }
+
         foreach (var line in _lines)
             line.IsPointed = line.Choice.Part.Id == target?.PartId;
     }
@@ -264,6 +275,10 @@ internal sealed partial class PlaythroughView : UserControl, IScreen, IPanelWork
                 case CommandRefused refused:
                     Refuse(refused.Reason);
                     break;
+                case Announced announced:
+                    _announcements.Add((_formatter.Format(announced.Announcement), _time.GetTimestamp()));
+                    ShowAnnouncements();
+                    break;
                 case PartBurntOut burnt:
                     Notify(burnt.Reason);
                     Workbench.Smoke(burnt.Id);
@@ -299,6 +314,8 @@ internal sealed partial class PlaythroughView : UserControl, IScreen, IPanelWork
             Refusal.IsVisible = false;
         if (_notices.RemoveAll(notice => _time.GetElapsedTime(notice.At) >= MainWindow.NoticeTime) > 0)
             ShowNotices();
+        if (_announcements.RemoveAll(each => _time.GetElapsedTime(each.At) >= MainWindow.AnnouncementTime) > 0)
+            ShowAnnouncements();
 
         if (TopLevel.GetTopLevel(this) is not Window { WindowState: WindowState.Minimized })
             _logic.RequestSnapshot();
@@ -336,6 +353,12 @@ internal sealed partial class PlaythroughView : UserControl, IScreen, IPanelWork
             lines = lines.Prepend(_ghostNotice);
         NoticeText.Text = string.Join('\n', lines);
         Notice.IsVisible = NoticeText.Text.Length > 0;
+    }
+
+    private void ShowAnnouncements()
+    {
+        AnnouncementText.Text = string.Join('\n', _announcements.Select(each => each.Text));
+        Announcement.IsVisible = _announcements.Count > 0;
     }
 
     private void SwitchPower()

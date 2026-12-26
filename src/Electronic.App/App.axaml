@@ -65,6 +65,22 @@
       <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
       <Setter Property="Foreground" Value="{DynamicResource PanelBackgroundBrush}" />
     </Style>
+    <!-- Something good: framed in the accent, apart from the notices of what went wrong. -->
+    <Style Selector="Border.announcement">
+      <Setter Property="Padding" Value="20,10" />
+      <Setter Property="Margin" Value="16,16,16,0" />
+      <Setter Property="BorderThickness" Value="3" />
+      <Setter Property="Background" Value="{DynamicResource PanelBackgroundBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+    </Style>
+    <Style Selector="Border.announcement TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="FontSize" Value="18" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="TextAlignment" Value="Center" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="MaxWidth" Value="520" />
+    </Style>
     <Style Selector="Border.notice">
       <Setter Property="Padding" Value="16,8" />
       <Setter Property="Margin" Value="16" />

@@ -52,11 +52,17 @@
                   HorizontalAlignment="Center" VerticalAlignment="Center">
             <TextBlock x:Name="RefusalText" />
           </Border>
-          <!-- What happened to the build or to its file: a part burnt out, the power cut, a save refused. -->
-          <Border x:Name="Notice" Classes="notice" IsVisible="False" IsHitTestVisible="False"
-                  HorizontalAlignment="Center" VerticalAlignment="Top">
-            <TextBlock x:Name="NoticeText" />
-          </Border>
+          <!-- What happened, one under the other so that none hides another. -->
+          <StackPanel VerticalAlignment="Top" IsHitTestVisible="False">
+            <!-- What a mod has to say that is good, such as a success. -->
+            <Border x:Name="Announcement" Classes="announcement" IsVisible="False" HorizontalAlignment="Center">
+              <TextBlock x:Name="AnnouncementText" />
+            </Border>
+            <!-- What happened to the build or to its file: a part burnt out, the power cut, a save refused. -->
+            <Border x:Name="Notice" Classes="notice" IsVisible="False" HorizontalAlignment="Center">
+              <TextBlock x:Name="NoticeText" />
+            </Border>
+          </StackPanel>
         </Panel>
         </d:DrawersView.Workbench>
       </d:DrawersView>

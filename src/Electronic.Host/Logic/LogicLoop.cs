@@ -122,6 +122,9 @@ public sealed class LogicLoop : ILogicChannels
                 wait = until;
         }
 
+        while (_hub.Announcements.TryDequeue(out var announcement))
+            _events.Enqueue(new Announced(announcement));
+
         if (Interlocked.Exchange(ref _snapshotRequested, 0) == 1)
         {
             // A mode that never said what is left has nothing to hand out.

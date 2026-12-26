@@ -10,6 +10,7 @@ internal sealed class PanelContext(PanelDesk desk, PanelHost host) : IPanelConte
 {
     private bool _stateDue;
     private bool _handDue;
+    private bool _pointedDue;
     private bool _forgotten;
 
     public IPlaythroughState State => desk.State!;
@@ -25,6 +26,10 @@ internal sealed class PanelContext(PanelDesk desk, PanelHost host) : IPanelConte
     }
 
     public PartCopy? InHand => desk.Workbench.InHand;
+
+    public string? PointedPart => desk.Workbench.PointedPart;
+
+    public event Action? PointedPartChanged;
 
     public void Send(object command)
     {
@@ -56,6 +61,8 @@ internal sealed class PanelContext(PanelDesk desk, PanelHost host) : IPanelConte
 
     public void HandMoved() => _handDue = true;
 
+    public void PointedMoved() => _pointedDue = true;
+
     /// <summary>Raises what is due, which only a panel on screen hears.</summary>
     public void Catch()
     {
@@ -70,6 +77,12 @@ internal sealed class PanelContext(PanelDesk desk, PanelHost host) : IPanelConte
             _handDue = false;
             Raise(HandChanged);
         }
+
+        if (_pointedDue)
+        {
+            _pointedDue = false;
+            Raise(PointedPartChanged);
+        }
     }
 
     public void Forget()
@@ -77,6 +90,7 @@ internal sealed class PanelContext(PanelDesk desk, PanelHost host) : IPanelConte
         _forgotten = true;
         StateChanged = null;
         HandChanged = null;
+        PointedPartChanged = null;
     }
 
     private void Raise(Action? handlers)
