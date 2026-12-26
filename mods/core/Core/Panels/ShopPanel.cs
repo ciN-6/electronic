@@ -1,3 +1,4 @@
+using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
@@ -81,8 +82,21 @@ public sealed class ShopPanel : IPanel
             VerticalContentAlignment = VerticalAlignment.Center,
             Focusable = false,
         };
-        buy.Click += (_, _) => context.Send(new BuyPart(
-            offer.Copy.PartId, offer.Copy.Grade, equipment ? 1 : (int)(quantity.Value ?? 1)));
+        // What is bought is what the field shows: its value lags behind text out of its range, or with a fraction. A
+        // whole number goes as it is, for the Career to refuse; anything else is not sent, and the field is put right.
+        buy.Click += (_, _) =>
+        {
+            var count = 1;
+            if (!equipment && !int.TryParse(quantity.Text, out count))
+            {
+                var shown = decimal.Truncate(quantity.Value ?? 1);
+                quantity.Value = shown;
+                quantity.Text = shown.ToString("0", CultureInfo.CurrentCulture);
+                return;
+            }
+
+            context.Send(new BuyPart(offer.Copy.PartId, offer.Copy.Grade, count));
+        };
 
         var row = new Grid { ColumnDefinitions = new("*,Auto,Auto") };
         Grid.SetColumn(quantity, 1);

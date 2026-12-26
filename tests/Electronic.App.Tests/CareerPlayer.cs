@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
+using Avalonia.Input;
 using Avalonia.VisualTree;
 using Electronic.Host;
 using Electronic.Integration.Tests;
@@ -81,6 +82,20 @@ internal sealed class CareerPlayer : IDisposable
     {
         Press(field);
         Ui.Input(window => window.KeyTextInput(text));
+        Ui.Settle();
+    }
+
+    public void TypeQuantity(string offer, string text)
+    {
+        Show("shop");
+        var box = Look<NumericUpDown>($"quantity-{offer}")!;
+        var field = box.GetVisualDescendants().OfType<TextBox>().Single();
+        Ui.Click(Middle(box.Name!) - new Vector(box.Bounds.Width / 4, 0));
+        field.SelectAll();
+        if (text.Length == 0)
+            Ui.Key(PhysicalKey.Delete);
+        else
+            Ui.Input(window => window.KeyTextInput(text));
         Ui.Settle();
     }
 
