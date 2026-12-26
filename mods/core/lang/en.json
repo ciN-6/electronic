@@ -12,6 +12,8 @@
   "part.w65c02s": "W65C02S microprocessor",
   "mode.career": "Career",
   "tech.hard-wired-nop": "A hard-wired NOP",
+  "metric.work-units-per-second": "{value} work units per second",
+  "career.no-such-tech": "No unlocked tech is called {tech}.",
   "career.unknown-part": "No part is called {part}.",
   "career.unknown-grade": "{part} has no grade {grade}.",
   "career.not-on-sale": "{part} is not for sale at this grade.",
@@ -25,5 +27,7 @@
   "techs.unknown-grade": "{part} has no grade {grade}.",
   "techs.wire-to-place": "{part} is a wire: the parts to place leave wires out.",
   "techs.unknown-tech": "There is no tech {tech}.",
+  "techs.unknown-validation": "There is no validation {validation}.",
+  "techs.unknown-metric": "The validation {validation} has no metric {metric}.",
   "techs.circle": "These techs wait for each other in a circle: {techs}."
 }

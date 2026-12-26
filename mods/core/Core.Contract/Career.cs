@@ -16,7 +16,54 @@ public sealed record CareerState(
     IReadOnlyList<string> UnlockedTechs,
     IReadOnlyList<string> SucceededTechs,
     IReadOnlyList<ShopOffer> Offers,
-    IReadOnlyList<CopyStock> Inventory);
+    IReadOnlyList<CopyStock> Inventory)
+{
+    /// <summary>The tech the Instruction panel shows; null when no tech is unlocked.</summary>
+    public string? ShownTech { get; init; }
+
+    /// <summary>What the main build holds of the parts to place of each unlocked tech that has some, by tech id.</summary>
+    public IReadOnlyList<TechParts> PartsToPlace { get; init; } = [];
+
+    /// <summary>The success conditions of unlocked techs still unmet, by tech id then validation id.</summary>
+    public IReadOnlyList<TrialState> Trials { get; init; } = [];
+
+    /// <summary>The success conditions met, by tech id then validation id.</summary>
+    public IReadOnlyList<TechRecord> Records { get; init; } = [];
+}
+
+/// <summary>The current trial of one success condition still unmet.</summary>
+/// <param name="WorkUnits">Of the open trial; 0 when none is open.</param>
+/// <param name="Length">How many work units make it complete.</param>
+/// <param name="IsJudging">Whether a judge watches the running main build: its interface part is on it.</param>
+/// <param name="IsOpen">Whether a trial is open.</param>
+public sealed record TrialState(
+    string TechId, string ValidationId, string Metric, double Threshold, int WorkUnits, int Length, bool IsJudging, bool IsOpen);
+
+/// <summary>A success condition met: the value each metric of its validation took over the trial that met it.</summary>
+public sealed record TechRecord(string TechId, string ValidationId, IReadOnlyList<MetricValue> Values);
+
+public sealed record MetricValue(string Metric, double Value);
+
+/// <summary>The parts to place of one tech, and what buying those missing comes to.</summary>
+/// <param name="Total">The price of every missing copy that is on sale.</param>
+/// <param name="Refusal">Why <see cref="BuyMissingParts"/> would be refused now; null when it would not.</param>
+public sealed record TechParts(string TechId, IReadOnlyList<PartProgress> Parts, decimal Total, Message? Refusal);
+
+/// <summary>One part to place.</summary>
+/// <param name="Wanted">How many the main build should hold in all.</param>
+/// <param name="Placed">How many it holds, at any grade, burnt out or not.</param>
+/// <param name="Missing">How many are to buy: neither placed nor in the inventory.</param>
+/// <param name="Price">Of the missing copies, at the lowest grade on sale; 0 when none is on sale.</param>
+public sealed record PartProgress(string PartId, int Wanted, int Placed, int Missing, decimal Price);
+
+/// <summary>
+/// Buys what neither the main build nor the inventory holds of a tech's parts to place, at the lowest grade on sale, all
+/// or none. With nothing missing it buys nothing and is not refused.
+/// </summary>
+public sealed record BuyMissingParts(string TechId);
+
+/// <summary>Chooses the unlocked tech the Instruction panel shows.</summary>
+public sealed record ShowTech(string TechId);
 
 /// <summary>A part at a grade on sale.</summary>
 /// <param name="Price">Of one copy.</param>

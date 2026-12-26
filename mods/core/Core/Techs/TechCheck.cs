@@ -10,6 +10,8 @@ internal static class TechCheck
     public static void Run(IModItems items)
     {
         var parts = items.Items(HostPoints.Parts).ToDictionary(part => part.Id, part => part.Item, StringComparer.Ordinal);
+        var validations = items.Items(CorePoints.Validations)
+            .ToDictionary(validation => validation.Id, validation => validation.Item, StringComparer.Ordinal);
         var techs = items.Items(CorePoints.Techs);
         var byId = techs.ToDictionary(tech => tech.Id, tech => tech.Item, StringComparer.Ordinal);
         foreach (var (id, tech) in techs)
@@ -31,6 +33,21 @@ internal static class TechCheck
                 {
                     items.Refuse(CorePoints.Techs, id, $"partsToPlace.{toPlace.PartId}",
                         new("techs.wire-to-place", MessageArgument.Key("part", part.NameKey)));
+                }
+            }
+
+            foreach (var (validation, metric, _) in tech.SuccessConditions)
+            {
+                var field = $"successConditions.{validation}";
+                if (!validations.TryGetValue(validation, out var known))
+                {
+                    items.Missing(CorePoints.Techs, id, field, CorePoints.Validations, validation,
+                        new("techs.unknown-validation", MessageArgument.Raw("validation", validation)));
+                }
+                else if (known.Metrics.All(each => each.Id != metric))
+                {
+                    items.Refuse(CorePoints.Techs, id, $"{field}.metric", new(
+                        "techs.unknown-metric", MessageArgument.Raw("validation", validation), MessageArgument.Raw("metric", metric)));
                 }
             }
 
