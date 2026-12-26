@@ -7,7 +7,7 @@ public sealed class RulesNameNoPartRuleTests : IDisposable
     public RulesNameNoPartRuleTests()
     {
         _repository.Write("mods/core/Core/Parts/Chips/w65c02s.part.json", "{}");
-        _repository.Write("mods/core/Core/Parts/lcd-8x1.blue.part.json", "{}");
+        _repository.Write("mods/core/Core/Parts/Lcd/lcd-8x1.blue.part.json", "{}");
     }
 
     public void Dispose() => _repository.Dispose();

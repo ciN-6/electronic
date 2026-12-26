@@ -31,20 +31,35 @@ public sealed class CoreSourceRuleTests : IDisposable
     [InlineData("enum")]
     public void A_namespace_that_is_not_the_folder_is_a_fault(string kind)
     {
-        Write("Parts/Stray.cs", $"namespace Core.Rules; public {kind} Stray {{ }}");
+        Write("Parts/Chips/Stray.cs", $"namespace Core.Rules; public {kind} Stray {{ }}");
 
         Assert.Equal(
-            ["mods/core/Core/Parts/Stray.cs: Stray is in namespace Core.Rules; in this folder it goes into Core.Parts."],
+            [
+                "mods/core/Core/Parts/Chips/Stray.cs: Stray is in namespace Core.Rules; "
+                    + "in this folder it goes into Core.Parts.Chips.",
+            ],
             Faults());
     }
 
     [Fact]
     public void A_delegate_without_namespace_is_a_fault()
     {
-        Write("Parts/Stray.cs", "public delegate void Stray();");
+        Write("Parts/Chips/Stray.cs", "public delegate void Stray();");
 
         var fault = Assert.Single(Faults());
         Assert.Contains("Stray is in no namespace", fault);
+    }
+
+    [Theory]
+    [InlineData("namespace Core.Parts; public class Stray;")]
+    [InlineData("namespace Core.Rules; public class Stray; public class Other;")]
+    [InlineData("global using System;")]
+    [InlineData("namespace Core.Parts;")]
+    public void A_file_directly_in_Parts_is_one_fault_whatever_it_declares(string source)
+    {
+        Write("Parts/Stray.cs", source);
+
+        Assert.Equal(["mods/core/Core/Parts/Stray.cs: a part's source file goes into its own folder under Parts/."], Faults());
     }
 
     [Theory]

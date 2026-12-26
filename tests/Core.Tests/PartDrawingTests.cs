@@ -1,4 +1,5 @@
-using Core.Parts;
+using Core.Parts.Led;
+using Core.Parts.Resistor;
 using Electronic.Contract;
 using Electronic.Contract.Electrical;
 
@@ -33,10 +34,10 @@ public sealed class PartDrawingTests
     {
         var painter = new RecordingPainter(new(0, 0), new(300, 0));
 
-        new Led().Draw(painter);
+        new LedRed().Draw(painter);
 
         var dome = painter.Calls.OfType<EllipseCall>().First();
-        Assert.Equal((new PaintPoint(150, 0), Led.Radius, Led.Dome), (dome.Centre, dome.RadiusX, dome.Fill!.Value));
+        Assert.Equal((new PaintPoint(150, 0), LedRed.Radius, LedRed.Dome), (dome.Centre, dome.RadiusX, dome.Fill!.Value));
         var flat = Assert.Single(painter.Calls.OfType<LineCall>());
         Assert.True(flat.From.X > 150 && flat.To.X == flat.From.X);
     }
@@ -44,7 +45,7 @@ public sealed class PartDrawingTests
     [Fact]
     public void Leads_in_one_point_draw_nothing()
     {
-        foreach (var part in new IPart[] { new Led(), new Resistor220() })
+        foreach (var part in new IPart[] { new LedRed(), new Resistor220() })
         {
             var painter = new RecordingPainter(new(0, 0), new(0, 0));
 

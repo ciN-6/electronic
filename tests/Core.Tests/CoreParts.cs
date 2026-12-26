@@ -21,7 +21,7 @@ internal static class CoreParts
         Mod("core-data", "");
         Mod("no-class", """, "loadAfter": ["core-data"]""");
         var sources = Path.Combine(RepositoryRoot.Path, "mods", "core", "Core", "Parts");
-        foreach (var file in Directory.EnumerateFiles(sources, "*.part.json"))
+        foreach (var file in Directory.EnumerateFiles(sources, "*.part.json", SearchOption.AllDirectories))
         {
             var name = Path.GetFileName(file)[..^".part.json".Length] + ".json";
             var text = File.ReadAllText(file);

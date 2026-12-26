@@ -18,7 +18,7 @@ public sealed class TechCheckTests
 
         var missing = Assert.Throws<Missed>(() => TechCheck.Run(items));
 
-        Assert.Equal(("start", "successConditions.nop", HostPoints.Parts.Id, "led"), (missing.Id, missing.Field, missing.Point, missing.Needed));
+        Assert.Equal(("start", "successConditions.nop", HostPoints.Parts.Id, "led-red"), (missing.Id, missing.Field, missing.Point, missing.Needed));
         Assert.Equal("techs.unknown-interface-part", missing.Reason.Key);
     }
 

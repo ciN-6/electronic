@@ -1,5 +1,5 @@
-using Core.Parts;
-using Core.Tests.Cpu;
+using Core.Parts.ClockModule;
+using Core.Tests.W65C02S;
 using Electronic.Contract.Testing;
 
 namespace Core.Tests;

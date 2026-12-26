@@ -18,7 +18,7 @@ public sealed class ExplanationViewTests
     private const string Primer = """
         # A primer
 
-        Seat the [chip](part:w65c02s), tie [RDY](pin:w65c02s/2) high and light an [LED](part:led).
+        Seat the [chip](part:w65c02s), tie [RDY](pin:w65c02s/2) high and light an [LED](part:led-red).
 
         | Wire from | to | why it is there, said at some length so that the table is wider than a drawer |
         |---|---|---|

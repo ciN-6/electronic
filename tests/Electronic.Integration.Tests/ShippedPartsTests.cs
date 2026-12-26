@@ -20,7 +20,7 @@ public sealed class ShippedPartsTests : IDisposable
         var mods = Load();
 
         var parts = mods.Items(HostPoints.Parts);
-        Assert.Equal(["breadboard", "clock-module", "led", "power-module", "push-button", "resistor-1k", "resistor-220", "w65c02s", "wire"], parts.Select(part => part.Id).Order(StringComparer.Ordinal));
+        Assert.Equal(["breadboard", "clock-module", "led-red", "power-module", "push-button", "resistor-1k", "resistor-220", "w65c02s", "wire"], parts.Select(part => part.Id).Order(StringComparer.Ordinal));
         Assert.All(parts, part => Assert.Contains(part.Item.NameKey, mods.Texts["en"].Keys));
         // The wire is its package; the others have a class, which draws them or makes their chip.
         Assert.All(parts, part => Assert.Equal(part.Id == "wire", part.Item.Part is null));
@@ -44,7 +44,7 @@ public sealed class ShippedPartsTests : IDisposable
         Assert.Contains(mode.Item.NameKey, mods.Texts["en"].Keys);
         var rules = mode.Item.Class.Create();
         Assert.False(rules.Available.HasLimit);
-        Assert.Null(rules.Exchange(new([new("led", PartData.StandardGradeId)], [])));
+        Assert.Null(rules.Exchange(new([new("led-red", PartData.StandardGradeId)], [])));
     }
 
     [Fact]
@@ -55,14 +55,14 @@ public sealed class ShippedPartsTests : IDisposable
         File.WriteAllText(Path.Combine(folder, "mod.json"), """
             { "id": "dear-leds", "name": "Dear LEDs", "version": "1.0.0", "host": "0.1.0", "loadAfter": ["core"] }
             """);
-        File.WriteAllText(Path.Combine(folder, "parts", "led.json"), """{ "price": 2 }""");
+        File.WriteAllText(Path.Combine(folder, "parts", "led-red.json"), """{ "price": 2 }""");
 
         var mods = Load();
 
         Assert.Empty(mods.Refused);
         var after = mods.Items(HostPoints.Parts).ToDictionary(part => part.Id, part => part.Item);
         Assert.Equal(before.Keys.Order(StringComparer.Ordinal), after.Keys.Order(StringComparer.Ordinal));
-        Assert.Equal([new("standard", 2m)], after["led"].Grades);
+        Assert.Equal([new("standard", 2m)], after["led-red"].Grades);
         foreach (var (id, part) in before)
         {
             var changed = after[id];
@@ -70,7 +70,7 @@ public sealed class ShippedPartsTests : IDisposable
             Assert.Equal(part.Pins, changed.Pins);
             Assert.Equal(part.Holes, changed.Holes);
             Assert.Equal(part.Part?.GetType().FullName, changed.Part?.GetType().FullName);
-            if (id != "led")
+            if (id != "led-red")
                 Assert.Equal(part.Grades.Select(Written), changed.Grades.Select(Written));
         }
     }

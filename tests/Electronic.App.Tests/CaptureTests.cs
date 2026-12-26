@@ -27,7 +27,7 @@ public sealed class CaptureTests
         Assert.Equal("Sandbox.SandboxMode", playthrough.Mode.GetType().FullName);
         // A line for each grade: the clock module has two.
         Assert.Equal(
-            ["breadboard", "clock-module", "clock-module", "led", "power-module", "push-button", "resistor-1k", "resistor-220", "w65c02s", "wire"],
+            ["breadboard", "clock-module", "clock-module", "led-red", "power-module", "push-button", "resistor-1k", "resistor-220", "w65c02s", "wire"],
             ui.Find<ItemsControl>("PartsList").Items.Cast<PartLine>()
                 .Select(line => line.Choice.Part.Id).Order(StringComparer.Ordinal));
     }
@@ -56,7 +56,7 @@ public sealed class CaptureTests
             ui.Drag(Hole($"tp{at}"), Hole($"a{at}"));
             ui.Take(resistor);
             ui.Drag(Hole($"c{at}"), Hole($"c{at + 5}"));
-            ui.Take("led");
+            ui.Take("led-red");
             ui.Drag(Hole($"d{at + 5}"), Hole($"d{at + 7}"));
             ui.Drag(Hole($"a{at + 7}"), Hole($"tn{at + 7}"));
         }
@@ -65,7 +65,7 @@ public sealed class CaptureTests
         ui.Settle();
 
         Assert.Equal(
-            ["breadboard", "resistor-220", "led", "resistor-1k", "led"], ui.Build.Parts.Select(part => part.PartId));
+            ["breadboard", "resistor-220", "led-red", "resistor-1k", "led-red"], ui.Build.Parts.Select(part => part.PartId));
         Assert.Equal(4, ui.Build.Wires.Count);
         Assert.Empty(ui.Log);
         Assert.Null(ui.State.Hand.Part);
@@ -96,7 +96,7 @@ public sealed class CaptureTests
         ui.Drag(Hole("j18"), Hole("a35"));
         ui.Take("resistor-220");
         ui.Drag(Hole("c35"), Hole("c40"));
-        ui.Take("led");
+        ui.Take("led-red");
         ui.Drag(Hole("d40"), Hole("d42"));
         ui.Drag(Hole("a42"), Hole("tn42"));
         ui.Input(window => window.MouseWheel(ui.OnScreen(Hole("f20")), new(0, 4)));

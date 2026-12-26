@@ -41,7 +41,7 @@ Added for V2. `Docs/Spec/v2.md` gives the form of the manifest and of the folder
 - A mod that replaces an item whole must set to `null` the fields it does not want.
 - What a mod may want to change alone, such as a grade, is written by name in the data and not in a list, since a list is replaced whole.
 - An id no longer says which mod brought an item, so a save must note it to name the mod that a ghost part or a game mode is missing.
-- A test that looks for the ids of a mod in the program's sources must compare whole strings: ids such as `led` or `wire` are ordinary words.
+- A test that looks for the ids of a mod in the program's sources must compare whole strings: ids such as `breadboard` or `wire` are ordinary words.
 - The contract assembly, the analyzer and a `dotnet new` template ship with the game in a `modding/` folder; no package is published.
 
 Amended in [Le contrat entre mods : manifeste, points d'extension, chargement](https://github.com/ciN-6/electronic/issues/11) and [Overrides : format, champs et fusion](https://github.com/ciN-6/electronic/issues/12).

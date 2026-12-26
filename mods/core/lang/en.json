@@ -3,7 +3,7 @@
   "part.wire": "Jumper wire",
   "part.resistor-220": "Resistor, 220 Ω",
   "part.resistor-1k": "Resistor, 1 kΩ",
-  "part.led": "LED, red",
+  "part.led-red": "LED, red",
   "part.power-module": "5 V power module",
   "part.push-button": "Push-button",
   "part.clock-module": "Clock module",

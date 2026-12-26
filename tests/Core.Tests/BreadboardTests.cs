@@ -1,4 +1,4 @@
-using Core.Parts;
+using Core.Parts.Breadboard;
 using Electronic.Contract;
 
 namespace Core.Tests;

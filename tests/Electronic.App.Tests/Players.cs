@@ -30,7 +30,7 @@ internal sealed class PlayerData : IDisposable
     public void CheapParts(params string[] parts)
     {
         Mod("cheap-parts", "Cheap parts", """, "loadAfter": ["core"]""");
-        foreach (var part in parts is [] ? ["led", "breadboard"] : parts)
+        foreach (var part in parts is [] ? ["led-red", "breadboard"] : parts)
             Write($"cheap-parts/parts/{part}.json", """{ "price": 2 }""");
     }
 
@@ -45,7 +45,7 @@ internal sealed class PlayerData : IDisposable
     public void SoldOut()
     {
         Mod("sold-out", "Sold out", """, "dependencies": { "core": "0.2.0" }""");
-        Write("sold-out/techs/hard-wired-nop.json", """{ "unlockedParts": { "led": { "sale": "completion" } } }""");
+        Write("sold-out/techs/hard-wired-nop.json", """{ "unlockedParts": { "led-red": { "sale": "completion" } } }""");
     }
 
     /// <summary>A mod whose parts and their names go with it: a small display, a board and a wire.</summary>
@@ -293,7 +293,7 @@ internal static class SmallBuild
             ui.Drag(Hole(run, $"tp{at}"), Hole(run, $"a{at}"));
             ui.Take("resistor-220");
             ui.Drag(Hole(run, $"c{at}"), Hole(run, $"c{at + 5}"));
-            ui.Take("led");
+            ui.Take("led-red");
             ui.Drag(Hole(run, $"d{at + 5}"), Hole(run, $"d{at + 7}"));
         }
 

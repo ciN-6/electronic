@@ -15,8 +15,8 @@ public sealed class CoreDataRuleTests : IDisposable
     [Fact]
     public void Data_in_its_folder_is_allowed()
     {
-        Write("Parts/led.part.json");
-        Write("Parts/Chips/w65c02s.part.json");
+        Write("Parts/Led/led.part.json");
+        Write("Parts/Chips/Cmos/w65c02s.part.json");
         Write("Techs/nop.tech.json");
         Write("Rules/career.mode.json");
         Write("obj/project.assets.json");
@@ -33,14 +33,15 @@ public sealed class CoreDataRuleTests : IDisposable
     [InlineData("led.part.json", "a part's data goes under Parts/.")]
     [InlineData("Techs/led.part.json", "a part's data goes under Parts/.")]
     [InlineData("parts/led.part.json", "a part's data goes under Parts/.")]
-    [InlineData("Parts/nop.tech.json", "a tech's data goes under Techs/.")]
-    [InlineData("Parts/led.json", "name it <name>.part.json under Parts/ or <name>.tech.json under Techs/ or <name>.mode.json under Rules/.")]
-    [InlineData("Parts/led.Part.json", "name it <name>.part.json under Parts/ or <name>.tech.json under Techs/ or <name>.mode.json under Rules/.")]
-    [InlineData("Parts/led.JSON", "name it <name>.part.json under Parts/ or <name>.tech.json under Techs/ or <name>.mode.json under Rules/.")]
-    [InlineData("Parts/career.mode.json", "a game mode's data goes under Rules/.")]
+    [InlineData("Parts/led.part.json", "a part's data goes into its own folder under Parts/.")]
+    [InlineData("Parts/Led/nop.tech.json", "a tech's data goes under Techs/.")]
+    [InlineData("Parts/Led/led.json", "name it <name>.part.json under Parts/ or <name>.tech.json under Techs/ or <name>.mode.json under Rules/.")]
+    [InlineData("Parts/Led/led.Part.json", "name it <name>.part.json under Parts/ or <name>.tech.json under Techs/ or <name>.mode.json under Rules/.")]
+    [InlineData("Parts/Led/led.JSON", "name it <name>.part.json under Parts/ or <name>.tech.json under Techs/ or <name>.mode.json under Rules/.")]
+    [InlineData("Parts/Led/career.mode.json", "a game mode's data goes under Rules/.")]
     [InlineData("mod.json", "name it <name>.part.json under Parts/ or <name>.tech.json under Techs/ or <name>.mode.json under Rules/.")]
     [InlineData("lang/fr.json", "name it <name>.part.json under Parts/ or <name>.tech.json under Techs/ or <name>.mode.json under Rules/.")]
-    [InlineData("Parts/.part.json", "name it <name>.part.json under Parts/ or <name>.tech.json under Techs/ or <name>.mode.json under Rules/.")]
+    [InlineData("Parts/Led/.part.json", "name it <name>.part.json under Parts/ or <name>.tech.json under Techs/ or <name>.mode.json under Rules/.")]
     [InlineData("Techs/.tech.json", "name it <name>.part.json under Parts/ or <name>.tech.json under Techs/ or <name>.mode.json under Rules/.")]
     public void Data_elsewhere_or_of_another_name_is_a_fault(string file, string where)
     {

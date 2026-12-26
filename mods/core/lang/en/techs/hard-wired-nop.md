@@ -18,7 +18,7 @@ Click **Buy what is missing**, in the Instruction panel: it buys all of these at
 | 1 | [clock module](part:clock-module) |
 | 9 | [1 kΩ resistors](part:resistor-1k) |
 | 3 | [220 Ω resistors](part:resistor-220) |
-| 3 | [LEDs](part:led) |
+| 3 | [LEDs](part:led-red) |
 | 1 | [push-button](part:push-button) |
 
 Wires are not in that lot. In the Shop panel, buy 25 [jumper wires](part:wire): the build takes 19, and a few spares are welcome.
@@ -136,15 +136,15 @@ A resistor only lends its level: if the processor drives the line itself, it win
 
 The LEDs show the three lowest address lines, [A0](pin:w65c02s/9), [A1](pin:w65c02s/10) and [A2](pin:w65c02s/11).
 
-An LED lets current through one way only. Its first leg is the **anode**, [A](pin:led/1), which goes toward the 5 V side. Its second is the **cathode**, [K](pin:led/2), on the flat side of the dome, which goes toward ground. So start each drag from the anode's hole.
+An LED lets current through one way only. Its first leg is the **anode**, [A](pin:led-red/1), which goes toward the 5 V side. Its second is the **cathode**, [K](pin:led-red/2), on the flat side of the dome, which goes toward ground. So start each drag from the anode's hole.
 
 Each LED needs its 220 Ω resistor. Without it, far more current flows than the LED can bear, and it burns out.
 
 | Part | Leg 1 | Leg 2 |
 |---|---|---|
-| [LED](part:led) for A2 | h35 | h38 |
-| [LED](part:led) for A1 | h42 | h45 |
-| [LED](part:led) for A0 | h49 | h52 |
+| [LED](part:led-red) for A2 | h35 | h38 |
+| [LED](part:led-red) for A1 | h42 | h45 |
+| [LED](part:led-red) for A0 | h49 | h52 |
 | [220 Ω](part:resistor-220) | j38 | bottom − rail |
 | [220 Ω](part:resistor-220) | j45 | bottom − rail |
 | [220 Ω](part:resistor-220) | j52 | bottom − rail |

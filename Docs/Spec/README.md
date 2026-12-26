@@ -13,5 +13,6 @@ The glossary is permanent too, and stays at the root: `CONTEXT.md`.
 
 - Decisions and their reasons: `Docs/adr/`.
 - Findings with a date, such as measurements and research: `Docs/research/`.
+- How to make a mod, for a modder who does not have this repository: `Docs/modding/`.
 - How agents work: `Docs/agents/`.
 - Plans and work in progress: the tickets.

@@ -11,15 +11,15 @@ public sealed class ValidationTests
 {
     private const long Second = 1_000_000_000;
 
-    private static readonly PartData Led = Part("led", false, new GradeData("standard", 0.20m));
+    private static readonly PartData Led = Part("led-red", false, new GradeData("standard", 0.20m));
     private static readonly PartData Chip = Part("chip", false, new GradeData("standard", 2.5m));
     private static readonly PartData Lever = Part("lever", true, new GradeData("basic", 3m), new GradeData("pro", 9m));
     private static readonly PartData Unsold = Part("unsold", false, new GradeData("standard", 1m));
 
     private static readonly TechData Start = new(
         "start", money: 10m,
-        unlockedParts: [new("led"), new("chip"), new("lever", "pro")],
-        partsToPlace: [new("led", 3), new("chip", 2)],
+        unlockedParts: [new("led-red"), new("chip"), new("lever", "pro")],
+        partsToPlace: [new("led-red", 3), new("chip", 2)],
         successConditions: [new("count", "work-units-per-second", 0)]);
 
     private static readonly TechData Next = new("next", money: 20m, unlockConditions: ["start"]);
@@ -38,7 +38,7 @@ public sealed class ValidationTests
         career.PowerChanged(true);
         Assert.Empty(context.Watches);
         career.PowerChanged(false);
-        Build(career, context, "led", "chip", "led", "led");
+        Build(career, context, "led-red", "chip", "led-red", "led-red");
         Assert.Empty(context.Watches);
 
         career.PowerChanged(true);
@@ -77,7 +77,7 @@ public sealed class ValidationTests
 
         // The host drops every watch first.
         context.Watches.Clear();
-        Build(career, context, "led", "led", "led", "chip");
+        Build(career, context, "led-red", "led-red", "led-red", "chip");
 
         Assert.Equal((0, false), (context.State.Trials[0].WorkUnits, context.State.Trials[0].IsOpen));
         Assert.Single(context.Watches);
@@ -196,14 +196,14 @@ public sealed class ValidationTests
     public void The_parts_to_place_say_what_is_placed_what_is_missing_and_what_it_costs()
     {
         var (career, context) = New();
-        context.Send(new BuyPart("led", "standard", 1));
-        context.Build = Summary("led", "led");
+        context.Send(new BuyPart("led-red", "standard", 1));
+        context.Build = Summary("led-red", "led-red");
 
         career.BuildChanged();
 
         var parts = Assert.Single(context.State.PartsToPlace);
         Assert.Equal(("start", 5m, (Message?)null), (parts.TechId, parts.Total, parts.Refusal));
-        Assert.Equal([new("led", 3, 2, 0, 0m), new("chip", 2, 0, 2, 5m)], parts.Parts);
+        Assert.Equal([new("led-red", 3, 2, 0, 0m), new("chip", 2, 0, 2, 5m)], parts.Parts);
     }
 
     [Fact]
@@ -214,7 +214,7 @@ public sealed class ValidationTests
         Assert.Null(context.Send(new BuyMissingParts("start")));
 
         Assert.Equal(10m - 0.60m - 5m, context.State.Money);
-        Assert.Equal([new(new("chip", "standard"), 2), new(new("led", "standard"), 3)], context.State.Inventory);
+        Assert.Equal([new(new("chip", "standard"), 2), new(new("led-red", "standard"), 3)], context.State.Inventory);
         var after = context.State.Money;
         Assert.Null(context.Send(new BuyMissingParts("start")));
         Assert.Equal(after, context.State.Money);
@@ -228,8 +228,8 @@ public sealed class ValidationTests
     public void Buying_the_missing_parts_is_all_or_nothing(string part, int count, string key)
     {
         var tech = new TechData(
-            "start", money: 10m, unlockedParts: [new("led"), new("lever", "pro")],
-            partsToPlace: [new("led", 3), new(part, count)]);
+            "start", money: 10m, unlockedParts: [new("led-red"), new("lever", "pro")],
+            partsToPlace: [new("led-red", 3), new(part, count)]);
         var (_, context) = New(tech);
 
         Assert.Equal(key, context.State.PartsToPlace[0].Refusal!.Key);
@@ -263,7 +263,7 @@ public sealed class ValidationTests
     public void A_judge_is_made_as_its_watch_begins_so_that_a_throw_is_that_of_the_observer()
     {
         var (career, context) = New(validation: new Fake(() => throw new InvalidOperationException("no judge")));
-        Build(career, context, "led", "led", "led");
+        Build(career, context, "led-red", "led-red", "led-red");
 
         career.PowerChanged(true);
 
@@ -281,7 +281,7 @@ public sealed class ValidationTests
             () => new NopValidation().CreateJudge(), Metric.WorkUnitsPerSecond, new("odd", _ => value));
         var tech = new TechData("start", successConditions: [new("count", "work-units-per-second", 0)]);
         var (career, context) = New(tech, validation);
-        Build(career, context, "led", "led", "led");
+        Build(career, context, "led-red", "led-red", "led-red");
         career.PowerChanged(true);
         var watch = Assert.Single(context.Watches);
         watch.Begin();
@@ -297,7 +297,7 @@ public sealed class ValidationTests
     /// <summary>The count's validation with a judge and metrics of the test's.</summary>
     private sealed class Fake(Func<IJudge> judge, params Metric[] metrics) : IValidation
     {
-        public string InterfacePart => "led";
+        public string InterfacePart => "led-red";
 
         public bool WatchesEveryCopy => true;
 
@@ -326,7 +326,7 @@ public sealed class ValidationTests
     private (Career, CareerContext, CareerContext.Watched) Running(TechData? tech = null)
     {
         var (career, context) = New(tech);
-        Build(career, context, "led", "led", "led");
+        Build(career, context, "led-red", "led-red", "led-red");
         career.PowerChanged(true);
         var watch = Assert.Single(context.Watches);
         watch.Begin();

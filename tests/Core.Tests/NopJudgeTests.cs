@@ -16,7 +16,7 @@ public sealed class NopJudgeTests
     {
         var validation = new NopValidation();
 
-        Assert.Equal(("led", true, 16), (validation.InterfacePart, validation.WatchesEveryCopy, validation.TrialLength));
+        Assert.Equal(("led-red", true, 16), (validation.InterfacePart, validation.WatchesEveryCopy, validation.TrialLength));
         Assert.Equal(["work-units-per-second"], validation.Metrics.Select(metric => metric.Id));
         Assert.Equal(4, validation.Metrics[0].Measure(new(16, 1_000_000_000, 5_000_000_000)));
     }
