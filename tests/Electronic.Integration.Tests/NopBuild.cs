@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Text.RegularExpressions;
 using Electronic.Contract;
 using Electronic.Host.Builds;
 using Electronic.Host.Logic;
@@ -30,6 +32,10 @@ internal static class NopBuild
 
     /// <summary>The clock module at the grade the trial tech sells, which its explanation describes.</summary>
     public static readonly PartCopy SlowClock = new("clock-module", "slow");
+
+    /// <summary>How many jumper wires the explanation of the trial tech, given as its source, says to buy.</summary>
+    public static int WiresToBuy(string explanation) =>
+        int.Parse(Regex.Match(explanation, @"(\d+) \[jumper wires\]").Groups[1].Value, CultureInfo.InvariantCulture);
 
     /// <summary>The parts in the order they are placed, the breadboard first: a part has its rank, from 1, for id.</summary>
     /// <param name="clock">What gives the clock: any module with the pins of the clock module, GND, +5V and CLK.</param>
@@ -114,7 +120,7 @@ internal static class NopBuild
             yield return new AddWire(++number, new("wire", PartData.StandardGradeId), End(wire.From), End(wire.To));
 
         PlugPoint End(string end) => end.Split('.') is [var part, var pin]
-            ? PlugPoint.AtPin(IdOf(parts, part), int.Parse(pin, System.Globalization.CultureInfo.InvariantCulture))
+            ? PlugPoint.AtPin(IdOf(parts, part), int.Parse(pin, CultureInfo.InvariantCulture))
             : PlugPoint.AtHole(1, end);
     }
 

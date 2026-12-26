@@ -18,15 +18,15 @@ namespace Electronic.App.Tests;
 /// </summary>
 public sealed class SliceViewTests
 {
-    // Jumper wires the explanation has the player buy, and the frames the longest wait is given.
-    private const int Wires = 30, Patience = 600;
+    // The frames the longest wait is given.
+    private const int Patience = 600;
 
     private const int Knob = 0, Press = 0;
 
     private static readonly IReadOnlyList<PartStep> Parts = NopBuild.Parts(NopBuild.SlowClock);
 
     [AvaloniaFact]
-    public void Followed_from_the_main_menu_the_explanation_makes_the_tech_succeed_and_it_stays_so()
+    public void Followed_from_the_main_menu_the_NOP_build_makes_the_tech_succeed_and_it_stays_so()
     {
         var shipped = CareerPlayer.Shipped.Value;
         using var player = new CareerPlayer();
@@ -34,7 +34,8 @@ public sealed class SliceViewTests
 
         // The parts in one go, then the wires.
         player.Press("buy-missing");
-        player.Buy("wire-standard", Wires);
+        var explanation = CaptureTests.Shipped().Mods.Documents["en"]["techs/hard-wired-nop"];
+        player.Buy("wire-standard", NopBuild.WiresToBuy(explanation));
 
         Build(ui, shipped, step => player.Middle($"stock-{step.Copy.PartId}-{step.Copy.Grade}"), () => player.Show("inventory"));
 

@@ -5,7 +5,6 @@ using Electronic.App.Explanations;
 using Electronic.Contract;
 using Electronic.Host;
 using Electronic.Host.Builds;
-using Electronic.Host.Logic;
 using Electronic.Tests;
 
 namespace Electronic.Integration.Tests;
@@ -68,7 +67,7 @@ public sealed partial class HardWiredNopExplanationTests
     public void The_wires_it_says_to_buy_are_enough_and_affordable()
     {
         using var tech = Tech();
-        var bought = int.Parse(BuyWires().Match(Markdown).Groups[1].Value, CultureInfo.InvariantCulture);
+        var bought = NopBuild.WiresToBuy(Markdown);
 
         Assert.True(bought >= NopBuild.Wires().Count + 3, $"{bought} wires for {NopBuild.Wires().Count}");
         var cost = NopBuild.Parts(NopBuild.SlowClock)
@@ -85,6 +84,8 @@ public sealed partial class HardWiredNopExplanationTests
 
         // The source, so that tables, lists, code and links are all read.
         Assert.DoesNotContain(Regex.Matches(Markdown, @"\w+"), word => holes.Contains(word.Value));
+        // Nor a place given by its column or its row.
+        Assert.DoesNotMatch(new Regex(@"\b(columns?\s+`?\d+|rows?\s+`?[a-j])\b", RegexOptions.IgnoreCase), Markdown);
     }
 
     [Fact]
@@ -119,16 +120,16 @@ public sealed partial class HardWiredNopExplanationTests
     [Fact]
     public void Built_and_switched_on_the_three_LEDs_count_from_0_to_7_again_and_again()
     {
-        var build = new SoldBuild();
-        // The knob at its highest, as the text says: one click a step.
-        build.Set("clock-module", Frequency, Parts["clock-module"].OpenPositions(Frequency, "slow") - 1);
-        build.Run.Switch(on: true);
+        var run = new NopRun(NopBuild.SlowClock);
+        // The knob at its fastest, the last position open on the module as sold.
+        run.Set("clock", Frequency, Parts["clock-module"].OpenPositions(Frequency, "slow") - 1);
+        run.Switch(on: true);
 
         var shown = new List<int>();
         for (var look = 0; look < 270; look++)
         {
-            build.Run.Advance(TimeSpan.FromMilliseconds(20));
-            var count = build.Count();
+            run.Advance(TimeSpan.FromMilliseconds(20));
+            var count = run.Count();
             if (shown.Count == 0 || shown[^1] != count)
                 shown.Add(count);
         }
@@ -140,18 +141,18 @@ public sealed partial class HardWiredNopExplanationTests
     [Fact]
     public void After_a_reset_at_one_tick_a_second_the_LEDs_show_4_then_5_then_2_and_count_from_there()
     {
-        var build = new SoldBuild();
-        build.Run.Switch(on: true);
-        build.Set("push-button", Press, 1);
-        build.Run.Advance(TimeSpan.FromSeconds(2.5));
-        build.Set("push-button", Press, 0);
+        var run = new NopRun(NopBuild.SlowClock);
+        run.Switch(on: true);
+        run.Set("reset", Press, 1);
+        run.Advance(TimeSpan.FromSeconds(2.5));
+        run.Set("reset", Press, 0);
 
         // Ten looks a second, for the twenty ticks that follow.
         var looks = new List<int>();
         for (var look = 0; look < 200; look++)
         {
-            build.Run.Advance(TimeSpan.FromMilliseconds(100));
-            looks.Add(build.Count());
+            run.Advance(TimeSpan.FromMilliseconds(100));
+            looks.Add(run.Count());
         }
 
         var shown = looks.Where((count, i) => i == 0 || looks[i - 1] != count).ToList();
@@ -165,10 +166,10 @@ public sealed partial class HardWiredNopExplanationTests
     [Fact]
     public void In_step_mode_the_count_moves_by_one_every_two_presses()
     {
-        var build = new SoldBuild();
-        build.Set("clock-module", StepMode, 1);
-        build.Run.Switch(on: true);
-        build.Run.Advance(TimeSpan.FromMilliseconds(100));
+        var run = new NopRun(NopBuild.SlowClock);
+        run.Set("clock", StepMode, 1);
+        run.Switch(on: true);
+        run.Advance(TimeSpan.FromMilliseconds(100));
         Tick();
         var before = Tick();
         for (var pair = 1; pair <= 8; pair++)
@@ -179,42 +180,19 @@ public sealed partial class HardWiredNopExplanationTests
 
         int Tick()
         {
-            build.Set("clock-module", Step, 1);
-            build.Run.Advance(TimeSpan.FromMilliseconds(40));
-            build.Set("clock-module", Step, 0);
-            build.Run.Advance(TimeSpan.FromMilliseconds(40));
-            build.Run.Look();
-            build.Run.Advance(TimeSpan.FromMilliseconds(8));
-            return build.Count();
+            run.Set("clock", Step, 1);
+            run.Advance(TimeSpan.FromMilliseconds(40));
+            run.Set("clock", Step, 0);
+            run.Advance(TimeSpan.FromMilliseconds(40));
+            run.Look();
+            run.Advance(TimeSpan.FromMilliseconds(8));
+            return run.Count();
         }
     }
 
     private static JsonDocument Tech() => JsonDocument.Parse(
         File.ReadAllText(Path.Combine(RepositoryRoot.Path, "mods", "core", "Core", "Techs", "hard-wired-nop.tech.json")),
         new() { CommentHandling = JsonCommentHandling.Skip });
-
-    /// <summary>
-    /// The <see cref="NopBuild"/> with the clock module as sold, placed by commands on an empty workbench in the Sandbox.
-    /// </summary>
-    private sealed class SoldBuild
-    {
-        private readonly IReadOnlyList<PartStep> _parts = NopBuild.Parts(NopBuild.SlowClock);
-        private long _number;
-
-        public SoldBuild() => Run.Place(_parts, NopBuild.Wires());
-
-        public NopRun Run { get; } = NopRun.Empty();
-
-        public void Set(string partId, int control, int value) => Run.Do(new SetControl(
-            ++_number, NopBuild.IdOf(_parts, _parts.Single(step => step.Copy.PartId == partId).Name), control, value));
-
-        public int Count()
-        {
-            var elements = Run.Look().Run!.Elements;
-            return NopBuild.Leds.Select((led, bit) =>
-                elements[NopBuild.IdOf(_parts, led)][0].Brightness > 0.5 ? 1 << bit : 0).Sum();
-        }
-    }
 
     private static ReferenceTarget? Link(IReadOnlyList<ExplanationInline> cell) =>
         cell.OfType<Reference>().FirstOrDefault()?.Target;
@@ -246,9 +224,6 @@ public sealed partial class HardWiredNopExplanationTests
         Reference reference => reference.Inlines.SelectMany(Flatten).Prepend(inline),
         _ => [inline],
     };
-
-    [GeneratedRegex(@"(\d+) \[jumper wires\]")]
-    private static partial Regex BuyWires();
 
     [GeneratedRegex(@"`\$EA` is `([01]{8})`")]
     private static partial Regex DataPattern();
