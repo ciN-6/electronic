@@ -5,8 +5,8 @@ using Electronic.Contract.Chips;
 namespace Core.Parts;
 
 /// <summary>
-/// The clock module: a small ready-made board plugged into the breadboard by a three-pin connector (GND, +5 V, CLK). Over
-/// its board it draws the frequency knob with a tick for each position (those its grade does not open dimmed) and the
+/// The clock module: a small ready-made board plugged into the breadboard by a three-pin connector (GND, +5 V, CLK). It
+/// draws its board, and on it the frequency knob with a tick for each position (those its grade does not open dimmed) and the
 /// frequency it runs at, the run/step switch, the step button, and the names of its pins, never translated. It shows its
 /// controls as the build holds them. Its pins, controls and grades are in <c>clock-module.part.json</c>.
 /// </summary>
@@ -27,6 +27,9 @@ public sealed class ClockModule : IPart
     /// <summary>Where the step button lies, from pin 1.</summary>
     public static readonly PaintRectangle ButtonBounds = new(100, -620, 300, 300);
 
+    private static readonly PaintRectangle Board = new(-440, -940, 880, 880);
+    private static readonly PaintColor Green = new(0x1E, 0x5C, 0x3A);
+    private static readonly PaintColor GreenEdge = new(0x14, 0x40, 0x28);
     private static readonly PaintColor Knob = new(0x2A, 0x2A, 0x2E);
     private static readonly PaintColor KnobEdge = new(0x10, 0x10, 0x12);
     private static readonly PaintColor Silkscreen = new(0xF0, 0xF0, 0xE8);
@@ -43,6 +46,9 @@ public sealed class ClockModule : IPart
 
     public void Draw(IPainter painter)
     {
+        // Its board is wider than the row of its pins: it carries the controls.
+        painter.Rectangle(Board, Green, new PaintStroke(GreenEdge, 10), cornerRadius: 30);
+
         var controls = painter.Controls;
         int Value(int control) => control < controls.Count ? controls[control] : 0;
 

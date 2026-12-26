@@ -15,6 +15,16 @@
 
   <ItemGroup>
     <ProjectReference Include="../../src/Electronic.Simulation/Electronic.Simulation.csproj" />
+    <ProjectReference Include="../../src/Electronic.Host/Electronic.Host.csproj" />
+    <ProjectReference Include="../../modding/Electronic.Contract/Electronic.Contract.csproj" />
+    <ProjectReference Include="../../modding/Electronic.Contract.Panels/Electronic.Contract.Panels.csproj" />
+    <!-- Only so that the program, which installs its mods, is built first: the build of the first slice takes its parts from them. -->
+    <ProjectReference Include="../../src/Electronic.App/Electronic.App.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Where to find that output: the configuration the tests are built in. -->
+    <AssemblyMetadata Include="Configuration" Value="$(Configuration)" />
   </ItemGroup>
 
   <ItemGroup>
@@ -23,6 +33,9 @@
     <Compile Include="../Electronic.Simulation.Tests/Rig.cs" Link="Shared/Rig.cs" />
     <Compile Include="../Electronic.Simulation.Tests/TestChips.cs" Link="Shared/TestChips.cs" />
     <Compile Include="../Electronic.Simulation.Tests/TestParts.cs" Link="Shared/TestParts.cs" />
+    <!-- The build of the first slice. -->
+    <Compile Include="../Electronic.Integration.Tests/NopBuild.cs;../Electronic.Integration.Tests/NopRun.cs;../Electronic.Integration.Tests/ProgramOutput.cs" LinkBase="Shared" />
+    <Compile Include="../Shared/RepositoryRoot.cs;../Shared/HandClock.cs" LinkBase="Shared" />
   </ItemGroup>
 
 </Project>

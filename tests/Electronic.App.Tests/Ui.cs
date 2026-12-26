@@ -8,6 +8,7 @@ using Electronic.App.Workbenches;
 using Electronic.Contract;
 using Electronic.Host;
 using Electronic.Host.Builds;
+using Electronic.Tests;
 using Electronic.Host.Logic;
 
 namespace Electronic.App.Tests;
@@ -21,7 +22,7 @@ internal sealed class Ui
 {
     private static readonly TimeSpan FrameTime = TimeSpan.FromMilliseconds(100);
 
-    private readonly HandClock _clock = new();
+    private readonly HandClock _clock;
     private readonly ILogicChannels _channels;
 
     public Ui(Playthrough playthrough, IReadOnlyDictionary<string, string> texts)
@@ -30,19 +31,25 @@ internal sealed class Ui
     }
 
     public Ui(Playthrough playthrough, MessageFormatter formatter)
-        : this(playthrough, formatter, new SteppedLogic(playthrough))
+        : this(playthrough, formatter, new HandClock())
     {
     }
 
     /// <summary>The window over a logic of the test's own.</summary>
     public Ui(Playthrough playthrough, IReadOnlyDictionary<string, string> texts, ILogicChannels logic)
         : this(playthrough, new MessageFormatter(AppTexts.Override(AppTexts.Read(AppTexts.File(AppContext.BaseDirectory)), texts)),
-            logic)
+            logic, new())
     {
     }
 
-    private Ui(Playthrough playthrough, MessageFormatter formatter, ILogicChannels logic)
+    private Ui(Playthrough playthrough, MessageFormatter formatter, HandClock clock)
+        : this(playthrough, formatter, new SteppedLogic(playthrough, clock), clock)
     {
+    }
+
+    private Ui(Playthrough playthrough, MessageFormatter formatter, ILogicChannels logic, HandClock clock)
+    {
+        _clock = clock;
         _channels = logic;
         Formatter = formatter;
         Window = new(logic, playthrough, Formatter, _clock, Log.Add);

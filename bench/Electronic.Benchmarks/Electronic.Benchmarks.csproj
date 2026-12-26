@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Electronic.Host/Electronic.Host.csproj" />
+    <ProjectReference Include="../../modding/Electronic.Contract/Electronic.Contract.csproj" />
+    <ProjectReference Include="../../modding/Electronic.Contract.Panels/Electronic.Contract.Panels.csproj" />
+    <!-- Only so that the program, which installs its mods, is built first: the build takes its parts from them. -->
+    <ProjectReference Include="../../src/Electronic.App/Electronic.App.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Where to find that output: the configuration the benchmark is built in. -->
+    <AssemblyMetadata Include="Configuration" Value="$(Configuration)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The build of the first slice, as the tests have it. -->
+    <Compile Include="../../tests/Electronic.Integration.Tests/NopBuild.cs;../../tests/Electronic.Integration.Tests/NopRun.cs;../../tests/Electronic.Integration.Tests/ProgramOutput.cs" LinkBase="Shared" />
+    <Compile Include="../../tests/Shared/RepositoryRoot.cs;../../tests/Shared/HandClock.cs" LinkBase="Shared" />
+  </ItemGroup>
+
+</Project>

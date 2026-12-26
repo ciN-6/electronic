@@ -76,7 +76,7 @@ public sealed class CaptureTests
         }
     }
 
-    private static (LoadedMods Mods, Playthrough Playthrough) Shipped()
+    internal static (LoadedMods Mods, Playthrough Playthrough) Shipped()
     {
         var mods = ModLoader.Load(new(Path.Combine(ProgramFolder, "mods"), Path.Combine(ProgramFolder, "no-mods"))
         {

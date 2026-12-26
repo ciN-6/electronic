@@ -1,6 +1,7 @@
 using Electronic.Contract;
 using Electronic.Host.Builds;
 using Electronic.Host.Logic;
+using Electronic.Tests;
 
 namespace Electronic.Host.Tests;
 

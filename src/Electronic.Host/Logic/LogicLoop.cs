@@ -79,7 +79,7 @@ public sealed class LogicLoop : ILogicChannels
             Guard(_workbench.Open);
 
         while (_commands.TryDequeue(out var command))
-            Guard(() => Apply(command));
+            Handle(command);
 
         var wait = _run is null ? Timeout.InfiniteTimeSpan : Simulate();
 
@@ -94,6 +94,9 @@ public sealed class LogicLoop : ILogicChannels
 
         return wait;
     }
+
+    // Apart from the loop, which would otherwise make the lambda's closure at every slice, command or not.
+    private void Handle(Command command) => Guard(() => Apply(command));
 
     // Not through Guard, whose lambda would be made anew at every slice.
     private TimeSpan Simulate()

@@ -7,7 +7,7 @@
   "part.power-module": "5 V power module",
   "part.push-button": "Push-button",
   "part.clock-module": "Clock module",
-  "part.clock-module.grade.slow": "Clock module, 10 Hz",
-  "part.clock-module.grade.fast": "Clock module, 500 Hz",
+  "part.clock-module.grade.slow": "10 Hz",
+  "part.clock-module.grade.fast": "500 Hz",
   "part.w65c02s": "W65C02S microprocessor"
 }

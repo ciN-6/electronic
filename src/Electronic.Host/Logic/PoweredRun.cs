@@ -188,9 +188,12 @@ internal sealed class PoweredRun
 
     private void NoteFault()
     {
-        if (_engine.Fault is { } fault)
-            Failure = new(_build.Parts.First(part => part.Id == fault.PartId).PartId, fault.Exception);
+        if (_engine.Fault is not null)
+            Failure = Blame(_engine.Fault);
     }
+
+    // Apart from NoteFault, which would otherwise make the lambda's closure at every slice, fault or not.
+    private PartFailure Blame(PartFault fault) => new(_build.Parts.First(part => part.Id == fault.PartId).PartId, fault.Exception);
 
     private readonly record struct Mark(long Time, double[] Sums);
 }

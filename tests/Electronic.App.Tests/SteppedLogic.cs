@@ -9,16 +9,22 @@ namespace Electronic.App.Tests;
 /// test runs, so a test never waits for the logic to catch up. It keeps what passed through it.
 /// </summary>
 /// <remarks>Brought over from SteppedLogic.cs in V1 (6502-builder, c25b817).</remarks>
-internal sealed class SteppedLogic(Playthrough playthrough) : ILogicChannels
+internal sealed class SteppedLogic(Playthrough playthrough, TimeProvider clock) : ILogicChannels
 {
-    private readonly LogicLoop _loop = new(playthrough);
+    private readonly LogicLoop _loop = new(playthrough, clock, seeds: () => 66);
 
     public List<Command> Sent { get; } = [];
 
     /// <summary>The last snapshot the view took.</summary>
     public Snapshot? Seen { get; private set; }
 
-    public void Step() => _loop.RunSlice();
+    /// <summary>The slices the logic thread would run by now.</summary>
+    public void Step()
+    {
+        while (_loop.RunSlice() == TimeSpan.Zero)
+        {
+        }
+    }
 
     public void Send(Command command)
     {

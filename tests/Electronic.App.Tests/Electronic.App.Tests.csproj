@@ -20,7 +20,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Include="../Shared/RepositoryRoot.cs;../Shared/TemporaryFolder.cs" LinkBase="Shared" />
+    <Compile Include="../Shared/RepositoryRoot.cs;../Shared/TemporaryFolder.cs;../Shared/HandClock.cs" LinkBase="Shared" />
+    <!-- The build of the first slice, wired here by gestures. -->
+    <Compile Include="../Electronic.Integration.Tests/NopBuild.cs" Link="Shared/NopBuild.cs" />
   </ItemGroup>
 
   <ItemGroup>
