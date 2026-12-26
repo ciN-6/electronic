@@ -1,0 +1,10 @@
+{
+  "id": "test-panels",
+  "name": "Test panels",
+  "description": "Panels, a command and a saved state, for the tests of the drawers: well behaved and faulty ones.",
+  "version": "0.1.0",
+  "host": "0.2.0",
+  "panels": "0.2.0",
+  "assembly": "TestPanels.dll",
+  "class": "TestPanels.PanelsMod"
+}

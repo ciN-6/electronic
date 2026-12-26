@@ -1,0 +1,8 @@
+{
+  "test-panels.tally": "Tally",
+  "test-panels.gauge": "Gauge",
+  "test-panels.faulty": "Faulty",
+  "test-panels.fragile": "Fragile",
+  "test-panels.count": "Counted: {count}",
+  "test-panels.full": "The tally is full at {count}."
+}
