@@ -1,0 +1,9 @@
+{
+  "id": "test-stock",
+  "name": "Test stock",
+  "description": "A game mode that hands out a fixed number of copies of each part, and sells nothing.",
+  "version": "0.1.0",
+  "host": "0.1.0",
+  "assembly": "TestStock.dll",
+  "class": "TestStock.StockMod"
+}

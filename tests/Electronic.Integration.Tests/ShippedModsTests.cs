@@ -1,3 +1,4 @@
+using Electronic.App;
 using Electronic.Contract.Panels;
 using Electronic.Host;
 using Electronic.Host.Mods;
@@ -51,7 +52,7 @@ public sealed class ShippedModsTests : IDisposable
 
     private LoadedMods Load() => ModLoader.Load(new(Path.Combine(ProgramOutput.Folder, "mods"), _player.Path)
     {
-        Program = new HostRegistration(),
+        Program = new AppRegistration(),
         PanelsContract = typeof(IPanel).Assembly,
     });
 }

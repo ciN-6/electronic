@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:app="using:Electronic.App"
              xmlns:w="using:Electronic.App.Workbenches"
+             xmlns:d="using:Electronic.App.Drawers"
              x:Class="Electronic.App.PlaythroughView"
              x:ClassModifier="internal"
              Background="{DynamicResource PanelBackgroundBrush}">
@@ -32,21 +33,33 @@
         <!-- Not focusable: the space bar pans the workbench. -->
         <DockPanel>
           <Button x:Name="MainMenu" Classes="bar" DockPanel.Dock="Right" Focusable="False" />
-          <ToggleButton x:Name="PowerSwitch" Classes="power" Focusable="False" HorizontalAlignment="Left" />
+          <StackPanel Orientation="Horizontal" Spacing="16">
+            <ToggleButton x:Name="PowerSwitch" Classes="power" Focusable="False" />
+            <!-- Every panel the playthrough has, ticked while open. -->
+            <Border IsVisible="{Binding #ViewMenu.IsVisible}" BorderThickness="2" BorderBrush="{DynamicResource FrameStrokeBrush}">
+              <Menu x:Name="ViewMenu" IsVisible="False" Background="Transparent">
+                <MenuItem x:Name="ViewItems" Padding="16,0" MinHeight="0" Height="25" />
+              </Menu>
+            </Border>
+          </StackPanel>
         </DockPanel>
       </Border>
-      <Panel ClipToBounds="True">
-        <w:WorkbenchView x:Name="Workbench" />
-        <Border x:Name="Refusal" Classes="notice" IsVisible="False" IsHitTestVisible="False"
-                HorizontalAlignment="Center" VerticalAlignment="Center">
-          <TextBlock x:Name="RefusalText" />
-        </Border>
-        <!-- What happened to the build or to its file: a part burnt out, the power cut, a save refused. -->
-        <Border x:Name="Notice" Classes="notice" IsVisible="False" IsHitTestVisible="False"
-                HorizontalAlignment="Center" VerticalAlignment="Top">
-          <TextBlock x:Name="NoticeText" />
-        </Border>
-      </Panel>
+      <d:DrawersView x:Name="Desktop">
+        <d:DrawersView.Workbench>
+        <Panel ClipToBounds="True">
+          <w:WorkbenchView x:Name="Workbench" />
+          <Border x:Name="Refusal" Classes="notice" IsVisible="False" IsHitTestVisible="False"
+                  HorizontalAlignment="Center" VerticalAlignment="Center">
+            <TextBlock x:Name="RefusalText" />
+          </Border>
+          <!-- What happened to the build or to its file: a part burnt out, the power cut, a save refused. -->
+          <Border x:Name="Notice" Classes="notice" IsVisible="False" IsHitTestVisible="False"
+                  HorizontalAlignment="Center" VerticalAlignment="Top">
+            <TextBlock x:Name="NoticeText" />
+          </Border>
+        </Panel>
+        </d:DrawersView.Workbench>
+      </d:DrawersView>
     </DockPanel>
   </Grid>
 </UserControl>

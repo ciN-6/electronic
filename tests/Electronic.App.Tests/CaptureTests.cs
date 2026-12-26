@@ -7,6 +7,7 @@ using Avalonia.Media.Imaging;
 using Electronic.Contract;
 using Electronic.Host;
 using Electronic.Host.Mods;
+using Electronic.Host.Saves;
 using Electronic.Tests;
 
 namespace Electronic.App.Tests;
@@ -85,7 +86,7 @@ public sealed class CaptureTests
         folders.Write("data/saves/playthrough-8.json", "{");
         var catalog = ModCatalog.Read(new(Path.Combine(ProgramFolder, "mods"), folders.Folders.PlayerMods)
         {
-            Program = new HostRegistration(),
+            Program = new AppRegistration(),
             PanelsContract = typeof(Electronic.Contract.Panels.IPanel).Assembly,
         });
         var menu = new Menu(folders, catalog: catalog);
@@ -124,10 +125,14 @@ public sealed class CaptureTests
     {
         var mods = ModLoader.Load(new(Path.Combine(ProgramFolder, "mods"), Path.Combine(ProgramFolder, "no-mods"))
         {
-            Program = new HostRegistration(),
+            Program = new AppRegistration(),
             PanelsContract = typeof(Electronic.Contract.Panels.IPanel).Assembly,
         });
-        return (mods, Playthrough.From(mods));
+        // The Sandbox, chosen as the menu does: the Career comes first.
+        var empty = new PlaythroughSave(
+            "0.0.0", "Capture", default, new("sandbox", "sandbox"), [], [],
+            [new(SavedWorkbench.MainId, null, 1, [], [])], new Dictionary<string, SavedState>());
+        return (mods, Playthrough.Start(mods, empty).Playthrough!);
     }
 
     internal static string ProgramFolder

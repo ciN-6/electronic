@@ -1,0 +1,87 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Electronic.App.Drawers.DrawersView"
+             x:ClassModifier="internal"
+             Background="{DynamicResource PanelBackgroundBrush}"
+             TextElement.Foreground="{DynamicResource TextBrush}">
+
+  <UserControl.Styles>
+    <!-- Frames of 2 pixels, as everywhere in the program. -->
+    <Style Selector="Button">
+      <Setter Property="BorderThickness" Value="2" />
+      <Setter Property="Padding" Value="12,4" />
+    </Style>
+    <Style Selector="TextBox">
+      <Setter Property="BorderThickness" Value="2" />
+    </Style>
+    <Style Selector="TextBox /template/ Border#PART_BorderElement, TextBox:focus /template/ Border#PART_BorderElement">
+      <Setter Property="BorderThickness" Value="2" />
+    </Style>
+    <Style Selector="Border.drawer">
+      <Setter Property="Background" Value="{DynamicResource PanelBackgroundBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource FrameStrokeBrush}" />
+    </Style>
+    <Style Selector="Border.tab">
+      <Setter Property="Padding" Value="12,4" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Border.tab:pointerover">
+      <Setter Property="Background" Value="{DynamicResource SubtleBorderBrush}" />
+    </Style>
+    <Style Selector="Border.drawer.expanded Border.tab.active">
+      <Setter Property="Background" Value="{DynamicResource FrameStrokeBrush}" />
+    </Style>
+    <Style Selector="Border.drawer.expanded Border.tab.active TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource PanelBackgroundBrush}" />
+    </Style>
+    <Style Selector="Button.tab-close">
+      <Setter Property="Padding" Value="2" />
+      <Setter Property="MinWidth" Value="0" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.tab-close /template/ ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.tab-close Path">
+      <Setter Property="Stroke" Value="{DynamicResource FrameStrokeBrush}" />
+    </Style>
+    <Style Selector="Button.tab-close:pointerover Path">
+      <Setter Property="Stroke" Value="{DynamicResource AccentBrush}" />
+    </Style>
+    <Style Selector="Border.drawer.expanded Border.tab.active Button.tab-close Path">
+      <Setter Property="Stroke" Value="{DynamicResource PanelBackgroundBrush}" />
+    </Style>
+    <Style Selector="Border.group-line">
+      <Setter Property="Background" Value="{DynamicResource FrameStrokeBrush}" />
+    </Style>
+    <Style Selector="Border.handle">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Border.handle:pointerover">
+      <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+    </Style>
+    <Style Selector="Border.drop-zone">
+      <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="Opacity" Value="0.25" />
+    </Style>
+    <Style Selector="Border.drop-zone.hot">
+      <Setter Property="Opacity" Value="0.6" />
+    </Style>
+  </UserControl.Styles>
+
+  <Panel>
+    <Grid x:Name="Layout" ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,*,Auto">
+      <Decorator x:Name="Center" Grid.Column="1" Grid.Row="1" />
+    </Grid>
+    <!-- A tab being dragged follows the pointer above everything. -->
+    <Canvas IsHitTestVisible="False">
+      <Border x:Name="Ghost" IsVisible="False" Padding="12,4" Background="{DynamicResource FrameStrokeBrush}">
+        <TextBlock x:Name="GhostText" Foreground="{DynamicResource PanelBackgroundBrush}" />
+      </Border>
+    </Canvas>
+  </Panel>
+</UserControl>
