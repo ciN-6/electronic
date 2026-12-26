@@ -24,6 +24,12 @@ public sealed record CareerState(
     /// <summary>The techs unlocked by a success that the player has not shown yet, sorted.</summary>
     public IReadOnlyList<string> NewTechs { get; init; } = [];
 
+    /// <summary>The Sections open in the explanation of each tech where the player opened or closed one, by tech id.</summary>
+    public IReadOnlyList<TechSections> OpenSections { get; init; } = [];
+
+    /// <summary>The techs whose list of parts to place the player closed, sorted.</summary>
+    public IReadOnlyList<string> ClosedPartsToPlace { get; init; } = [];
+
     /// <summary>What the main build holds of the parts to place of each unlocked tech that has some, by tech id.</summary>
     public IReadOnlyList<TechParts> PartsToPlace { get; init; } = [];
 
@@ -33,6 +39,13 @@ public sealed record CareerState(
     /// <summary>The success conditions met, by tech id then validation id.</summary>
     public IReadOnlyList<TechRecord> Records { get; init; } = [];
 }
+
+/// <summary>
+/// The Sections of one tech's explanation that are open. A tech with none listed was never touched, so that its first
+/// Section is open.
+/// </summary>
+/// <param name="Open">Their ranks among the level-2 headings, from 0, sorted; empty when all are closed.</param>
+public sealed record TechSections(string TechId, IReadOnlyList<int> Open);
 
 /// <summary>The current trial of one success condition still unmet.</summary>
 /// <param name="WorkUnits">Of the open trial; 0 when none is open.</param>
@@ -67,6 +80,13 @@ public sealed record BuyMissingParts(string TechId);
 
 /// <summary>Chooses the unlocked tech the Instruction panel shows.</summary>
 public sealed record ShowTech(string TechId);
+
+/// <summary>Keeps which Sections of an unlocked tech's explanation are open.</summary>
+/// <param name="Open">The ranks of all of them; they replace those kept.</param>
+public sealed record SetOpenSections(string TechId, IReadOnlyList<int> Open);
+
+/// <summary>Opens or closes the list of an unlocked tech's parts to place.</summary>
+public sealed record SetPartsToPlaceOpen(string TechId, bool IsOpen);
 
 /// <summary>A part at a grade on sale.</summary>
 /// <param name="Price">Of one copy.</param>

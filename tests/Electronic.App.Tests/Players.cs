@@ -35,8 +35,11 @@ internal sealed class PlayerData : IDisposable
     }
 
     /// <summary>A mod with one tech, which puts the faster grade of the clock module of <c>core</c> on sale.</summary>
-    public void FasterClock()
+    /// <param name="explanation">The explanation of its tech, if it brings one.</param>
+    public void FasterClock(string? explanation = null)
     {
+        if (explanation is not null)
+            Write("faster-clock/lang/en/techs/faster.md", explanation);
         Mod("faster-clock", "Faster clock", """, "dependencies": { "core": "0.2.0" }""");
         Write("faster-clock/techs/faster.json", """{ "unlockedParts": { "clock-module": { "grade": "fast" } } }""");
     }

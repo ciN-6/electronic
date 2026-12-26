@@ -81,7 +81,7 @@ The panel of the desktop that shows the explanation of one tech, its hints, and 
 _Avoid_: Tech panel, Tech tab, lesson
 
 **Parts to place**:
-The parts a tech says its explanation has the player place, each with how many the main build should hold in all, shown in the Instruction panel beside how many it holds now. It only counts: a part counts wherever it sits, wired right or not, burnt out or not, but not a ghost part or a pending part, and the count falls when one is removed. It is not a shopping list: the player buys what they choose, spares included, and it leaves wires out. A tech may have none.
+The parts a tech says its explanation has the player place, each with how many the main build should hold in all, shown in the Instruction panel beside how many it holds now. It only counts: a part counts wherever it sits, wired right or not, burnt out or not, but not a ghost part or a pending part, and the count falls when one is removed. It is not a shopping list: the player buys what they choose, spares included, and it leaves wires out. A tech may have none. The player opens and closes the list, whose title shows the total while it is closed, a part placed in excess left out of it; whether the list of each tech is closed is part of the playthrough.
 _Avoid_: Checklist, steps, objectives, batch
 
 **Hint**:
@@ -145,7 +145,7 @@ The copies of parts the player owns but has not placed, each at its grade. Every
 _Avoid_: Stock
 
 **Playthrough**:
-One game the player has going, in one **game mode**, from its start onward: the name the player gives it, its main build, the mods it runs with, where the panels of its drawers sit and which panels the player closed, and what its game mode and its mods keep, such as, in the Career, the products in progress, the records and unlocked techs, the money, the inventory and orders, and the explanation the Instruction panel shows. The player can keep several side by side. Quitting cuts the power: a playthrough comes back with every workbench switched off, so what only lived while the build ran, such as the contents of memory and the current trial, is gone. In French, and in the French menu, it is a « partie »; the English menu says "New game" and "Saved games".
+One game the player has going, in one **game mode**, from its start onward: the name the player gives it, its main build, the mods it runs with, where the panels of its drawers sit and which panels the player closed, and what its game mode and its mods keep, such as, in the Career, the products in progress, the records and unlocked techs, the money, the inventory and orders, and the explanation the Instruction panel shows, with which of its Sections are open and whether its parts to place are closed. The player can keep several side by side. Quitting cuts the power: a playthrough comes back with every workbench switched off, so what only lived while the build ran, such as the contents of memory and the current trial, is gone. In French, and in the French menu, it is a « partie »; the English menu says "New game" and "Saved games".
 _Avoid_: Career, save, slot, profile, game
 
 **Desktop**:

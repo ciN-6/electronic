@@ -38,10 +38,15 @@ internal sealed class CareerPlayer : IDisposable
         _data.Dispose();
     }
 
-    public void Reopen()
+    /// <summary>Leaves the playthrough and opens it again.</summary>
+    /// <param name="edit">What happens to its save file meanwhile.</param>
+    public void Reopen(Func<string, string>? edit = null)
     {
-        var id = Path.GetFileNameWithoutExtension(Directory.GetFiles(_data.Folders.Saves, "*.json").Single());
+        var file = Directory.GetFiles(_data.Folders.Saves, "*.json").Single();
+        var id = Path.GetFileNameWithoutExtension(file);
         Run.Leave();
+        if (edit is not null)
+            File.WriteAllText(file, edit(File.ReadAllText(file)));
         Run.OpenSaved(id);
         Ui.Settle();
     }
