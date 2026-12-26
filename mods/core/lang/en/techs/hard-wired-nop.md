@@ -4,6 +4,8 @@ A computer starts with its processor. Yours is a [W65C02S](part:w65c02s), a mode
 
 Here you give it all of that, and it runs one instruction for ever: `NOP`, which does nothing for two clock cycles and moves on to the next address. Three LEDs on its address lines show it at work: they count in binary.
 
+This text says what to connect, and why. Where each part goes is up to you.
+
 Point at a link in this text to see the part or the pin it names, once it is placed. Click it to bring it to the middle.
 
 ## Get the parts
@@ -21,7 +23,7 @@ Click **Buy what is missing**, in the Instruction panel: it buys all of these at
 | 3 | [LEDs](part:led-red) |
 | 1 | [push-button](part:push-button) |
 
-Wires are not in that lot. In the Shop panel, buy 25 [jumper wires](part:wire): the build takes 19, and a few spares are welcome.
+Wires are not in that lot. In the Shop panel, buy 30 [jumper wires](part:wire): the build takes about 20, depending on where you put the parts.
 
 ## Handle the parts
 
@@ -33,60 +35,37 @@ Wires are not in that lot. In the Shop panel, buy 25 [jumper wires](part:wire): 
 
 ## Find your way on the breadboard
 
-The rows of holes are lettered `a` to `j`, with a groove between `e` and `f`. The columns are numbered from 1, on the left. So `g10` is row g, column 10.
+A groove runs along the middle of the board. On each side of it, the holes stand in columns of five, and one strip of metal joins the five holes of a column. Whatever sits in one of them is connected to the others. Nothing crosses the groove, and two columns side by side are not connected.
 
-In each column, the five holes `a` to `e` are joined by one strip of metal, and so are the five holes `f` to `j`. Whatever sits in one of them is connected to the others.
+Along the top and the bottom run the **rails**, each joined from end to end: a **+** rail beside a red line, a **−** rail beside a blue one. The top rails and the bottom rails are not connected to each other.
 
-Along the top and the bottom run the **rails**, each joined from end to end: a **+** rail beside a red line, a **−** rail beside a blue one. Where this text says a rail, any free hole of it will do; take one near the other end of the wire.
+So to connect two things, put them in the same column, or run a wire from the column of one to the column of the other.
 
 ## Seat the board and the processor
 
 Place the [breadboard](part:breadboard) with room above it for the two modules.
 
-Hold the processor over the board so that it straddles the groove, pin 1 at the bottom left, in column 10. Its 40 pins then fill columns 10 to 29 of rows `g` and `c`. Point at a leg to read its number and name.
-
-| Part | Pin 1 |
-|---|---|
-| [W65C02S](part:w65c02s) | g10 |
+Hold the [processor](part:w65c02s) over the board so that it straddles the groove. Anywhere else, the strips would join its pins to each other. Leave free columns beside it for the push-button and the LEDs. Point at a leg to read its number and name.
 
 ## Give it power
 
-Put the [5 V power module](part:power-module) on the table a little way above the board, with a gap of a few holes between its two pins and the board. If they snap into holes, drag it further up. When the power is on, it holds one pin at 5 V and the other at ground.
+Put the [5 V power module](part:power-module) on the table a little way above the board, with a gap of a few holes between its two pins and the board. If they snap into holes, drag it further up. When the power is on, it holds its [+5V](pin:power-module/1) pin at 5 V and its [GND](pin:power-module/2) pin at ground.
 
-Feed the top rails from it, then join them to the bottom rails at the right end. Then power the processor: [VDD](pin:w65c02s/8) is pin 8, [VSS](pin:w65c02s/21) is pin 21.
+Feed a **+** rail from the first and a **−** rail from the second. If you use the rails on both sides of the board, join the two **+** rails together, and the two **−** rails together.
 
-| From | To |
-|---|---|
-| [+5V](pin:power-module/1) of the power module | top + rail, left end |
-| [GND](pin:power-module/2) of the power module | top − rail, left end |
-| top + rail, right end | bottom + rail, right end |
-| top − rail, right end | bottom − rail, right end |
-| [VDD](pin:w65c02s/8) i17 | bottom + rail |
-| [VSS](pin:w65c02s/21) a29 | top − rail |
+Then power the processor: [VDD](pin:w65c02s/8) goes to **+**, [VSS](pin:w65c02s/21) to **−**.
 
 ## Hold its inputs high
 
-An input left unconnected floats: it reads 1 or 0 at random, and the processor misbehaves. These five must stay high for it to run.
-
-| From | To |
-|---|---|
-| [RDY](pin:w65c02s/2) i11 | bottom + rail |
-| [IRQB](pin:w65c02s/4) i13 | bottom + rail |
-| [NMIB](pin:w65c02s/6) i15 | bottom + rail |
-| [BE](pin:w65c02s/36) a14 | top + rail |
-| [SOB](pin:w65c02s/38) a12 | top + rail |
+An input left unconnected floats: it reads 1 or 0 at random, and the processor misbehaves. These five must stay high for it to run, so each goes to a **+** rail: [RDY](pin:w65c02s/2), [IRQB](pin:w65c02s/4), [NMIB](pin:w65c02s/6), [BE](pin:w65c02s/36) and [SOB](pin:w65c02s/38).
 
 For now, leave its outputs unconnected. It drives them itself, and one wired to a rail would fight that rail.
 
 ## Add the clock
 
-The processor takes each step on a tick of its clock. Put the [clock module](part:clock-module) on the table above the board too, beside the power module, with the same gap under its three pins. Its [CLK](pin:clock-module/3) output goes to [PHI2](pin:w65c02s/37), pin 37 of the processor.
+The processor takes each step on a tick of its clock. Put the [clock module](part:clock-module) on the table above the board too, beside the power module, with the same gap under its three pins.
 
-| From | To |
-|---|---|
-| [GND](pin:clock-module/1) of the clock module | top − rail |
-| [+5V](pin:clock-module/2) of the clock module | top + rail |
-| [CLK](pin:clock-module/3) of the clock module | [PHI2](pin:w65c02s/37) a13 |
+It needs power like the rest: [+5V](pin:clock-module/2) to a **+** rail, [GND](pin:clock-module/1) to a **−** rail. Its output, [CLK](pin:clock-module/3), goes to the clock input of the processor, [PHI2](pin:w65c02s/37).
 
 The module has three controls, worked by clicking on them:
 
@@ -96,66 +75,29 @@ The module has three controls, worked by clicking on them:
 
 ## Add a reset
 
-The processor starts wherever chance left it. [RESB](pin:w65c02s/40), pin 40, resets it: the *B* says it is **active low**, so the processor is held in reset while the pin is at 0 and runs while it is at 1.
+The processor starts wherever chance left it. [RESB](pin:w65c02s/40) resets it: the *B* says it is **active low**, so the processor is held in reset while the pin is at 0 and runs while it is at 1.
 
-A resistor to the **+** rail holds the pin at 1, weakly. A push-button to the **−** rail pulls it to 0 while you press it, and wins over the resistor.
+A [1 kΩ resistor](part:resistor-1k) from RESB to a **+** rail holds the pin at 1, weakly. A [push-button](part:push-button) between RESB and a **−** rail pulls it to 0 while you press it, and wins over the resistor.
 
-The push-button straddles the groove with its pin 1 in `f3`. Its two legs on the left, in column 3, are joined inside it, and so are its two legs on the right, in column 4. Pressing it joins the two columns.
-
-| Part | Pin 1 |
-|---|---|
-| [push-button](part:push-button) | f3 |
-
-| Part | Leg 1 | Leg 2 |
-|---|---|---|
-| [1 kΩ](part:resistor-1k) | a10 | top + rail |
-
-| From | To |
-|---|---|
-| [RESB](pin:w65c02s/40) b10 | b3 |
-| b4 | top − rail |
+The push-button straddles the groove too. Its two legs on the left are joined inside it, and so are its two legs on the right. Pressing it joins the left to the right, so RESB goes to one side and the **−** rail to the other.
 
 ## Give it something to read
 
-There is no memory, so the processor reads whatever is on its eight data lines, D0 to D7. Set them to `$EA`, the code of `NOP` (the `$` marks a number written in hexadecimal): in binary `11101010`, from D7 down to D0. A 1 is a resistor to the **+** rail, a 0 a resistor to the **−** rail.
+There is no memory, so the processor reads whatever is on its eight data lines, [D7](pin:w65c02s/26), [D6](pin:w65c02s/27), [D5](pin:w65c02s/28), [D4](pin:w65c02s/29), [D3](pin:w65c02s/30), [D2](pin:w65c02s/31), [D1](pin:w65c02s/32) and [D0](pin:w65c02s/33). Set them to `$EA`, the code of `NOP` (the `$` marks a number written in hexadecimal).
+
+In binary, `$EA` is `11101010`, one digit for each line, from D7 on the left to D0 on the right. For a 1, put a [1 kΩ resistor](part:resistor-1k) from the line to a **+** rail; for a 0, from the line to a **−** rail.
 
 A resistor only lends its level: if the processor drives the line itself, it wins, and nothing is harmed.
 
-| Part | Leg 1 | Leg 2 |
-|---|---|---|
-| [1 kΩ](part:resistor-1k) | [D7](pin:w65c02s/26) a24 | top + rail |
-| [1 kΩ](part:resistor-1k) | [D6](pin:w65c02s/27) a23 | top + rail |
-| [1 kΩ](part:resistor-1k) | [D5](pin:w65c02s/28) a22 | top + rail |
-| [1 kΩ](part:resistor-1k) | [D4](pin:w65c02s/29) a21 | top − rail |
-| [1 kΩ](part:resistor-1k) | [D3](pin:w65c02s/30) a20 | top + rail |
-| [1 kΩ](part:resistor-1k) | [D2](pin:w65c02s/31) a19 | top − rail |
-| [1 kΩ](part:resistor-1k) | [D1](pin:w65c02s/32) a18 | top + rail |
-| [1 kΩ](part:resistor-1k) | [D0](pin:w65c02s/33) a17 | top − rail |
-
 ## Add three LEDs
 
-The LEDs show the three lowest address lines, [A0](pin:w65c02s/9), [A1](pin:w65c02s/10) and [A2](pin:w65c02s/11).
+The LEDs show the three lowest address lines, [A0](pin:w65c02s/9), [A1](pin:w65c02s/10) and [A2](pin:w65c02s/11). Each line goes through an [LED](part:led-red), then a [220 Ω resistor](part:resistor-220), to a **−** rail.
 
-An LED lets current through one way only. Its first leg is the **anode**, [A](pin:led-red/1), which goes toward the 5 V side. Its second is the **cathode**, [K](pin:led-red/2), on the flat side of the dome, which goes toward ground. So start each drag from the anode's hole.
+An LED lets current through one way only. Its first leg is the **anode**, [A](pin:led-red/1), which goes toward the address line. Its second is the **cathode**, [K](pin:led-red/2), on the flat side of the dome, which goes toward ground. So start each drag from the anode's hole, and give the two legs a column each.
 
-Each LED needs its 220 Ω resistor. Without it, far more current flows than the LED can bear, and it burns out.
+Without its resistor, far more current flows than the LED can bear, and it burns out.
 
-| Part | Leg 1 | Leg 2 |
-|---|---|---|
-| [LED](part:led-red) for A2 | h35 | h38 |
-| [LED](part:led-red) for A1 | h42 | h45 |
-| [LED](part:led-red) for A0 | h49 | h52 |
-| [220 Ω](part:resistor-220) | j38 | bottom − rail |
-| [220 Ω](part:resistor-220) | j45 | bottom − rail |
-| [220 Ω](part:resistor-220) | j52 | bottom − rail |
-
-| From | To |
-|---|---|
-| [A0](pin:w65c02s/9) i18 | i49 |
-| [A1](pin:w65c02s/10) i19 | i42 |
-| [A2](pin:w65c02s/11) i20 | i35 |
-
-A0 is on the right, so the three read as a binary number.
+Put the LED of A0 on the right, A1 in the middle and A2 on the left: the three then read as a binary number.
 
 ## Check your wiring
 
@@ -169,14 +111,24 @@ Hold **Alt** and point at a wire, a hole or a pin: everything connected to it li
 4. From there they count: 011, 100, and so on up to 111, then 000 again, for ever.
 5. Click the clock's knob to make it count faster.
 
-A0 changes once every **two** ticks of the clock, not every tick, because a `NOP` takes two cycles. A1 changes half as often as A0, and A2 half as often as A1.
-
 To follow it tick by tick, set the switch to **STEP**. The count stands still, and moves up by one every two presses of the STEP button.
+
+## Why they count from 0 to 7
+
+Nothing in this build was told to count, and the LEDs only show what reaches them. The count comes from the processor.
+
+Inside it, the **program counter** holds the address of the next byte to read. The processor puts that address on its address lines and reads the byte it finds there: here, always `$EA`. A `NOP` asks for nothing, so all that is left is to move the program counter on by one, and read again. The address goes up by one with each `NOP`.
+
+A `NOP` takes two ticks of the clock, so the address moves once every **two** ticks. A0, its lowest bit, changes each time. A1 changes half as often as A0, and A2 half as often as A1: that is counting in binary.
+
+Three bits can show eight values, from 000 to 111: 0 to 7. The address has sixteen, A0 to A15, and does not stop at 7. After 111, the three lowest bits go back to 000 and one is carried to A3, which has no LED. An LED there would change once every eight addresses.
+
+A real program moves forward in the same way. With a memory on the data lines, each address holds a byte of its own, and the program counter walks through them one instruction after another, until an instruction sends it elsewhere.
 
 ## If it does not count
 
 - **No green light on the power module:** check its two wires to the rails.
 - **An LED has a burn mark:** it is dead. Remove it, buy another in the Shop panel, and check its 220 Ω resistor before switching on again.
-- **One LED never lights:** check that its flat side is on the right, away from the anode's hole, and follow its wires with Alt.
-- **The LEDs stay as they are:** check that the clock is in RUN, that CLK reaches PHI2, that the five inputs and VDD are on a **+** rail, and that RESB is not held low: its resistor goes to a **+** rail, and the push-button sits with its pin 1 in `f3`.
+- **One LED never lights:** check that its flat side is toward ground, and follow its wires with Alt.
+- **The LEDs stay as they are:** check that the clock is in RUN, that CLK reaches PHI2, that the five inputs and VDD are on a **+** rail, and that this rail is fed. Check too that RESB is not held low: its resistor goes to a **+** rail, and the push-button straddles the groove, with RESB on one side and the **−** rail on the other.
 - **They flicker or count oddly:** an input or a data line is left floating. Point at each with Alt held.
