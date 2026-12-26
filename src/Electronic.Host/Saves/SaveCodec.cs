@@ -32,7 +32,7 @@ public static class SaveCodec
     public static byte[] Write(PlaythroughSave save)
     {
         using var stream = new MemoryStream();
-        using (var json = new Utf8JsonWriter(stream, new() { Indented = true, NewLine = "\n" }))
+        using (var json = Writer(stream))
         {
             json.WriteStartObject();
             json.WriteNumber("format", PlaythroughSave.Format);
@@ -54,21 +54,48 @@ public static class SaveCodec
             Array(json, "mods", save.Mods, WriteMod);
             Array(json, "models", save.Models, WriteModel);
             Array(json, "workbenches", save.Workbenches, WriteWorkbench);
-            json.WriteStartObject("state");
-            foreach (var (mod, state) in save.States)
-            {
-                json.WriteStartObject(mod);
-                json.WriteString("version", state.Version);
-                json.WritePropertyName("data");
-                json.WriteRawValue(state.Data.GetRawText());
-                json.WriteEndObject();
-            }
-
-            json.WriteEndObject();
+            WriteStates(json, save.States);
             json.WriteEndObject();
         }
 
         return stream.ToArray();
+    }
+
+    /// <summary>
+    /// Throws what writing this state into a file, or reading that file again, would: what the data of a mod may hold is
+    /// more than a file may.
+    /// </summary>
+    internal static void Check(string mod, SavedState state)
+    {
+        using var stream = new MemoryStream();
+        using (var json = Writer(stream))
+        {
+            // As deep as in the file of a playthrough.
+            json.WriteStartObject();
+            WriteStates(json, new Dictionary<string, SavedState> { [mod] = state });
+            json.WriteEndObject();
+        }
+
+        using var read = Parse(stream.ToArray());
+    }
+
+    private static Utf8JsonWriter Writer(Stream stream) => new(stream, new() { Indented = true, NewLine = "\n" });
+
+    private static JsonDocument Parse(ReadOnlyMemory<byte> bytes) => JsonDocument.Parse(bytes, new() { MaxDepth = MaxDepth });
+
+    private static void WriteStates(Utf8JsonWriter json, IReadOnlyDictionary<string, SavedState> states)
+    {
+        json.WriteStartObject("state");
+        foreach (var (mod, state) in states)
+        {
+            json.WriteStartObject(mod);
+            json.WriteString("version", state.Version);
+            json.WritePropertyName("data");
+            json.WriteRawValue(state.Data.GetRawText());
+            json.WriteEndObject();
+        }
+
+        json.WriteEndObject();
     }
 
     public static SaveReading Read(ReadOnlyMemory<byte> bytes)
@@ -78,7 +105,7 @@ public static class SaveCodec
             if (!Utf8.IsValid(bytes.Span))
                 return new(SaveStatus.Unreadable);
 
-            using var document = JsonDocument.Parse(bytes, new() { MaxDepth = MaxDepth });
+            using var document = Parse(bytes);
             var root = document.RootElement;
 
             // Before anything else: a later format may have changed all the rest.
@@ -228,7 +255,7 @@ public static class SaveCodec
         }
 
         var burnt = part.Burnt;
-        if (burnt.Chip || burnt.Elements.Count > 0 || burnt.Supplies.Count > 0)
+        if (burnt.Any)
         {
             json.WriteStartObject("burnt");
             if (burnt.Elements.Count > 0)

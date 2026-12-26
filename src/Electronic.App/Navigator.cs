@@ -144,12 +144,12 @@ internal sealed class Navigator : IDisposable
         _window.ShowScreen(view);
 
         var build = opened.Playthrough.Build;
-        if (build.Parts.Any(part => part.Ghost is not null) || build.Wires.Any(wire => wire.Ghost is not null))
+        if (build.HasGhosts)
             view.Notify(new("app.ghosts", MessageArgument.List("mods", [.. opened.GhostMods.Select(mod => mod.Name)])));
 
-        if (opened.FromBackup)
+        if (opened.File.FromBackup)
         {
-            var date = opened.SavedAt.ToLocalTime().ToString(MainMenuView.DateFormat, CultureInfo.InvariantCulture);
+            var date = opened.File.Save.SavedAt.ToLocalTime().ToString(MainMenuView.DateFormat, CultureInfo.InvariantCulture);
             Say(formatter.Format(new("app.opened-backup", MessageArgument.Raw("date", date))));
         }
     }

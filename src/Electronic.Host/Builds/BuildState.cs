@@ -46,4 +46,8 @@ public sealed record PlacedWire(int Id, string PartId, string Grade, PlugPoint F
 }
 
 /// <summary>A build at one moment. It never changes: a change makes another, with a higher version.</summary>
-public sealed record BuildState(long Version, IReadOnlyList<PlacedPart> Parts, IReadOnlyList<PlacedWire> Wires);
+public sealed record BuildState(long Version, IReadOnlyList<PlacedPart> Parts, IReadOnlyList<PlacedWire> Wires)
+{
+    /// <summary>Whether a part or a wire is a ghost, which keeps the power off.</summary>
+    public bool HasGhosts => Parts.Any(part => part.Ghost is not null) || Wires.Any(wire => wire.Ghost is not null);
+}

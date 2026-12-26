@@ -20,6 +20,9 @@ public sealed record PlaythroughSave(
 {
     /// <summary>The version of the host's part of the file.</summary>
     public const int Format = 1;
+
+    /// <summary>The version of the program running, which a file says it was written by.</summary>
+    internal static string ThisProgram { get; } = typeof(PlaythroughSave).Assembly.GetName().Version!.ToString(3);
 }
 
 public sealed record SavedMode(string Id, string Mod);

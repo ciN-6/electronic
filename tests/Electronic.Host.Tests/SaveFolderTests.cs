@@ -269,6 +269,24 @@ public sealed class SaveFolderTests : IDisposable
         Assert.Null(open.Write(SaveSample.Save("new")));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_write_refused_at_its_last_step_leaves_the_last_good_file_in_its_place(bool damaged)
+    {
+        var id = Twice();
+        var good = File.ReadAllBytes(At(id + (damaged ? ".bak" : ".json")));
+        if (damaged)
+            File.WriteAllText(At(id + ".json"), "damaged");
+
+        using (var open = Open(id, new RefusingLastStep()))
+            Assert.Equal("saves.write-refused", open.Write(SaveSample.Save("newer"))!.Key);
+
+        // Left without saving: what was refused does not come back.
+        Assert.Equal(good, File.ReadAllBytes(At(id + ".json")));
+        Assert.Equal(damaged ? "old" : "new", NameOpened(id));
+    }
+
     [Fact]
     public void A_disk_that_refuses_is_a_message_never_an_exception()
     {
@@ -412,6 +430,19 @@ public sealed class SaveFolderTests : IDisposable
         {
             if (++_step == Before)
                 throw new Stopped();
+        }
+    }
+
+    /// <summary>The disk refuses to put the new file in place.</summary>
+    private sealed class RefusingLastStep : ISaveFiles
+    {
+        public void Write(string path, ReadOnlySpan<byte> bytes) => SaveFiles.Disk.Write(path, bytes);
+
+        public void Move(string from, string to)
+        {
+            if (from.EndsWith(".new", StringComparison.Ordinal))
+                throw new IOException("Not now.");
+            SaveFiles.Disk.Move(from, to);
         }
     }
 

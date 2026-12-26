@@ -1,3 +1,4 @@
+using Electronic.Contract;
 using Electronic.Host.Saves;
 
 namespace Electronic.Host.Tests;
@@ -86,6 +87,35 @@ public sealed class PlaythroughOpenerTests : IDisposable
 
         Assert.Equal(("saves.mode-missing", "Name of rules"), (refused.Reason.Key, refused.Reason.Arg("mod")));
         Free(id);
+    }
+
+    [Fact]
+    public void When_the_mod_of_its_mode_is_refused_it_does_not_open_and_the_reason_is_said()
+    {
+        Mode("rules");
+        var id = _folder.Create("base", "rules");
+        _folder.Mods.Manifest("rules", "1.0.0", "9.0.0", TestMods.Code("rules"));
+
+        var refused = Assert.IsType<PlaythroughRefused>(_folder.Opener.Open(id)).Reason;
+
+        Assert.Equal(("saves.mode-out", "Name of rules"), (refused.Key, refused.Arg("mod")));
+        var reason = Assert.IsType<NestedArgument>(refused.Arguments.Single(each => each.Name == "reason"));
+        Assert.Equal("mods.refused.host-version", reason.Message.Key);
+        Free(id);
+    }
+
+    [Fact]
+    public void Two_mods_that_clash_are_each_offered_and_making_it_with_both_says_why()
+    {
+        _folder.Mods.Mod("alpha", TestMods.After("bravo"));
+        _folder.Mods.Mod("bravo", TestMods.After("alpha"));
+
+        var refused = _folder.Opener.Create("Game", ["alpha", "bravo"], null, out var id)!;
+
+        Assert.Null(id);
+        Assert.Equal(("saves.mod-refused", "Name of alpha"), (refused.Key, refused.Arg("mod")));
+        var reason = Assert.IsType<NestedArgument>(refused.Arguments.Single(each => each.Name == "reason"));
+        Assert.Equal("mods.refused.circle", reason.Message.Key);
     }
 
     [Fact]
@@ -186,7 +216,6 @@ public sealed class PlaythroughOpenerTests : IDisposable
 
         using var game = _folder.Open(id);
 
-        Assert.True(game.Opened.FromBackup);
-        Assert.Equal(game.Opened.File.Save.SavedAt, game.Opened.SavedAt);
+        Assert.True(game.Opened.File.FromBackup);
     }
 }

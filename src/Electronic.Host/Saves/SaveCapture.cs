@@ -11,8 +11,6 @@ internal sealed class SaveCapture(
     IReadOnlyDictionary<string, IReadOnlyList<string>> partGivers,
     IReadOnlyList<(string Mod, ISavedState State)> states, PlaythroughContext context)
 {
-    private static readonly string Program = typeof(SaveCapture).Assembly.GetName().Version!.ToString(3);
-
     public PlaythroughContext Context { get; } = context;
 
     /// <summary>A state that throws lets a <see cref="SavedStateFailure"/> out.</summary>
@@ -38,7 +36,7 @@ internal sealed class SaveCapture(
 
         return read with
         {
-            Program = Program,
+            Program = PlaythroughSave.ThisProgram,
             Mods = ModsNow(),
             Models = models,
             Workbenches = [new(SavedWorkbench.MainId, seed, nextId, saved, wires)],
@@ -81,8 +79,10 @@ internal sealed class SaveCapture(
             var version = mods.Mods.First(each => each.Manifest.Id == mod).Manifest.Version.Text;
             try
             {
-                // Cloned here, so that a value the mod disposed or never made is its fault.
-                now[mod] = new(version, state.Write().Clone());
+                // Cloned and tried here, so that what a mod gives that no file can hold is its fault.
+                var kept = new SavedState(version, state.Write().Clone());
+                SaveCodec.Check(mod, kept);
+                now[mod] = kept;
             }
             catch (Exception error)
             {

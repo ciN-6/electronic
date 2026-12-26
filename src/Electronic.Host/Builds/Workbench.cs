@@ -31,7 +31,7 @@ internal sealed class Workbench
     /// <summary>Above every id given.</summary>
     public int NextId => _lastId + 1;
 
-    public bool HasGhosts => State.Parts.Any(part => part.Ghost is not null) || State.Wires.Any(wire => wire.Ghost is not null);
+    public bool HasGhosts => State.HasGhosts;
 
     /// <summary>What the mode had left after the last change; null until <see cref="Open"/>.</summary>
     public AvailableParts? Available { get; private set; }

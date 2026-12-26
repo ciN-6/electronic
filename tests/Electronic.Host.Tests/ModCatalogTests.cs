@@ -144,8 +144,32 @@ public sealed class ModCatalogTests : IDisposable
         _mods.Compile("bravo", "same", "public sealed class B { }");
         var catalog = Read();
 
-        Assert.Equal("mods.refused.name-taken", catalog.Mods[1].Refusal!.Key);
         Assert.Equal(["bravo"], catalog.Select(new HashSet<string> { "bravo" }).Loading);
+    }
+
+    [Fact]
+    public void Mods_that_clash_only_with_each_other_are_not_refused()
+    {
+        _mods.ShippedMod("alpha", TestMods.Code("same"));
+        _mods.Compile("alpha", "same", "public sealed class A { }");
+        _mods.Mod("bravo", TestMods.Code("same"));
+        _mods.Compile("bravo", "same", "public sealed class B { }");
+        _mods.Mod("charlie", TestMods.After("delta"));
+        _mods.Mod("delta", TestMods.After("charlie"));
+
+        Assert.All(Read().Mods, mod => Assert.Null(mod.Refusal));
+    }
+
+    [Fact]
+    public void A_mod_that_clashes_with_what_it_depends_on_is_refused()
+    {
+        _mods.Mod("alpha", TestMods.After("bravo"));
+        _mods.Mod("bravo", TestMods.Deps("alpha"));
+
+        var mods = Read().Mods;
+
+        Assert.Equal("mods.refused.circle", mods.Single(mod => mod.Id == "bravo").Refusal!.Key);
+        Assert.Null(mods.Single(mod => mod.Id == "alpha").Refusal);
     }
 
     private ModCatalog Read() => ModCatalog.Read(new(_mods.Shipped, _mods.Player));

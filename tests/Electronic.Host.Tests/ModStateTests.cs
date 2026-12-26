@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Electronic.Contract;
 using Electronic.Host.Logic;
 using Electronic.Host.Saves;
 
@@ -30,14 +31,31 @@ public sealed class ModStateTests : IDisposable
 
                 public void Read(SavedData data)
                 {
+                    if (data.Json.ValueKind != JsonValueKind.Object) return;
                     var text = data.Json.GetProperty("text").GetString();
                     if (text == "throw-read") throw new InvalidOperationException("cannot read");
-                    _text = text.StartsWith("throw") ? text : text + " read from " + data.Version;
+                    _text = text.StartsWith("throw") || text.StartsWith("write") ? text : text + " read from " + data.Version;
                 }
 
-                public JsonElement Write() => _text == "throw-write"
-                    ? throw new InvalidOperationException("cannot write")
-                    : JsonSerializer.SerializeToElement(new Dictionary<string, string> { ["text"] = _text });
+                public JsonElement Write() => _text switch
+                {
+                    "throw-write" => throw new InvalidOperationException("cannot write"),
+                    // What a mod can hand over and no file can hold.
+                    "write-comment" => Parsed("{ /* no */ }"u8.ToArray()),
+                    "write-comma" => Parsed("[1,]"u8.ToArray()),
+                    "write-deep" => Parsed(Nested(65)),
+                    "write-bytes" => Parsed([(byte)'"', 0xff, (byte)'"']),
+                    "write-deepest" => Parsed(Nested(64)),
+                    _ => JsonSerializer.SerializeToElement(new Dictionary<string, string> { ["text"] = _text }),
+                };
+
+                private static byte[] Nested(int depth) =>
+                    System.Text.Encoding.UTF8.GetBytes(new string('[', depth) + new string(']', depth));
+
+                private static JsonElement Parsed(byte[] json) => JsonDocument.Parse(json, new JsonDocumentOptions
+                {
+                    CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true, MaxDepth = 200,
+                }).RootElement;
             }
 
             public sealed class Mode : IGameMode
@@ -72,10 +90,10 @@ public sealed class ModStateTests : IDisposable
 
     public void Dispose() => _folder.Dispose();
 
-    private void Keeper(string version)
+    private void Keeper(string version, string code = Code, string assembly = "keeper")
     {
-        _folder.Mods.Manifest("keeper", version, "0.1.0", TestMods.Code("keeper"), TestMods.Deps("base"));
-        _folder.Mods.Compile("keeper", "keeper", Code);
+        _folder.Mods.Manifest("keeper", version, "0.1.0", TestMods.Code(assembly), TestMods.Deps("base"));
+        _folder.Mods.Compile("keeper", assembly, code);
         _folder.Mods.Write("keeper", "modes/kept.json", """{ "class": "Test.Mode" }""");
     }
 
@@ -203,6 +221,70 @@ public sealed class ModStateTests : IDisposable
         Assert.Equal(("logic.state-failed", "keeper"), (failed.Key, failed.Arg("mod")));
         Assert.Empty(events.OfType<PlaythroughLeft>());
         Assert.Equal(file, File.ReadAllBytes(_folder.File(id)));
+    }
+
+    [Theory]
+    [InlineData("write-comment")]
+    [InlineData("write-comma")]
+    [InlineData("write-deep")]
+    [InlineData("write-bytes")]
+    public void A_state_no_file_can_hold_is_the_fault_of_its_mod_and_leaves_the_file(string text)
+    {
+        var id = Saved();
+        Keep(id, "1.0.0", text);
+        var file = File.ReadAllBytes(_folder.File(id));
+        using var game = _folder.Open(id);
+
+        game.Logic.Send(n => new Leave(n));
+        game.Logic.RunSlice();
+
+        var failed = Assert.Single(game.Logic.Events().OfType<LogicFailed>()).Reason;
+        Assert.Equal(("logic.state-failed", "keeper"), (failed.Key, failed.Arg("mod")));
+        Assert.Equal(file, File.ReadAllBytes(_folder.File(id)));
+    }
+
+    [Fact]
+    public void A_state_nested_as_deep_as_a_file_holds_is_written_and_read_again()
+    {
+        var id = Saved();
+        Keep(id, "1.0.0", "write-deepest");
+
+        _folder.Open(id).Leave();
+
+        Assert.Equal(JsonValueKind.Array, _folder.Read(id).States["keeper"].Data.ValueKind);
+        _folder.Open(id).Leave();
+    }
+
+    [Fact]
+    public void A_mod_updated_since_it_threw_while_reading_is_tried_again_after_a_restart()
+    {
+        var id = Saved();
+        Keep(id, "1.0.0", "throw-read");
+        Assert.IsType<PlaythroughAsks>(_folder.Opener.Open(id));
+
+        // Under another name: this process would give the old image again for the old path.
+        Keeper("1.3.0", Code.Replace("text == \"throw-read\"", "text == \"fixed\""), "keeper-fixed");
+
+        Assert.IsType<PlaythroughRestarts>(_folder.Opener.Open(id));
+        _folder.NewProcess();
+        _folder.Open(id).Leave();
+        Assert.Equal(("1.3.0", "throw-read"), Kept(id));
+    }
+
+    [Theory]
+    [InlineData("throw-read", "1.0.0", "saves.state-unread")]
+    [InlineData("old", "2.0.0", "saves.state-too-new")]
+    public void When_the_mod_of_the_mode_is_there_and_cannot_be_loaded_the_reason_is_said(
+        string text, string version, string reason)
+    {
+        var id = Saved();
+        Keep(id, version, text);
+        _folder.Rewrite(id, save => save with { Mode = new("kept", "keeper") });
+
+        var refused = Assert.IsType<PlaythroughRefused>(_folder.Opener.Open(id, new HashSet<string> { "keeper" })).Reason;
+
+        Assert.Equal(("saves.mode-out", "Name of keeper"), (refused.Key, refused.Arg("mod")));
+        Assert.Equal(reason, Assert.IsType<NestedArgument>(refused.Arguments.Single(each => each.Name == "reason")).Message.Key);
     }
 
     [Fact]

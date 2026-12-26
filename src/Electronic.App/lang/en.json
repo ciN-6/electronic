@@ -160,6 +160,7 @@
   "saves.mod-not-installed": "It is not installed. Put it back in your mods folder.",
   "saves.no-such-mode": "The ticked mods bring no game mode {mode}. Choose the mode again.",
   "saves.mode-missing": "This game needs the mod {mod} for its game mode. Put it back, or update it, then open the game again.",
+  "saves.mode-out": "This game needs the mod {mod} for its game mode, and that mod cannot be loaded. {reason}",
   "saves.mode-other-mod": "This game cannot open: its game mode is now given by the mod {mod}, which cannot read it. Remove that mod to open the game.",
   "saves.mode-not-made": "The game mode of the mod {mod} failed with {type}: {message} Report it to its author.",
   "saves.state-too-new": "What it keeps in this game was written by its version {version}, and {installed} is installed. Update the mod.",

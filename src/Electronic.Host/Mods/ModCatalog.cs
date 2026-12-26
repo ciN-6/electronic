@@ -6,7 +6,7 @@ namespace Electronic.Host.Mods;
 /// <summary>An installed mod, as its files say it.</summary>
 /// <param name="Name">Its id when the manifest gives none that can be read.</param>
 /// <param name="Dependencies">The ids it names.</param>
-/// <param name="Refusal">Why it would not load with everything installed; null if it would.</param>
+/// <param name="Refusal">Why it would not load with nothing but what it depends on; null if it would.</param>
 public sealed record CatalogMod(
     string Id, string Name, string? Version, bool Shipped, IReadOnlyList<string> Dependencies,
     Message? Refusal = null, string? File = null);
@@ -47,15 +47,23 @@ public sealed class ModCatalog
     {
         ArgumentNullException.ThrowIfNull(options);
 
-        var files = Files.Read(options);
-        return new(options, [.. files.Mods.Select(mod =>
+        var found = ModDiscovery.Find(options);
+        AssemblyCheck.Run(found);
+        var faults = found.Where(mod => mod.Fault is null && mod.AssemblyFault is null)
+            .Select(mod => (Mod: mod, Fault: DataFault(mod)))
+            .Where(each => each.Fault is not null)
+            .ToDictionary(each => each.Mod, each => each.Fault!);
+        return new(options, [.. found.Select(mod =>
         {
-            var fault = files.Plan.Refused.GetValueOrDefault(mod);
+            var fault = LoadPlan.Make(WithItsDependencies(mod, found), faults).Refused.GetValueOrDefault(mod);
             return new CatalogMod(
                 mod.Id, mod.Name ?? mod.Id, mod.Version, mod.Shipped, [.. mod.Manifest?.Dependencies.Keys ?? []],
                 fault?.Reason, fault?.File);
         })]);
     }
+
+    /// <summary>The one that bears this id; null if none is installed.</summary>
+    public CatalogMod? Find(string id) => _byId.GetValueOrDefault(id);
 
     /// <summary>These ids and all they depend on, installed or not: what ticking them ticks.</summary>
     public IReadOnlySet<string> WithDependencies(IEnumerable<string> ids) =>
@@ -106,6 +114,37 @@ public sealed class ModCatalog
             StringComparer.Ordinal));
     }
 
+    // What is refused is told mod by mod, so that two that only clash with each other stay offered.
+    private static List<ModCandidate> WithItsDependencies(ModCandidate mod, IReadOnlyList<ModCandidate> found)
+    {
+        var ids = Closure(
+            [mod.Id],
+            id => (id == mod.Id ? mod : found.FirstOrDefault(each => each.Id == id))?.Manifest?.Dependencies.Keys ?? []);
+        return [.. found.Where(each => ids.Contains(each.Id))];
+    }
+
+    private static ItemStore ModeStore()
+    {
+        var items = new ItemStore();
+        items.Open(new PointTable<GameModeData>(HostPoints.GameModes.Id, null, HostRegistration.ModesFolder, null));
+        return items;
+    }
+
+    private static ModFault? DataFault(ModCandidate mod)
+    {
+        try
+        {
+            // The log is the loader's to tell.
+            DataFolders.Read(ModeStore(), mod.Id, mod.Folder, []);
+            new TextFiles().Read(mod.Id, mod.Folder, []);
+            return null;
+        }
+        catch (ModFault fault)
+        {
+            return fault;
+        }
+    }
+
     // Read again from the disk: the mods left out must weigh on nothing, as when the loader loads these only.
     private Files ReadOnly(IReadOnlySet<string> ids) => Files.Read(_options with { Only = ids });
 
@@ -135,9 +174,7 @@ public sealed class ModCatalog
             while (true)
             {
                 var plan = LoadPlan.Make(mods, failed);
-                var items = new ItemStore();
-                items.Open(new PointTable<GameModeData>(
-                    HostPoints.GameModes.Id, null, HostRegistration.ModesFolder, null));
+                var items = ModeStore();
                 var texts = new TextFiles();
                 try
                 {

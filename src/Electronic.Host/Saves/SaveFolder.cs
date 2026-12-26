@@ -21,6 +21,22 @@ public sealed partial class SaveFolder
     private const string Bak = ".bak";
     private const string New = ".new";
 
+    /// <summary>The file a playthrough opens with, or none.</summary>
+    private enum Source
+    {
+        None,
+        Json,
+        Backup,
+        Written,
+    }
+
+    private enum LockStatus
+    {
+        Held,
+        HeldElsewhere,
+        Refused,
+    }
+
     private readonly string _folder;
     private readonly TimeProvider _time;
     private readonly ISaveFiles _files;
@@ -80,14 +96,13 @@ public sealed partial class SaveFolder
         while (true)
         {
             var next = Prefix + (++number).ToString(CultureInfo.InvariantCulture);
-            if (Lock(next, out var held) is { } taken)
-            {
-                if (taken.Equals(SaveMessages.AlreadyOpen()))
-                    continue;
-                return taken;
-            }
+            var status = Lock(next, out var held, out var locked);
+            if (status == LockStatus.HeldElsewhere)
+                continue;
+            if (status == LockStatus.Refused)
+                return locked;
 
-            using (held)
+            using (held!)
             {
                 // Another program may have made it since the folder was read.
                 if (Exists(next))
@@ -115,8 +130,8 @@ public sealed partial class SaveFolder
         var damaged = At(id, Json);
         var recovery = from switch
         {
-            New => Promote(id),
-            Bak when File.Exists(damaged) => Change(() => _files.Move(damaged, Aside(damaged))),
+            Source.Written => Promote(id),
+            Source.Backup when File.Exists(damaged) => Change(() => _files.Move(damaged, Aside(damaged))),
             _ => null,
         };
         if (recovery is not null)
@@ -125,7 +140,7 @@ public sealed partial class SaveFolder
             return recovery;
         }
 
-        open = new(this, id, save, from == Bak, held);
+        open = new(this, id, save, from == Source.Backup, held);
         return null;
     }
 
@@ -139,7 +154,7 @@ public sealed partial class SaveFolder
         {
             var renamed = save with { Name = name };
             // A damaged file is left for the opening to say so: the name goes into the copy that opens.
-            if (from == Bak)
+            if (from == Source.Backup)
             {
                 return Change(() =>
                 {
@@ -149,7 +164,7 @@ public sealed partial class SaveFolder
             }
 
             // Writing over the only copy of the last content would risk it.
-            return (from == New ? Promote(id) : null) ?? Replace(id, renamed);
+            return (from == Source.Written ? Promote(id) : null) ?? Replace(id, renamed);
         }
     }
 
@@ -164,22 +179,31 @@ public sealed partial class SaveFolder
             _files.Write(At(id, New), bytes);
             if (File.Exists(At(id, Json)))
                 _files.Move(At(id, Json), At(id, Bak));
-            _files.Move(At(id, New), At(id, Json));
+            try
+            {
+                _files.Move(At(id, New), At(id, Json));
+            }
+            catch (Exception error) when (IsRefusal(error))
+            {
+                // Best effort: with no .json, the next save would write over the .new, or an opening take it.
+                if (File.Exists(At(id, Bak)))
+                    Change(() => _files.Move(At(id, Bak), At(id, Json)));
+                throw;
+            }
         });
     }
 
     private Message? Promote(string id) => Change(() => _files.Move(At(id, New), At(id, Json)));
 
     /// <summary>Locks a playthrough and reads what it opens with, changing nothing.</summary>
-    private Message? Hold(
-        string id, out FileStream held, out PlaythroughSave save, out string from)
+    private Message? Hold(string id, out FileStream held, out PlaythroughSave save, out Source from)
     {
         held = null!;
         save = null!;
-        from = "";
+        from = Source.None;
         if (!IsId(id) || !Exists(id))
             return SaveMessages.Gone();
-        if (Lock(id, out var taken) is { } locked)
+        if (Lock(id, out var taken, out var locked) != LockStatus.Held)
             return locked;
 
         Message refusal;
@@ -204,19 +228,19 @@ public sealed partial class SaveFolder
     }
 
     /// <summary>The file a playthrough opens with: the one that says whether it can.</summary>
-    private (SaveReading Reading, string From) Pick(string id)
+    private (SaveReading Reading, Source From) Pick(string id)
     {
         var json = Read(At(id, Json));
         if (json is { Status: not SaveStatus.Unreadable })
-            return (json, Json);
+            return (json, Source.Json);
 
         // With no file, a write was stopped before its last step.
         if (json is null && Read(At(id, New)) is { Status: not SaveStatus.Unreadable } written)
-            return (written, New);
+            return (written, Source.Written);
 
         return Read(At(id, Bak)) is { Status: not SaveStatus.Unreadable } backup
-            ? (backup, Bak)
-            : (new(SaveStatus.Unreadable), "");
+            ? (backup, Source.Backup)
+            : (new(SaveStatus.Unreadable), Source.None);
     }
 
     private static SaveReading? Read(string path)
@@ -256,23 +280,27 @@ public sealed partial class SaveFolder
         ? SaveMessages.TooNew(reading.Program ?? "")
         : SaveMessages.Unreadable();
 
-    private Message? Lock(string id, out FileStream? held)
+    /// <param name="refusal">Null when held.</param>
+    private LockStatus Lock(string id, out FileStream? held, out Message? refusal)
     {
         held = null;
+        refusal = null;
         var path = At(id, ".lock");
         try
         {
             held = new(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
-            return null;
+            return LockStatus.Held;
         }
         // Held by another: the file is there. A disk that refuses to make it leaves none.
         catch (IOException) when (File.Exists(path))
         {
-            return SaveMessages.AlreadyOpen();
+            refusal = SaveMessages.AlreadyOpen();
+            return LockStatus.HeldElsewhere;
         }
         catch (Exception error) when (IsRefusal(error))
         {
-            return SaveMessages.WriteRefused(error.Message);
+            refusal = SaveMessages.WriteRefused(error.Message);
+            return LockStatus.Refused;
         }
     }
 

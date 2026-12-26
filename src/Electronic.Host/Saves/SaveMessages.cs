@@ -22,6 +22,10 @@ internal static class SaveMessages
     public static Message ModNotInstalled() => Refused("mod-not-installed");
     public static Message NoSuchMode(string mode) => Refused("no-such-mode", MessageArgument.Raw("mode", mode));
     public static Message ModeMissing(string mod) => Refused("mode-missing", MessageArgument.Raw("mod", mod));
+    /// <summary>The mod of the mode is installed, and will not load.</summary>
+    public static Message ModeOut(string mod, Message reason) =>
+        Refused("mode-out", MessageArgument.Raw("mod", mod), MessageArgument.Nested("reason", reason));
+
     public static Message ModeOtherMod(string mod) => Refused("mode-other-mod", MessageArgument.Raw("mod", mod));
 
     public static Message ModeNotMade(string mod, string type, string message) => Refused(
