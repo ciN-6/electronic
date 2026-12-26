@@ -18,6 +18,8 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="Electronic.App.Tests" />
+    <!-- The explanations of the shipped mods are read there as the program reads them. -->
+    <InternalsVisibleTo Include="Electronic.Integration.Tests" />
   </ItemGroup>
 
   <ItemGroup>

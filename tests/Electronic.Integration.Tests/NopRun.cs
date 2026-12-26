@@ -65,6 +65,9 @@ internal sealed class NopRun
         return run;
     }
 
+    /// <summary>In the Sandbox, its workbench empty.</summary>
+    public static NopRun Empty() => new(WithFastClock(), NopBuild.ClockModule, false);
+
     public void Place(PartCopy clock, bool bareA0 = false)
     {
         foreach (var command in NopBuild.Commands(Playthrough.Parts, clock, bareA0))

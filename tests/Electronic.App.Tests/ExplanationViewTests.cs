@@ -45,6 +45,23 @@ public sealed class ExplanationViewTests
     }
 
     [AvaloniaFact]
+    public void The_trial_techs_explanation_holds_in_its_drawer()
+    {
+        using var reading = new Reading("techs/hard-wired-nop", null);
+
+        Assert.DoesNotContain(reading.View.GetVisualDescendants().OfType<TextBlock>(), text => text.Classes.Contains("unreadable"));
+        reading.AssertFits();
+        // Tall enough for the whole of it, in the picture.
+        if (Environment.GetEnvironmentVariable("ELECTRONIC_CAPTURE_DIR") is { Length: > 0 })
+        {
+            reading.Ui.Window.Height = reading.View.Bounds.Height + 120;
+            reading.Ui.Settle();
+        }
+
+        CaptureTests.Capture(reading.Ui.Window, "explanation.png");
+    }
+
+    [AvaloniaFact]
     public void A_text_no_mod_brings_is_said_to_be_missing()
     {
         using var reading = new Reading("techs/none", null);
