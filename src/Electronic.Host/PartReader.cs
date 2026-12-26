@@ -25,7 +25,10 @@ internal sealed class PartReader : IItemReader<PartData>
         if (data.Power is null && HasChip(part))
             throw item.Refuse("power", PartMessages.NoPower());
         return new(item.Id, package, electrical.PinNames, grades, holes, part, data, electrical.Controls, electrical.Joined,
-            electrical.ElementIds, electrical.SupplyIds);
+            electrical.ElementIds, electrical.SupplyIds)
+        {
+            IsEquipment = item.OptionalFlag("equipment") ?? false,
+        };
     }
 
     private static bool HasChip(IPart? part)

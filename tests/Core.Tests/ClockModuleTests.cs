@@ -16,6 +16,13 @@ public sealed class ClockModuleTests
     private static PartData Data => CoreParts.Data("clock-module");
 
     [Fact]
+    public void The_clock_module_is_equipment_and_the_power_module_is_not()
+    {
+        Assert.True(Data.IsEquipment);
+        Assert.False(CoreParts.Data("power-module").IsEquipment);
+    }
+
+    [Fact]
     public void The_clock_module_has_three_pins_three_controls_and_two_grades()
     {
         Assert.Equal(["GND", "+5V", "CLK"], Data.Pins.Select(pin => pin.Name));
