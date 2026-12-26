@@ -1,0 +1,21 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Electronic.App.MessagePanel"
+             x:ClassModifier="internal">
+
+  <Panel>
+    <!-- Dims the screen, and takes the pointer from it. -->
+    <Border Background="Black" Opacity="0.6" />
+    <Border HorizontalAlignment="Center" VerticalAlignment="Center" Width="520" Margin="24" Padding="24,20"
+            Background="{DynamicResource PanelBackgroundBrush}" BorderBrush="{DynamicResource FrameStrokeBrush}"
+            BorderThickness="2">
+      <StackPanel Spacing="24">
+        <TextBlock x:Name="MessageText" TextWrapping="Wrap" LineHeight="22" />
+        <WrapPanel HorizontalAlignment="Right" ItemSpacing="12" LineSpacing="12">
+          <Button x:Name="SafeChoice" Classes="bar" />
+          <Button x:Name="OtherChoice" Classes="bar" />
+        </WrapPanel>
+      </StackPanel>
+    </Border>
+  </Panel>
+</UserControl>

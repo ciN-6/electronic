@@ -1,6 +1,7 @@
 using Electronic.Contract;
 using Electronic.Host.Builds;
 using Electronic.Host.Logic;
+using Electronic.Host.Saves;
 using Electronic.Tests;
 
 namespace Electronic.Host.Tests;
@@ -17,7 +18,8 @@ internal sealed class LogicDriver
     {
     }
 
-    public LogicDriver(Playthrough playthrough) => _loop = new(playthrough, Clock, () => ++Seeds);
+    public LogicDriver(Playthrough playthrough, Func<PlaythroughSave, Message?>? save = null) =>
+        _loop = new(playthrough, Clock, () => ++Seeds, save);
 
     public HandClock Clock { get; } = new();
 

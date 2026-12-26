@@ -29,6 +29,8 @@ internal sealed class PreviewPainter(DrawingFailed failed)
         var threw = false;
         if (preview.Data.Package is WirePackage)
             PackagePainter.Wire(workbench, WireCurve.Between(preview.Pins[0], preview.Pins[1]), preview.Id);
+        else if (preview.IsGhost)
+            GhostPainter.Part(workbench, preview.Data, preview.Origin, preview.Pins);
         else
             threw = _parts.Draw(workbench, preview.Data, preview.Grade, preview.Origin, preview.Pins);
 

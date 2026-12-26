@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Diagnostics.CodeAnalysis;
 using Electronic.Contract;
 using Electronic.Host.Builds;
+using Electronic.Host.Saves;
 using Electronic.Simulation;
 
 namespace Electronic.Host.Logic;
@@ -13,6 +14,9 @@ namespace Electronic.Host.Logic;
 /// <remarks>Brought over from LogicLoop.cs in V1 (6502-builder, c25b817).</remarks>
 public sealed class LogicLoop : ILogicChannels
 {
+    /// <summary>How long a playthrough goes without being saved.</summary>
+    public static readonly TimeSpan SaveEvery = TimeSpan.FromMinutes(2);
+
     private readonly ConcurrentQueue<Command> _commands = new();
     private readonly ConcurrentQueue<LogicEvent> _events = new();
     private readonly Workbench _workbench;
@@ -22,15 +26,28 @@ public sealed class LogicLoop : ILogicChannels
     private readonly TimeProvider _time;
     private readonly Func<ulong> _seeds;
 
+    // Null for a playthrough that is saved nowhere.
+    private readonly Saving? _saving;
+
     // Null while the power is off.
     private PoweredRun? _run;
+
+    // The last one drawn.
+    private ulong? _seed;
     private Snapshot? _published;
     private int _snapshotRequested;
-    private bool _failed;
+    // Left or failed: nothing more is applied or saved.
+    private bool _over;
 
     /// <param name="time">The clock simulated time keeps pace with; the system's unless a test passes its own.</param>
     /// <param name="seeds">Draws the seed of a run at power-on; random unless a test passes its own.</param>
-    public LogicLoop(Playthrough playthrough, TimeProvider? time = null, Func<ulong>? seeds = null)
+    /// <param name="save">
+    /// Writes the playthrough, and says why it could not; null saves nowhere. Only a playthrough made by
+    /// <see cref="Playthrough.Start"/> can be saved.
+    /// </param>
+    public LogicLoop(
+        Playthrough playthrough, TimeProvider? time = null, Func<ulong>? seeds = null,
+        Func<PlaythroughSave, Message?>? save = null)
     {
         ArgumentNullException.ThrowIfNull(playthrough);
         _workbench = new(playthrough);
@@ -39,6 +56,12 @@ public sealed class LogicLoop : ILogicChannels
         _parts = playthrough.Parts.ToDictionary(part => part.Id, StringComparer.Ordinal);
         _time = time ?? TimeProvider.System;
         _seeds = seeds ?? (() => (ulong)Random.Shared.NextInt64(long.MinValue, long.MaxValue));
+        _seed = playthrough.Seed;
+        if (save is not null)
+        {
+            _saving = new(
+                playthrough.Capture ?? throw new ArgumentException("This playthrough has no file.", nameof(save)), save, _time);
+        }
     }
 
     /// <summary>Set when a command arrives or a snapshot is asked for, to wake whoever runs the slices.</summary>
@@ -66,12 +89,12 @@ public sealed class LogicLoop : ILogicChannels
     public bool TryTakeEvent([NotNullWhen(true)] out LogicEvent? logicEvent) => _events.TryDequeue(out logicEvent);
 
     /// <summary>
-    /// Applies the queued commands, simulates what is owed while the power is on, then publishes a snapshot if one was asked
-    /// for.
+    /// Applies the queued commands, simulates what is owed while the power is on, saves when it is time to, then publishes a
+    /// snapshot if one was asked for.
     /// </summary>
     /// <returns>
-    /// How long to wait for a command or a request before the next slice: none while simulated time is owed, forever while the
-    /// power is off.
+    /// How long to wait for a command or a request before the next slice: none while simulated time is owed, and no longer
+    /// than until the next save; forever while the power is off and nothing is saved.
     /// </returns>
     public TimeSpan RunSlice()
     {
@@ -82,6 +105,15 @@ public sealed class LogicLoop : ILogicChannels
             Handle(command);
 
         var wait = _run is null ? Timeout.InfiniteTimeSpan : Simulate();
+
+        if (_saving is not null && !_over)
+        {
+            if (_saving.Due)
+                SaveNow();
+            var until = _saving.Until;
+            if (wait == Timeout.InfiniteTimeSpan || until < wait)
+                wait = until;
+        }
 
         if (Interlocked.Exchange(ref _snapshotRequested, 0) == 1)
         {
@@ -96,7 +128,48 @@ public sealed class LogicLoop : ILogicChannels
     }
 
     // Apart from the loop, which would otherwise make the lambda's closure at every slice, command or not.
-    private void Handle(Command command) => Guard(() => Apply(command));
+    private void Handle(Command command)
+    {
+        // Leaving is still answered, so that whoever asks can close.
+        if (_over && command is Leave)
+            _events.Enqueue(new PlaythroughLeft(command.Number));
+        else
+            Guard(() => Apply(command));
+    }
+
+    private Message? Save() => _saving?.Save(_workbench.State, _workbench.NextId, _seed);
+
+    // Not through Guard, for the same reason as Simulate.
+    private void SaveNow()
+    {
+        try
+        {
+            if (Save() is { } refusal)
+                _events.Enqueue(new SaveRefused(refusal));
+        }
+        catch (Exception thrown)
+        {
+            Stop(thrown);
+        }
+    }
+
+    private void Leave(Leave command)
+    {
+        if (_run is not null)
+        {
+            _run = null;
+            _workbench.PowerChanged(false);
+        }
+
+        if (command.Save && Save() is { } refusal)
+        {
+            _events.Enqueue(new SaveRefused(refusal, command.Number));
+            return;
+        }
+
+        _over = true;
+        _events.Enqueue(new PlaythroughLeft(command.Number));
+    }
 
     // Not through Guard, whose lambda would be made anew at every slice.
     private TimeSpan Simulate()
@@ -122,6 +195,12 @@ public sealed class LogicLoop : ILogicChannels
             return;
         }
 
+        if (command is Leave leave)
+        {
+            Leave(leave);
+            return;
+        }
+
         var before = _workbench.State;
         _events.Enqueue(_workbench.Apply(command));
         if (_run is null || ReferenceEquals(before, _workbench.State))
@@ -142,9 +221,15 @@ public sealed class LogicLoop : ILogicChannels
             return;
         }
 
+        if (command.On && _workbench.HasGhosts)
+        {
+            _events.Enqueue(new CommandRefused(command.Number, BuildMessages.GhostParts()));
+            return;
+        }
+
         _workbench.PowerChanged(command.On);
         _events.Enqueue(new CommandDone(command.Number, null));
-        _run = command.On ? new(_parts, _seeds(), _time) : null;
+        _run = command.On ? new(_parts, (_seed = _seeds()).Value, _time) : null;
         if (_run is null)
             return;
 
@@ -186,7 +271,7 @@ public sealed class LogicLoop : ILogicChannels
 
     private void Fail(Message reason)
     {
-        _failed = true;
+        _over = true;
         _run = null;
         _events.Enqueue(new LogicFailed(reason));
     }
@@ -194,7 +279,7 @@ public sealed class LogicLoop : ILogicChannels
     // A game mode that throws leaves an exchange in doubt, so nothing more is applied (ADR-0026).
     private void Guard(Action action)
     {
-        if (_failed)
+        if (_over)
             return;
 
         try
@@ -212,6 +297,12 @@ public sealed class LogicLoop : ILogicChannels
         if (thrown is GameModeFailure { InnerException: { } blamed } && _modeMod is not null)
         {
             Fail(LogicMessages.ModeFailed(_modeMod, blamed.GetType().Name, blamed.Message));
+            return;
+        }
+
+        if (thrown is SavedStateFailure { InnerException: { } fault } failure)
+        {
+            Fail(LogicMessages.StateFailed(failure.Mod, fault.GetType().Name, fault.Message));
             return;
         }
 

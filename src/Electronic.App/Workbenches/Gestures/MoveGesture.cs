@@ -104,7 +104,10 @@ internal sealed class MoveGesture(WorkbenchState state) : IGesture
         var carried = CarriedBy(laid, landed - laid.Origin, ref canGo);
         canGo &= taken.Count == 0;
         var preview = new PlacementPreview(
-            data, placed.Grade, placed.Id, landed, pins, [.. planted.Select(pin => pins[pin.Pin - 1])], taken, !canGo, carried);
+            data, placed.Grade, placed.Id, landed, pins, [.. planted.Select(pin => pins[pin.Pin - 1])], taken, !canGo, carried)
+        {
+            IsGhost = placed.Ghost is not null,
+        };
         return new(position, planted, canGo, preview);
     }
 
@@ -140,7 +143,10 @@ internal sealed class MoveGesture(WorkbenchState state) : IGesture
             var blocked = hold == Hold.Straddling
                 || (hold == Hold.Stretched && !Moves.LeadsReach((TwoLeadPackage)part.Data.Package, span.X, span.Y));
             canGo &= !blocked;
-            carried.Add(new(part.Data, part.Part.Grade, part.Part.Id, origin, pins, [], [], blocked));
+            carried.Add(new(part.Data, part.Part.Grade, part.Part.Id, origin, pins, [], [], blocked)
+            {
+                IsGhost = part.Part.Ghost is not null,
+            });
         }
 
         return carried;

@@ -231,19 +231,6 @@ public sealed class WorkbenchViewTests
     }
 
     [AvaloniaFact]
-    public void A_logic_that_fails_is_said_and_stays_on_screen()
-    {
-        var ui = Open(new FailingMode());
-
-        ui.Take("module");
-        ui.Click(new PaintPoint(1000, 2000));
-        ui.Wait(10);
-
-        Assert.True(ui.Find<Border>("Failure").IsVisible);
-        Assert.Contains("lost count", ui.Find<TextBlock>("FailureText").Text);
-    }
-
-    [AvaloniaFact]
     public void A_drag_from_a_hole_or_a_free_pin_to_another_lays_a_wire()
     {
         var ui = OpenWithBoard();
@@ -422,37 +409,6 @@ public sealed class WorkbenchViewTests
             ui.Click(at, MouseButton.Right);
             Assert.Null(ui.State.Hand.Part);
         }
-    }
-
-    [AvaloniaFact]
-    public void A_mode_that_fails_ends_the_playthrough_which_takes_no_more_input()
-    {
-        var ui = new Ui(new Playthrough(TestParts.All, new FailingMode(), "gamer"), TestParts.Texts);
-
-        ui.Take("module");
-        ui.Click(new PaintPoint(1000, 2000), modifiers: RawInputModifiers.Shift);
-        ui.Settle();
-
-        Assert.Null(ui.State.Hand.Part);
-        Assert.Null(ui.Preview);
-        var said = ui.Find<TextBlock>("FailureText").Text!;
-        Assert.Contains("gamer", said);
-        Assert.Contains("lost count", said);
-        var sent = ui.Logic.Sent.Count;
-        var at = ui.OnScreen(new(1000, 1000));
-
-        ui.Take("board");
-        Assert.Null(ui.State.Hand.Part);
-        ui.Drag(ui.Line("board"), at);
-        ui.Drag(at, at + new Vector(50, 50), MouseButton.Middle);
-        ui.Input(window => window.MouseWheel(at, new Vector(0, 1)));
-        ui.Key(PhysicalKey.Delete);
-        ui.Wait(10);
-
-        Assert.Equal(sent, ui.Logic.Sent.Count);
-        Assert.Equal(at, ui.OnScreen(new(1000, 1000)));
-        Assert.Null(ui.Preview);
-        Assert.True(ui.Find<Border>("Failure").IsVisible);
     }
 
     [AvaloniaFact]

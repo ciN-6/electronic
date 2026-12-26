@@ -144,17 +144,3 @@ internal sealed class CountedMode(int copies) : IGameMode
     {
     }
 }
-
-/// <summary>A mode that fails when told of a change.</summary>
-internal sealed class FailingMode : IGameMode
-{
-    public AvailableParts Available => AvailableParts.NoLimit;
-
-    public Message? Exchange(CopyExchange exchange) => null;
-
-    public void BuildChanged() => throw new InvalidOperationException("lost count");
-
-    public void PowerChanged(bool on)
-    {
-    }
-}

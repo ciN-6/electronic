@@ -5,6 +5,7 @@ using Electronic.Contract.Panels;
 using Electronic.Host;
 using Electronic.Host.Logic;
 using Electronic.Host.Mods;
+using Electronic.Host.Saves;
 using Electronic.Tests;
 
 namespace Electronic.Integration.Tests;
@@ -19,17 +20,49 @@ internal sealed class NopRun
 
     /// <param name="clock">What gives the clock, <see cref="NopBuild.ClockModule"/> or <see cref="FastClock.Copy"/>.</param>
     public NopRun(PartCopy clock, bool bareA0 = false)
+        : this(WithFastClock(), clock, bareA0)
     {
-        var shipped = Playthrough.From(LoadShipped());
-        var playthrough = new Playthrough([.. shipped.Parts, FastClock.Data], shipped.Mode, shipped.ModeMod, shipped.PartMods);
+        Place(clock, bareA0);
+    }
+
+    /// <summary>On a playthrough as it is: what its workbench holds is the NOP build, or nothing yet.</summary>
+    /// <param name="save">What writes it, for one that has a file.</param>
+    public NopRun(
+        Playthrough playthrough, PartCopy clock, bool bareA0 = false, Func<PlaythroughSave, Message?>? save = null)
+    {
+        Playthrough = playthrough;
         _parts = NopBuild.Parts(clock, bareA0);
-        _loop = new(playthrough, _clock, seeds: () => 66);
-        foreach (var command in NopBuild.Commands(playthrough.Parts, clock, bareA0))
+        _loop = new(playthrough, _clock, seeds: () => 66, save);
+    }
+
+    public Playthrough Playthrough { get; }
+
+    /// <summary>One that is saved, its workbench empty: the disk is not touched.</summary>
+    public static NopRun Saved()
+    {
+        var empty = new PlaythroughSave(
+            "0.0.0", "NOP", default, null, [], [],
+            [new(SavedWorkbench.MainId, null, 1, [], [])], new Dictionary<string, SavedState>());
+        var run = new NopRun(
+            Playthrough.Start(LoadShipped(), empty).Playthrough!, NopBuild.ClockModule, save: _ => null);
+        run.Place(NopBuild.ClockModule);
+        return run;
+    }
+
+    public void Place(PartCopy clock, bool bareA0 = false)
+    {
+        foreach (var command in NopBuild.Commands(Playthrough.Parts, clock, bareA0))
             _loop.Send(command);
         _loop.RunSlice();
         foreach (var logicEvent in Events())
             if (logicEvent is not CommandDone)
                 throw new InvalidOperationException($"The build was not placed: {logicEvent}");
+    }
+
+    private static Playthrough WithFastClock()
+    {
+        var shipped = Playthrough.From(LoadShipped());
+        return new([.. shipped.Parts, FastClock.Data], shipped.Mode, shipped.ModeMod, shipped.PartMods);
     }
 
     public static LoadedMods LoadShipped() => ModLoader.Load(

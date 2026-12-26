@@ -20,6 +20,10 @@ internal sealed class ElectricalReader(ItemFields item, int pinCount)
 
     public IReadOnlyList<JoinedPins> Joined { get; private set; } = [];
 
+    public IReadOnlyList<string> ElementIds { get; private set; } = [];
+
+    public IReadOnlyList<string> SupplyIds { get; private set; } = [];
+
     public ElectricalData Read()
     {
         var pins = ReadPins();
@@ -27,6 +31,8 @@ internal sealed class ElectricalReader(ItemFields item, int pinCount)
         var power = item.OptionalObject("power") is { } range ? ReadPower(range, pins) : null;
         var (contacts, joined) = ReadContacts();
         Joined = joined;
+        ElementIds = Names("oneWayElements");
+        SupplyIds = Names("supplies");
         return new()
         {
             Pins = pins,
@@ -192,6 +198,8 @@ internal sealed class ElectricalReader(ItemFields item, int pinCount)
 
         return open;
     }
+
+    private List<string> Names(string field) => [.. (item.OptionalObjects(field) ?? []).Select(each => each.Key)];
 
     private List<T> Named<T>(string field, Func<ItemFields, T> read) =>
         [.. (item.OptionalObjects(field) ?? []).Select(each => read(each.Value))];

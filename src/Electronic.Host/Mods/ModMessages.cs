@@ -82,6 +82,8 @@ internal static class ModMessages
     public static Message DuplicateItem(string point, string item) =>
         Refused("duplicate-item", Raw("point", point), Raw("item", item));
 
+    public static Message SavedStateId(string item) => Refused("saved-state-id", Raw("item", item));
+
     // Data.
     public static Message BadDataFile() => Refused("bad-data-file");
     public static Message BadTextFile() => Refused("bad-text-file");

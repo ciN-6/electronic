@@ -38,7 +38,7 @@ public sealed class AppTextsTests
         [.. new[]
         {
             "Electronic.Host.Mods.ModMessages", "Electronic.Host.PartMessages", "Electronic.Host.Builds.BuildMessages",
-            "Electronic.Host.Logic.LogicMessages",
+            "Electronic.Host.Logic.LogicMessages", "Electronic.Host.Saves.SaveMessages",
         }
             .SelectMany(type => typeof(LoadedMods).Assembly.GetType(type, throwOnError: true)!
                 .GetMethods(BindingFlags.Public | BindingFlags.Static))

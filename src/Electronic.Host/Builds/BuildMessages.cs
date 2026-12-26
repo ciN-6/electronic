@@ -35,6 +35,8 @@ public static class BuildMessages
     public static Message ClosedPosition(string partKey, int value) =>
         Refused("closed-position", Part(partKey), MessageArgument.Number("value", value));
 
+    public static Message GhostParts() => Refused("ghost-parts");
+
     public static Message ElementBurnt(string partKey) => Burnt("element", partKey);
     public static Message ChipBurnt(string partKey) => Burnt("chip", partKey);
     public static Message SupplyBurnt(string partKey) => Burnt("supply", partKey);

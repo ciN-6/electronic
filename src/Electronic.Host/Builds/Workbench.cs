@@ -21,10 +21,17 @@ internal sealed class Workbench
     {
         _parts = playthrough.Parts.ToDictionary(part => part.Id, StringComparer.Ordinal);
         _mode = playthrough.Mode;
+        State = playthrough.Build;
+        _lastId = playthrough.NextId - 1;
     }
 
     /// <summary>The same instance while nothing changed.</summary>
-    public BuildState State { get; private set; } = new(0, [], []);
+    public BuildState State { get; private set; }
+
+    /// <summary>Above every id given.</summary>
+    public int NextId => _lastId + 1;
+
+    public bool HasGhosts => State.HasGhosts;
 
     /// <summary>What the mode had left after the last change; null until <see cref="Open"/>.</summary>
     public AvailableParts? Available { get; private set; }
@@ -183,7 +190,7 @@ internal sealed class Workbench
         // Only a part nothing hangs on: no pin in its holes, no wire in its holes or on its pins.
         if (State.Parts.Any(other => other.Pins.Any(pin => pin.HolderId == id))
             || State.Wires.Any(each => each.From.PartId == id || each.To.PartId == id))
-            return BuildMessages.PartNotFree(_parts[part.PartId].NameKey);
+            return BuildMessages.PartNotFree(_parts.Of(part).NameKey);
 
         var condition = part.IsBurntOut ? CopyCondition.BurntOut : CopyCondition.Intact;
         return new(Parts: [.. State.Parts.Where(each => each != part)], Wires: State.Wires, Exchange: GiveBack(part.PartId, part.Grade, condition));
@@ -197,7 +204,7 @@ internal sealed class Workbench
         if (Find(command.Id) is not { } part)
             return BuildMessages.NoSuchItem(command.Id);
 
-        var data = _parts[part.PartId];
+        var data = _parts.Of(part);
         if (command.Control < 0 || command.Control >= data.Controls.Count)
             return BuildMessages.NoSuchControl(data.NameKey, command.Control);
         if (command.Value < 0 || command.Value >= data.OpenPositions(command.Control, part.Grade))
@@ -219,7 +226,7 @@ internal sealed class Workbench
         if (Find(command.Id) is not { } part)
             return BuildMessages.NoSuchItem(command.Id);
 
-        var data = _parts[part.PartId];
+        var data = _parts.Of(part);
         PlantedPin[] pins = [.. command.Pins.OrderBy(pin => pin.Pin)];
         if (CheckPins(data, command.Position, pins, movedId: part.Id) is { } wrong)
             return wrong;
@@ -227,7 +234,7 @@ internal sealed class Workbench
             return default;
 
         var (dx, dy) = (command.Position.X - part.Position.X, command.Position.Y - part.Position.Y);
-        var carried = Moves.Carried(State.Parts, part.Id, each => each, each => _parts[each.PartId].Package)
+        var carried = Moves.Carried(State.Parts, part.Id, each => each, each => _parts.Of(each).Package)
             .ToDictionary(each => each.Part.Id, each => each.Hold);
         var parts = new List<PlacedPart>(State.Parts.Count);
         foreach (var other in State.Parts)
@@ -249,7 +256,7 @@ internal sealed class Workbench
                 continue;
             }
 
-            var otherData = _parts[other.PartId];
+            var otherData = _parts.Of(other);
             if (hold == Hold.Straddling)
                 return BuildMessages.PartStraddles(otherData.NameKey);
 
@@ -315,7 +322,7 @@ internal sealed class Workbench
                     var (at, offset) = (At(pin), offsets[pin.Pin - 1]);
                     if (at.X != position.X + offset.X || at.Y != position.Y + offset.Y)
                         return BuildMessages.WrongPins(data.NameKey);
-                    if (!metal.Add((pin.HolderId, _parts[Find(pin.HolderId)!.PartId].FindHole(pin.Hole)!.Group)))
+                    if (!metal.Add((pin.HolderId, _parts.Of(Find(pin.HolderId)!).FindHole(pin.Hole)!.Group)))
                         return BuildMessages.SameMetal(data.NameKey);
                 }
 
@@ -333,14 +340,14 @@ internal sealed class Workbench
             return BuildMessages.NoSuchItem(plug.PartId);
 
         // A pin takes as many wires as the player likes.
-        return plug.Pin < 1 || plug.Pin > _parts[part.PartId].Pins.Count ? BuildMessages.NoSuchPin(plug.Pin) : null;
+        return plug.Pin < 1 || plug.Pin > _parts.Of(part).Pins.Count ? BuildMessages.NoSuchPin(plug.Pin) : null;
     }
 
     private Message? CheckFreeHole(int holderId, string hole, int? movedId)
     {
         if (Find(holderId) is not { } holder)
             return BuildMessages.NoSuchItem(holderId);
-        if (_parts[holder.PartId].FindHole(hole) is null)
+        if (_parts.Of(holder).FindHole(hole) is null)
             return BuildMessages.NoSuchHole(hole);
 
         var taken = State.Parts.Any(part => part.Id != movedId && part.Pins.Any(pin => pin.HolderId == holderId && pin.Hole == hole))
@@ -354,7 +361,7 @@ internal sealed class Workbench
     private WorkbenchPoint At(PlantedPin pin)
     {
         var holder = Find(pin.HolderId)!;
-        var hole = _parts[holder.PartId].FindHole(pin.Hole)!;
+        var hole = _parts.Of(holder).FindHole(pin.Hole)!;
         return new(holder.Position.X + hole.X, holder.Position.Y + hole.Y);
     }
 

@@ -19,7 +19,6 @@ internal sealed partial class WorkbenchView : UserControl
     private Placer? _placer;
     private GestureDispatcher? _gestures;
     private bool _spaceHeld;
-    private bool _ended;
     private TimeProvider _time = TimeProvider.System;
     private RunState? _run;
 
@@ -107,34 +106,15 @@ internal sealed partial class WorkbenchView : UserControl
         Smokes.Show(state.Layout, smokes, state.Camera.Zoom);
     }
 
-    /// <summary>
-    /// The playthrough is over: the gesture under way is given up, the hand emptied, and no more input is taken.
-    /// </summary>
-    public void End()
-    {
-        if (_state is not { } state)
-            return;
-
-        _gestures?.Cancel();
-        state.Hand.Empty();
-        state.Selection.Item = null;
-        _pointerAt = null;
-        _ended = true;
-        Refresh();
-    }
-
     public void Press(PointerEventArgs e, PartLine? line = null)
     {
-        if (_ended)
-            return;
-
         _gestures?.Press(Input(e, Changed(e), line));
         Refresh();
     }
 
     public void Move(PointerEventArgs e, PartLine? line = null)
     {
-        if (_state is not { } state || _gestures is null || _ended)
+        if (_state is not { } state || _gestures is null)
             return;
 
         var buttons = e.GetCurrentPoint(Viewport).Properties;
@@ -150,9 +130,6 @@ internal sealed partial class WorkbenchView : UserControl
 
     public void Release(PointerEventArgs e, PartLine? line = null)
     {
-        if (_ended)
-            return;
-
         _gestures?.Release(Input(e, Changed(e), line));
         Refresh();
     }
@@ -165,9 +142,6 @@ internal sealed partial class WorkbenchView : UserControl
 
     public bool HandleKeyDown(Key key)
     {
-        if (_ended)
-            return false;
-
         switch (key)
         {
             case Key.Delete: _gestures?.Delete(); break;
@@ -195,7 +169,7 @@ internal sealed partial class WorkbenchView : UserControl
 
     private void OnPointerWheelChanged(object? sender, PointerWheelEventArgs e)
     {
-        if (_state is not { } state || _ended)
+        if (_state is not { } state)
             return;
 
         var at = e.GetPosition(Viewport);

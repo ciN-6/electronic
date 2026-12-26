@@ -16,6 +16,9 @@ internal sealed record PlacementPreview(
 {
     public IReadOnlyList<PlacementPreview> CarriedParts => Carried ?? [];
 
+    /// <summary>A ghost part moved is drawn as one.</summary>
+    public bool IsGhost { get; init; }
+
     /// <summary>Whether it is drawn exactly as <paramref name="other"/> is.</summary>
     public bool LooksLike(PlacementPreview? other) =>
         other is not null && Data == other.Data && Grade == other.Grade && Id == other.Id && Origin == other.Origin

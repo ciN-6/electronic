@@ -8,9 +8,12 @@ namespace Electronic.Host;
 /// </summary>
 public sealed class HostRegistration : IModClass
 {
+    internal const string ModesFolder = "modes";
+
     public void Register(IModRegistry registry)
     {
         registry.Open(HostPoints.Parts, "parts", new PartReader());
-        registry.Open(HostPoints.GameModes, "modes", new GameModeReader());
+        registry.Open(HostPoints.GameModes, ModesFolder, new GameModeReader());
+        registry.Open(HostPoints.SavedStates);
     }
 }

@@ -1,4 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
+using Electronic.Contract;
+using Electronic.Host.Saves;
 
 namespace Electronic.Host.Logic;
 
@@ -10,9 +12,10 @@ public sealed class LogicThread : ILogicChannels, IDisposable
     private readonly Thread _thread;
     private volatile bool _stopping;
 
-    public LogicThread(Playthrough playthrough)
+    /// <param name="save">As for <see cref="LogicLoop"/>: called on the logic thread.</param>
+    public LogicThread(Playthrough playthrough, Func<PlaythroughSave, Message?>? save = null)
     {
-        _loop = new LogicLoop(playthrough);
+        _loop = new LogicLoop(playthrough, save: save);
         _thread = new Thread(Run) { IsBackground = true, Name = "Logic" };
         _thread.Start();
     }
@@ -25,7 +28,7 @@ public sealed class LogicThread : ILogicChannels, IDisposable
 
     public bool TryTakeEvent([NotNullWhen(true)] out LogicEvent? logicEvent) => _loop.TryTakeEvent(out logicEvent);
 
-    /// <summary>Stops the thread after its current slice and waits for it.</summary>
+    /// <summary>Stops the thread after its current slice and waits for it. It saves nothing: <see cref="Leave"/> does.</summary>
     public void Dispose()
     {
         if (_stopping)

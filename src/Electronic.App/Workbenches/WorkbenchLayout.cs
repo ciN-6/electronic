@@ -61,14 +61,14 @@ internal sealed class WorkbenchLayout
             // Boards first: they hold the others, which are drawn over them.
             foreach (var part in build.Parts)
             {
-                if (data[part.PartId].Holes.Count > 0)
-                    parts.Add(LayBoard(part, data[part.PartId], holes));
+                if (data.Of(part).Holes.Count > 0)
+                    parts.Add(LayBoard(part, data.Of(part), holes));
             }
 
             foreach (var part in build.Parts)
             {
-                if (data[part.PartId].Holes.Count == 0)
-                    parts.Add(LayPart(part, data[part.PartId]));
+                if (data.Of(part).Holes.Count == 0)
+                    parts.Add(LayPart(part, data.Of(part)));
             }
 
             foreach (var part in build.Parts)

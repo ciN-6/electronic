@@ -1,3 +1,4 @@
+using System.Globalization;
 using Electronic.Contract.Electrical;
 
 namespace Electronic.Contract;
@@ -19,6 +20,8 @@ public sealed class PartData
     /// <param name="holes">Only for a board; names unique within the part.</param>
     /// <param name="electrical">Its pins are those of the package, numbered from 1; when null, they are all passive and nothing joins them.</param>
     /// <param name="controls">Ids unique within the part, as many as <paramref name="electrical"/> has.</param>
+    /// <param name="elementIds">Of the one-way elements of <paramref name="electrical"/>, in its order: a save names by them what burnt out. Their ranks when null.</param>
+    /// <param name="supplyIds">The same for its supplies.</param>
     public PartData(
         string id,
         Package package,
@@ -28,7 +31,9 @@ public sealed class PartData
         IPart? part = null,
         ElectricalData? electrical = null,
         IReadOnlyList<ControlData>? controls = null,
-        IReadOnlyList<JoinedPins>? joined = null)
+        IReadOnlyList<JoinedPins>? joined = null,
+        IReadOnlyList<string>? elementIds = null,
+        IReadOnlyList<string>? supplyIds = null)
     {
         ArgumentNullException.ThrowIfNull(package);
         ArgumentNullException.ThrowIfNull(pins);
@@ -67,6 +72,15 @@ public sealed class PartData
         if (joined.Any(pair => pair.First == pair.Second || !IsPin(pair.First) || !IsPin(pair.Second)))
             throw new ArgumentException($"'{id}' joins a pin it lacks, or one to itself.", nameof(joined));
 
+        elementIds ??= Ranks(electrical.OneWayElements.Count);
+        supplyIds ??= Ranks(electrical.Supplies.Count);
+        if (elementIds.Distinct().Count() != electrical.OneWayElements.Count || elementIds.Count != electrical.OneWayElements.Count)
+            throw new ArgumentException($"Each one-way element of '{id}' has an id of its own.", nameof(elementIds));
+        if (supplyIds.Distinct().Count() != electrical.Supplies.Count || supplyIds.Count != electrical.Supplies.Count)
+            throw new ArgumentException($"Each supply of '{id}' has an id of its own.", nameof(supplyIds));
+
+        static string[] Ranks(int count) => [.. Enumerable.Range(0, count).Select(rank => rank.ToString(CultureInfo.InvariantCulture))];
+
         bool IsPin(int number) => number >= 1 && number <= pins.Count;
 
         Id = id;
@@ -78,6 +92,8 @@ public sealed class PartData
         Electrical = electrical;
         Controls = [.. controls];
         Joined = [.. joined];
+        ElementIds = [.. elementIds];
+        SupplyIds = [.. supplyIds];
     }
 
     public string Id { get; }
@@ -103,6 +119,12 @@ public sealed class PartData
 
     /// <summary>The pins that are one piece of metal inside the part, whatever its controls.</summary>
     public IReadOnlyList<JoinedPins> Joined { get; }
+
+    /// <summary>By the rank of the one-way element.</summary>
+    public IReadOnlyList<string> ElementIds { get; }
+
+    /// <summary>By the rank of the supply.</summary>
+    public IReadOnlyList<string> SupplyIds { get; }
 
     public string NameKey => $"part.{Id}";
 

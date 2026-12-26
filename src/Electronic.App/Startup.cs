@@ -6,14 +6,29 @@ using Electronic.Host.Mods;
 
 namespace Electronic.App;
 
-/// <summary>What the start gives the window: the mods loaded and the texts to say messages with.</summary>
+/// <summary>The mods loaded and the texts to say messages with, theirs over the program's.</summary>
 internal sealed record Loaded(LoadedMods Mods, MessageFormatter Formatter);
 
-/// <summary>What the program does when it starts: it loads the mods and tells which did.</summary>
+/// <summary>What the program has before any mod: its own texts, and what went wrong on the way.</summary>
+internal sealed record Prepared(IReadOnlyDictionary<string, string> Texts, IReadOnlyList<Message> Problems);
+
+/// <summary>What the program does when it starts, and what it says of the mods it loads.</summary>
 internal static class Startup
 {
-    /// <summary>Writes the report to <paramref name="output"/> and to the log file, which it replaces.</summary>
+    public static ModLoaderOptions Options(AppFolders folders) => new(folders.ShippedMods, folders.PlayerMods)
+    {
+        Program = new HostRegistration(),
+        PanelsContract = typeof(IPanel).Assembly,
+    };
+
+    /// <summary>Loads every mod and reports them, as <c>--report-only</c> does.</summary>
     public static Loaded Run(AppFolders folders, TextWriter output)
+    {
+        var start = Begin(folders, output);
+        return Report(folders, ModLoader.Load(Options(folders)), start, output);
+    }
+
+    public static Prepared Begin(AppFolders folders, TextWriter output)
     {
         var problems = new List<Message>();
         var texts = ProgramTexts(folders, output);
@@ -27,14 +42,15 @@ internal static class Startup
             problems.Add(new("report.no-player-folder", MessageArgument.Raw("message", error.Message)));
         }
 
-        var mods = ModLoader.Load(new(folders.ShippedMods, folders.PlayerMods)
-        {
-            Program = new HostRegistration(),
-            PanelsContract = typeof(IPanel).Assembly,
-        });
-        var all = mods.Texts.TryGetValue("en", out var english) ? AppTexts.Override(texts, english) : texts;
+        return new(texts, problems);
+    }
+
+    /// <summary>Writes the report of a load to <paramref name="output"/> and to the log file, which it replaces.</summary>
+    public static Loaded Report(AppFolders folders, LoadedMods mods, Prepared start, TextWriter output)
+    {
+        var all = mods.Texts.TryGetValue("en", out var english) ? AppTexts.Override(start.Texts, english) : start.Texts;
         var formatter = new MessageFormatter(all);
-        var lines = LoadReport.Lines(folders, mods, problems, formatter);
+        var lines = LoadReport.Lines(folders, mods, start.Problems, formatter);
         foreach (var line in lines)
             output.WriteLine(line);
 

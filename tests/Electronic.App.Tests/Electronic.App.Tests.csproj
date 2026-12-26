@@ -7,6 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.0.0" />
     <PackageReference Include="xunit.v3.mtp-v2" Version="3.2.2" />
     <PackageReference Include="Avalonia.Headless.XUnit" Version="12.2.1" />
     <PackageReference Include="Avalonia.Skia" Version="12.2.1" />
@@ -21,6 +22,8 @@
 
   <ItemGroup>
     <Compile Include="../Shared/RepositoryRoot.cs;../Shared/TemporaryFolder.cs;../Shared/HandClock.cs" LinkBase="Shared" />
+    <!-- Mods written and compiled for one test. -->
+    <Compile Include="../Electronic.Host.Tests/TestMods.cs" Link="Shared/TestMods.cs" />
     <!-- The build of the first slice, wired here by gestures. -->
     <Compile Include="../Electronic.Integration.Tests/NopBuild.cs" Link="Shared/NopBuild.cs" />
   </ItemGroup>

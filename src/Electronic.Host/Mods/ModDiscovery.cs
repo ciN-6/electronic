@@ -10,20 +10,23 @@ internal static class ModDiscovery
 {
     public static List<ModCandidate> Find(ModLoaderOptions options)
     {
-        var shipped = Folders(options.ShippedFolder, shipped: true).ToList();
+        var shipped = Folders(options.ShippedFolder, shipped: true, options.Only).ToList();
         var ids = shipped.Select(mod => mod.Id).ToHashSet(StringComparer.Ordinal);
-        List<ModCandidate> all = [.. shipped, .. Folders(options.PlayerFolder, shipped: false)];
+        List<ModCandidate> all = [.. shipped, .. Folders(options.PlayerFolder, shipped: false, options.Only)];
         foreach (var mod in all)
         {
             if (!mod.Shipped && ids.Contains(mod.Id))
                 mod.Fault = new(mod.Id, ModMessages.ShippedId(mod.Id), mod.Folder);
             Read(mod, options);
+            // A fault of its own says more than the one it is taken out for.
+            if (options.Without.TryGetValue(mod.Id, out var reason))
+                mod.Fault ??= new(mod.Id, reason);
         }
 
         return all;
     }
 
-    private static IEnumerable<ModCandidate> Folders(string root, bool shipped)
+    private static IEnumerable<ModCandidate> Folders(string root, bool shipped, IReadOnlySet<string>? only)
     {
         string[] folders;
         try
@@ -38,6 +41,7 @@ internal static class ModDiscovery
 
         return folders.Order(StringComparer.Ordinal)
             .Where(folder => !Path.GetFileName(folder).StartsWith('.'))
+            .Where(folder => only?.Contains(Path.GetFileName(folder)) != false)
             .Select(folder => new ModCandidate(Path.GetFileName(folder), folder, shipped));
     }
 

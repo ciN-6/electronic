@@ -16,4 +16,16 @@ public sealed record ModLoaderOptions(string ShippedFolder, string PlayerFolder)
 
     /// <summary>The host's contract for panels, which the host may not reference: the App gives it.</summary>
     public Assembly? PanelsContract { get; init; }
+
+    /// <summary>
+    /// The ids of the mods to load; the others are neither loaded nor listed as refused, and nothing of them is read.
+    /// Null: all of them.
+    /// </summary>
+    public IReadOnlySet<string>? Only { get; init; }
+
+    /// <summary>
+    /// Mods refused before loading, each with its reason, such as one that threw while reading its saved state. Those that
+    /// depend on them are refused with them.
+    /// </summary>
+    public IReadOnlyDictionary<string, Message> Without { get; init; } = new Dictionary<string, Message>();
 }
