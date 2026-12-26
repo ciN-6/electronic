@@ -19,15 +19,21 @@ internal sealed partial class PlaythroughView : UserControl, IScreen
     private readonly MessageFormatter _formatter;
     private readonly TimeProvider _time;
     private readonly IReadOnlyList<PartLine> _lines;
+    private readonly Action<LogicEvent> _heard;
     private long _refusedAt;
     private readonly List<(string Text, long At)> _notices = [];
     private bool _powered;
 
     /// <param name="menu">Called when the player asks for the main menu.</param>
+    /// <param name="heard">
+    /// Told what ends the playthrough, or keeps it from being saved: <see cref="PlaythroughLeft"/>,
+    /// <see cref="SaveRefused"/> and <see cref="LogicFailed"/>.
+    /// </param>
     public PlaythroughView(
         ILogicChannels logic, Playthrough playthrough, MessageFormatter formatter, TimeProvider time, Action<string> log,
-        Action menu)
+        Action menu, Action<LogicEvent> heard)
     {
+        _heard = heard;
         InitializeComponent();
         _logic = logic;
         _formatter = formatter;
@@ -96,11 +102,11 @@ internal sealed partial class PlaythroughView : UserControl, IScreen
                 case PowerCut cut:
                     Notify(cut.Reason);
                     break;
-                case LogicFailed failed:
-                    FailureText.Text = _formatter.Format(failed.Reason);
-                    Failure.IsVisible = true;
-                    PowerSwitch.IsEnabled = false;
-                    Workbench.End();
+                case PlaythroughLeft or SaveRefused or LogicFailed:
+                    _heard(logicEvent);
+                    // It may have closed the playthrough, whose logic is then gone.
+                    if (TopLevel.GetTopLevel(this) is null)
+                        return;
                     break;
             }
         }
@@ -130,7 +136,8 @@ internal sealed partial class PlaythroughView : UserControl, IScreen
         _refusedAt = _time.GetTimestamp();
     }
 
-    private void Notify(Message reason)
+    /// <summary>Says for a while what happened to the build or to its file.</summary>
+    public void Notify(Message reason)
     {
         // One said again, such as for two LEDs that burn out together, only starts its time over.
         var text = _formatter.Format(reason);

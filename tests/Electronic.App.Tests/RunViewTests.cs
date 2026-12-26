@@ -96,19 +96,6 @@ public sealed class RunViewTests
     }
 
     [AvaloniaFact]
-    public void The_power_switch_is_not_usable_once_the_logic_has_failed()
-    {
-        var ui = Open();
-
-        _logic.Raise(new LogicFailed(new("test.cut")));
-        ui.Settle();
-        ui.Click(Middle(ui, PowerSwitch(ui)));
-
-        Assert.False(PowerSwitch(ui).IsEnabled);
-        Assert.Empty(_logic.Sent);
-    }
-
-    [AvaloniaFact]
     public void While_the_power_is_on_each_part_with_elements_draws_its_light_and_the_build_is_not_drawn_again()
     {
         var drawing = new Recording();

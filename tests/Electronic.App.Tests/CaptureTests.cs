@@ -12,7 +12,7 @@ using Electronic.Tests;
 namespace Electronic.App.Tests;
 
 /// <summary>
-/// The window with the mods the program ships: a small build made with the gestures, then the main menu and a message. With
+/// The window with the mods the program ships: a small build made with the gestures, then the main menu. With
 /// ELECTRONIC_CAPTURE_DIR set, their pictures are saved there.
 /// </summary>
 public sealed class CaptureTests
@@ -71,14 +71,6 @@ public sealed class CaptureTests
         Assert.Null(ui.State.Selection.Item);
 
         Capture(ui.Window, "workbench.png");
-
-        // A message of two choices, as one over a playthrough.
-        ui.Window.Ask(
-            "This game uses the mod Cheap parts, which is not installed. Its parts will be drawn but will not work until you " +
-            "put the mod back.",
-            new("Cancel"), new("Open anyway"));
-        ui.Frames(2);
-        Capture(ui.Window, "message.png");
     }
 
     [AvaloniaFact]
@@ -119,7 +111,7 @@ public sealed class CaptureTests
         Capture(menu.Window, "mods.png");
     }
 
-    private static void Capture(TopLevel window, string file)
+    internal static void Capture(TopLevel window, string file)
     {
         if (Environment.GetEnvironmentVariable("ELECTRONIC_CAPTURE_DIR") is { Length: > 0 } folder)
         {
@@ -138,7 +130,7 @@ public sealed class CaptureTests
         return (mods, Playthrough.From(mods));
     }
 
-    private static string ProgramFolder
+    internal static string ProgramFolder
     {
         get
         {

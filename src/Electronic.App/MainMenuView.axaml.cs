@@ -30,6 +30,9 @@ internal sealed partial class MainMenuView : UserControl, IScreen
         Mods,
     }
 
+    /// <summary>How the date of a save is said.</summary>
+    public const string DateFormat = "d MMM yyyy, HH:mm";
+
     /// <summary>What the arrows can rest on, and what Enter does there.</summary>
     private sealed record Item(Control Control, Action Activate);
 
@@ -274,7 +277,7 @@ internal sealed partial class MainMenuView : UserControl, IScreen
             var mode = modes.Count > 1 && game.Mode is { } saved
                 ? modes.FirstOrDefault(each => each.Id == saved.Id)?.Name ?? saved.Id
                 : "";
-            var date = game.SavedAt!.Value.ToLocalTime().ToString("d MMM yyyy, HH:mm", CultureInfo.InvariantCulture);
+            var date = game.SavedAt!.Value.ToLocalTime().ToString(DateFormat, CultureInfo.InvariantCulture);
             var name = Text(game.Name!);
             name.TextTrimming = TextTrimming.CharacterEllipsis;
             columns.Children.Add(name);

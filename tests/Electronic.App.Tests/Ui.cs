@@ -23,7 +23,7 @@ internal sealed class Ui
     private static readonly TimeSpan FrameTime = TimeSpan.FromMilliseconds(100);
 
     private readonly HandClock _clock;
-    private readonly ILogicChannels _channels;
+    private readonly Func<ILogicChannels?> _channels;
 
     public Ui(Playthrough playthrough, IReadOnlyDictionary<string, string> texts)
         : this(playthrough, new MessageFormatter(AppTexts.Override(AppTexts.Read(AppTexts.File(AppContext.BaseDirectory)), texts)))
@@ -50,23 +50,37 @@ internal sealed class Ui
     private Ui(Playthrough playthrough, MessageFormatter formatter, ILogicChannels logic, HandClock clock)
     {
         _clock = clock;
-        _channels = logic;
+        _channels = () => logic;
         Formatter = formatter;
         Window = new(Formatter);
-        View = new(logic, playthrough, Formatter, _clock, Log.Add, () => MenuAsked++);
-        Window.ShowScreen(View);
+        Window.ShowScreen(new PlaythroughView(
+            logic, playthrough, Formatter, _clock, Log.Add, () => MenuAsked++, _ => { }));
+        Window.Show();
+        Frames(3);
+    }
+
+    /// <summary>A window the test drives itself, which shows one screen after another.</summary>
+    /// <param name="logic">The logic of the playthrough shown, if one is.</param>
+    public Ui(MainWindow window, HandClock clock, Func<SteppedLogic?> logic, MessageFormatter formatter)
+    {
+        _clock = clock;
+        _channels = logic;
+        Formatter = formatter;
+        Window = window;
         Window.Show();
         Frames(3);
     }
 
     /// <summary>The real logic, stepped; only when the test gave none of its own.</summary>
-    public SteppedLogic Logic => (SteppedLogic)_channels;
+    public SteppedLogic Logic => (SteppedLogic)_channels()!;
 
     public MessageFormatter Formatter { get; }
 
     public MainWindow Window { get; }
 
-    public PlaythroughView View { get; }
+    public PlaythroughView View => Shown!;
+
+    private PlaythroughView? Shown => Window.GetVisualDescendants().OfType<PlaythroughView>().SingleOrDefault();
 
     public List<string> Log { get; } = [];
 
@@ -89,7 +103,7 @@ internal sealed class Ui
     public void Frame()
     {
         _clock.Advance(FrameTime);
-        (_channels as SteppedLogic)?.Step();
+        (_channels() as SteppedLogic)?.Step();
         AvaloniaHeadlessPlatform.ForceRenderTimerTick();
         Window.RequestAnimationFrame(_ => { });
         Dispatcher.UIThread.RunJobs();
@@ -127,10 +141,12 @@ internal sealed class Ui
     /// </summary>
     public void Input(Action<MainWindow> input)
     {
-        View.FrameLoop.Stop();
+        var view = Shown;
+        view?.FrameLoop.Stop();
         input(Window);
         Dispatcher.UIThread.RunJobs();
-        View.FrameLoop.Start();
+        if (view is not null && view == Shown)
+            view.FrameLoop.Start();
         Frame();
     }
 
@@ -175,6 +191,15 @@ internal sealed class Ui
         window.KeyPressQwerty(key, RawInputModifiers.None);
         window.KeyReleaseQwerty(key, RawInputModifiers.None);
     });
+
+    /// <summary>Clicks in the middle of a control, by its name.</summary>
+    public void Press(string name)
+    {
+        var control = Find<Control>(name);
+        control.BringIntoView();
+        Frame();
+        Click(control.TranslatePoint(new(control.Bounds.Width / 2, control.Bounds.Height / 2), Window)!.Value);
+    }
 
     // Gestures of a player, on the workbench.
 

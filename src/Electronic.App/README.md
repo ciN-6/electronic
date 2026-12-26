@@ -4,16 +4,18 @@ The interface, and the executable.
 
 **Goes here**
 
-- The start: it loads the mods and tells which loaded and why the others did not, on the console and in `log.txt`.
-- The window, the main menu, the screen that enables mods.
+- The start, and what it says of the mods loaded, and why the others did not, on the console and in `log.txt`.
+- The window, the main menu, the screen that enables mods, and the way from one to a playthrough and back.
 - The workbench: drawing, placing, wiring, selection, zoom, net trace, probes.
 - The drawers and their layout, the languages, the palettes.
 - The rendering of explanations and figures.
 - `lang/en.json`, the texts of the program, which those of the mods override.
 
-The window shows one screen, the main menu (`MainMenuView`) or a playthrough (`PlaythroughView`), and can lay a message over it. A playthrough is the workbench under its power switch, with the Parts list beside it while the game mode sets no limit on parts. It is drawn by code (`Workbenches/`), in layers: the build, redrawn when it changes, and over it the light of the parts and the smoke of those burning out; the pointer goes to one gesture at a time, each a small object of `Workbenches/Gestures/` over the state they share (`WorkbenchState`): no view model holds them all. Colours are those of the Atelier palette (`Look/`). `--report-only` writes the report and opens no window, for CI and the tests that start the program.
+The window shows one screen, the main menu (`MainMenuView`) or a playthrough (`PlaythroughView`), and can lay a message over it. A playthrough is the workbench under its power switch, with the Parts list beside it while the game mode sets no limit on parts. It is drawn by code (`Workbenches/`), in layers: the build, redrawn when it changes, and over it the light of the parts and the smoke of those burning out; the pointer goes to one gesture at a time, each a small object of `Workbenches/Gestures/` over the state they share (`WorkbenchState`): no view model holds them all. Colours are those of the Atelier palette (`Look/`). `--report-only` loads every mod, writes the report and opens no window, for CI and the tests that start the program.
 
-Until a playthrough chooses its mods, every installed mod runs: the choice of ADR-0022 comes with stage 2. The data folder of the player is `electronic` in the application data folder of the system (`~/.config` on Linux, `%APPDATA%` on Windows); `mods/` in it is the player's mods folder. `--data <folder>` takes another one:
+`Navigator` takes the window from the menu to a playthrough and back. No mod loads before a playthrough opens, and only its own do (ADR-0022): when others are already loaded, the program starts again with `--open <id>`, and `--accept <mods>` for those the player said to open without. A ghost part or wire is drawn from its saved shape alone (`GhostPainter`).
+
+The data folder of the player is `electronic` in the application data folder of the system (`~/.config` on Linux, `%APPDATA%` on Windows); `mods/` in it is the player's mods folder. `--data <folder>` takes another one:
 
 ```
 dotnet run --project src/Electronic.App -- --data <folder> --report-only
