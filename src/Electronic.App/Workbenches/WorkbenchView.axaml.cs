@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Media;
 using Electronic.App.Workbenches.Gestures;
 using Electronic.Contract;
@@ -19,6 +20,11 @@ internal sealed partial class WorkbenchView : UserControl
     private Placer? _placer;
     private GestureDispatcher? _gestures;
     private bool _spaceHeld;
+    // Whether Alt is held, which turns the Net trace on while the pointer is over the workbench.
+    private bool _altHeld;
+    // The Nets of the layout last traced.
+    private NetTopology? _nets;
+    private TopLevel? _top;
     private TimeProvider _time = TimeProvider.System;
     private RunState? _run;
 
@@ -52,6 +58,28 @@ internal sealed partial class WorkbenchView : UserControl
 
     /// <summary>After what is shown was drawn anew, with the hand as it now is.</summary>
     public event Action<Hand>? Refreshed;
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        // Alt is followed whatever has the focus.
+        _top = TopLevel.GetTopLevel(this)!;
+        _top.AddHandler(KeyDownEvent, OnAltKey, RoutingStrategies.Tunnel, handledEventsToo: true);
+        _top.AddHandler(KeyUpEvent, OnAltKey, RoutingStrategies.Tunnel, handledEventsToo: true);
+        if (_top is Window window)
+            window.Deactivated += OnDeactivated;
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnDetachedFromVisualTree(e);
+        // Kept from the attachment: once detached, the view has no top level to ask for.
+        _top!.RemoveHandler(KeyDownEvent, OnAltKey);
+        _top.RemoveHandler(KeyUpEvent, OnAltKey);
+        if (_top is Window window)
+            window.Deactivated -= OnDeactivated;
+        _top = null;
+    }
 
     public WorkbenchState State => _state ?? throw new InvalidOperationException("The workbench has no state yet.");
 
@@ -205,8 +233,27 @@ internal sealed partial class WorkbenchView : UserControl
         _ => PointerKey.Left,
     };
 
+    private void OnAltKey(object? sender, KeyEventArgs e)
+    {
+        if (e.Key is not (Key.LeftAlt or Key.RightAlt))
+            return;
+
+        // Handled, or releasing Alt would give the next keys to a menu: the window's own on Windows.
+        e.Handled = true;
+        _altHeld = e.RoutedEvent == KeyDownEvent;
+        Refresh();
+    }
+
+    /// <summary>The release of Alt goes to whatever took the focus, as after Alt+Tab.</summary>
+    private void OnDeactivated(object? sender, EventArgs e)
+    {
+        _altHeld = false;
+        Refresh();
+    }
+
     private PointerInput Input(PointerEventArgs e, PointerKey key, PartLine? line)
     {
+        _altHeld = e.KeyModifiers.HasFlag(KeyModifiers.Alt);
         var at = e.GetPosition(Viewport);
         return new(
             key, at.X, at.Y, State.Camera.ToWorkbench(at.X, at.Y), new Rect(Viewport.Bounds.Size).Contains(at),
@@ -237,8 +284,20 @@ internal sealed partial class WorkbenchView : UserControl
             pointer is { } named ? state.Layout.PinTagAt(named) : null)
         {
             Pointed = state.PointedAt is { } pointed && state.Layout.Part(pointed) is { } part ? Outline(part) : null,
+            Trace = TraceAt(state, pointer),
         });
         Refreshed?.Invoke(state.Hand);
+    }
+
+    /// <summary>The Net trace follows Alt and the pointer, and is off with a part in hand or while a gesture changes the build.</summary>
+    private NetTrace TraceAt(WorkbenchState state, PaintPoint? pointer)
+    {
+        if (!_altHeld || pointer is not { } at || state.Hand.Part is not null || _gestures!.IsChanging)
+            return NetTrace.None;
+
+        if (_nets?.Layout != state.Layout)
+            _nets = new(state.Layout);
+        return _nets.TraceAt(at);
     }
 
     private static IReadOnlyList<PaintPoint>? SelectionOutline(WorkbenchState state)

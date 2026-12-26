@@ -33,4 +33,7 @@ internal sealed class CareerContext(IReadOnlyList<PartData> parts, IReadOnlyList
     public void AskToSave() => SavesAsked++;
 
     public Message? Send(object command) => _handlers[command.GetType()](command);
+
+    public IRunWatch Watch(IRunObserver observer, IReadOnlyList<int> partIds) =>
+        throw new NotSupportedException("Nothing runs here.");
 }
