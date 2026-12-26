@@ -19,4 +19,4 @@ The measures of speed, in Release.
 dotnet run -c Release --project bench/Electronic.Benchmarks
 ```
 
-It takes about 20 seconds and prints the clock speed the computer keeps up with. **It passes at 1 MHz or more on the author's computer** (ADR-0028). The CI does not run it: its machines are shared.
+It takes about 20 seconds and prints the clock speed the computer keeps up with. **It passes at 1 MHz or more on the author's computer** (ADR-0028). When the command has just built the program, the first measures may be slower: run it again and keep the second. The CI does not run it: its machines are shared.
