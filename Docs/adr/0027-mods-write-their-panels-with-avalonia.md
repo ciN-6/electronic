@@ -22,7 +22,7 @@ A **panel** comes from a mod, `core` included, and is a real Avalonia control in
 ## Consequences
 
 - An instrument's face is a panel like the others and obeys the same rules.
-- An error on a click or while drawing reaches the program through Avalonia's dispatcher, which does not say which panel it came from. The program finds it from the assemblies in the stack trace. When it cannot tell, the playthrough closes without saving over the last good file. The dispatcher's event was read in the source of Avalonia 12.2.1; finding the panel is still to be tried.
+- An error on a click or while drawing reaches the program through Avalonia's dispatcher, which does not say which panel it came from. The program finds it from the assemblies in the stack trace. When it cannot tell, the playthrough closes without saving over the last good file. The dispatcher's event was read in the source of Avalonia 12.2.1; finding the panel has since been tried, as said below.
 - An infinite loop in a panel hangs the window, as in a part (ADR-0006).
 - A mod replaces a panel of another by giving one with the same id. It takes the place of the first in the layout.
 - Taking a part in **hand** and pointing at one on the workbench are asked of the program, which owns the workbench.
@@ -31,7 +31,7 @@ Decided in [Le contrat des panneaux](https://github.com/ciN-6/electronic/issues/
 
 ## Amendment: the panel at fault is found, and a panel may scroll itself
 
-Finding the panel behind an error of the dispatcher has been tried. The program looks at the mods whose assemblies are in the stack trace; among several panels of one mod, at the types of the trace, then at where the input was. When that leaves none or several, the playthrough closes as said above.
+Finding the panel behind an error of the dispatcher has been tried. The program looks at the mods whose assemblies are in the stack trace; among several panels of one mod, at the types of the trace. The panel the input came from is taken first, when its mod is in the trace. Mods are looked at from the outermost call, and one present only by its contract is not blamed while another mod is in the trace. When that leaves none or several, the playthrough closes as said above.
 
 The program scrolls a view that is too tall, unless the panel says it scrolls itself, such as a list under a header that stays in sight.
 
