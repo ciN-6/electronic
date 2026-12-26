@@ -4,8 +4,8 @@ using Electronic.Contract;
 namespace Core.Rules;
 
 /// <summary>
-/// What the Career keeps and saves: money, inventory, techs, records, the tech shown and what the player opened or closed in its panel. It holds the ids no mod knows today too, which are
-/// hidden but never lost.
+/// What the Career keeps and saves: money, inventory, techs, records, the tech shown and what the player opened or closed
+/// in its panel. It holds the ids no mod knows today too, which are hidden but never lost.
 /// </summary>
 internal sealed class Wallet
 {

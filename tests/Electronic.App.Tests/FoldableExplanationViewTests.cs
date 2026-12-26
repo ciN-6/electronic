@@ -117,6 +117,12 @@ public sealed class FoldableExplanationViewTests
         ui.Key(PhysicalKey.Space);
         ui.Settle();
         Assert.Equal([true, false, false], Open(reading.View));
+        ui.Key(PhysicalKey.Space);
+        ui.Settle();
+        ui.Key(PhysicalKey.Enter);
+        ui.Settle();
+        Assert.Equal([true, false, false], Open(reading.View));
+        Assert.True(Toggles(reading.View)[1].IsFocused);
         Assert.Empty(passedOn);
 
         // The other keys stay the workbench's.
@@ -156,6 +162,11 @@ public sealed class FoldableExplanationViewTests
         reading.Ui.Settle();
         Assert.Equal([true, false, true], Open(reading.View));
     }
+
+    // A mod compiled against an earlier minor version calls it: a minor version breaks nobody.
+    [Fact]
+    public void The_contract_keeps_the_method_that_takes_the_document_alone() =>
+        Assert.NotNull(typeof(IPanelContext).GetMethod(nameof(IPanelContext.Explanation), [typeof(string)]));
 
     [AvaloniaFact]
     public void An_explanation_without_Sections_is_shown_whole()
