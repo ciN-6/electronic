@@ -48,9 +48,10 @@ internal sealed class ExplanationReader
         Md.HeadingBlock { IsSetext: false, Level: <= 2 } heading => new Heading(heading.Level, Inlines(heading.Inline)),
         Md.HeadingBlock => new Unreadable(Why("app.explanation-heading", block)),
         Md.ParagraphBlock paragraph => new Paragraph(Inlines(paragraph.Inline)),
+        // The lines of a listing end the same way whatever the file of the mod uses.
         // A fence with a language names a figure or a kind of code the program does not draw.
         Md.FencedCodeBlock fenced => string.IsNullOrEmpty(fenced.Info)
-            ? new CodeListing(fenced.Lines.ToString())
+            ? new CodeListing(fenced.Lines.ToString().ReplaceLineEndings("\n"))
             : new Unreadable(Why("app.explanation-figure", block, MessageArgument.Raw("name", fenced.Info))),
         Md.ListBlock list => List(list),
         MdTables.Table table => Table(table),

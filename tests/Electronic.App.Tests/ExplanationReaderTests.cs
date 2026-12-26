@@ -39,6 +39,16 @@ public sealed class ExplanationReaderTests
             document.Blocks.Select(Say));
     }
 
+    [Theory]
+    [InlineData("\n")]
+    [InlineData("\r\n")]
+    public void Code_reads_the_same_whatever_the_line_endings_of_the_file(string newLine)
+    {
+        var document = Read(string.Join(newLine, "```", "a  b", "  c", "```", ""));
+
+        Assert.Equal(["code(a  b\n  c)"], document.Blocks.Select(Say));
+    }
+
     [Fact]
     public void A_table_keeps_its_header_and_its_alignments()
     {
