@@ -4,7 +4,7 @@ The rules of the Career game mode.
 
 **Goes here**
 
-- The game mode itself, the inventory, money, the Shop, records, later orders.
+- The game mode itself, the inventory, money, the Shop, the runs of validations and their trials, records, later orders.
 
 **Does not go here**
 
