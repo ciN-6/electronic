@@ -6,6 +6,7 @@ The permanent documentation of the project: what it is made of and how each obje
 |---|---|
 | `v2.md` | The architecture |
 | `scenarios.md` | The source material for what there is to learn and build |
+| `host-needs-v1-techs.md` | What the host must provide for the 11 techs of V1; in French, a survey of 2026-12-26 that the author keeps here |
 
 The glossary is permanent too, and stays at the root: `CONTEXT.md`.
 
