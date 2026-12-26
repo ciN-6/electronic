@@ -28,6 +28,12 @@
     <Compile Include="../Electronic.Integration.Tests/NopBuild.cs" Link="Shared/NopBuild.cs" />
   </ItemGroup>
 
+  <!-- The test mod of panels, built and copied to mods/ in the output, without a reference to it. -->
+  <ItemGroup>
+    <Mod Include="test-panels" Folder="../mods/test-panels" Projects="../mods/test-panels/TestPanels/TestPanels.csproj" />
+  </ItemGroup>
+  <Import Project="../../mods/InstallMods.targets" />
+
   <ItemGroup>
     <!-- Where to find the program's output and its mods: the configuration the tests are built in. -->
     <AssemblyMetadata Include="Configuration" Value="$(Configuration)" />

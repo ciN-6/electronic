@@ -1,3 +1,4 @@
+using Electronic.App;
 using Electronic.Contract;
 using Electronic.Contract.Chips;
 using Electronic.Contract.Electrical;
@@ -71,7 +72,7 @@ internal sealed class NopRun
     public static LoadedMods LoadShipped() => ModLoader.Load(
         new(Path.Combine(ProgramOutput.Folder, "mods"), Path.Combine(ProgramOutput.Folder, "no-mods"))
         {
-            Program = new HostRegistration(),
+            Program = new AppRegistration(),
             PanelsContract = typeof(IPanel).Assembly,
         });
 
