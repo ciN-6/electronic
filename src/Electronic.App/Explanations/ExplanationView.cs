@@ -105,6 +105,10 @@ internal sealed class ExplanationView : UserControl
             body.IsVisible = toggle.IsChecked == true;
             mark.Text = Mark(body.IsVisible);
         };
+        // A click gives the keys back to the workbench, so that Space pans it. Reached by Tab, the heading keeps them.
+        toggle.AddHandler(
+            PointerReleasedEvent, (_, _) => TopLevel.GetTopLevel(toggle)?.FocusManager?.Focus(null),
+            handledEventsToo: true);
         return toggle;
     }
 

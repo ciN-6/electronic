@@ -278,6 +278,10 @@ internal sealed class InstructionView : DockPanel
         };
         var closed = false;
         toggle.Click += (_, _) => _context.Send(new SetPartsToPlaceOpen(tech.Id, closed));
+        // A click gives the keys back to the workbench, so that Space pans it. Reached by Tab, the title keeps them.
+        toggle.AddHandler(
+            PointerReleasedEvent, (_, _) => TopLevel.GetTopLevel(toggle)?.FocusManager?.Focus(null),
+            handledEventsToo: true);
         _follow.Add(career =>
         {
             closed = career.ClosedPartsToPlace.Contains(tech.Id);

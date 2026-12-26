@@ -209,21 +209,66 @@ public sealed class InstructionPanelViewTests
         player.Place(new("spare", new("breadboard", "standard"), [], new(NopBuild.BoardAt.X, NopBuild.BoardAt.Y + 3000)));
 
         Assert.Equal("1 / 20", player.Text("parts-to-place-total"));
+        player.Show("instruction");
+        player.Press("parts-to-place-toggle");
+        Assert.Equal("2 / 1", player.Text("place-breadboard"));
     }
 
     [AvaloniaFact]
     public void Enter_and_Space_open_and_close_the_parts_to_place()
     {
         using var player = new CareerPlayer();
-        Assert.True(player.Look<Button>("parts-to-place-toggle")!.Focus());
+        var title = player.Look<Button>("parts-to-place-toggle")!;
+        Assert.True(title.Focus(NavigationMethod.Tab));
 
-        player.Ui.Key(PhysicalKey.Enter);
-        player.Ui.Settle();
+        foreach (var (key, shown) in new[]
+        {
+            (PhysicalKey.Enter, false), (PhysicalKey.Space, true), (PhysicalKey.Space, false), (PhysicalKey.Enter, true),
+        })
+        {
+            player.Ui.Key(key);
+            player.Ui.Settle();
+            Assert.Equal(shown, player.Sees("buy-missing"));
+            Assert.True(title.IsFocused);
+        }
+    }
+
+    [AvaloniaFact]
+    public void After_a_click_on_the_title_of_the_parts_to_place_Space_pans_the_workbench()
+    {
+        using var player = new CareerPlayer();
+
+        player.Press("parts-to-place-toggle");
+        AssertSpacePans(player);
+
         Assert.False(player.Sees("buy-missing"));
+    }
 
-        player.Ui.Key(PhysicalKey.Space);
-        player.Ui.Settle();
-        Assert.True(player.Sees("buy-missing"));
+    [AvaloniaFact]
+    public void After_a_click_on_a_heading_Space_pans_the_workbench()
+    {
+        using var player = new CareerPlayer();
+
+        Toggle(player, 0);
+        AssertSpacePans(player);
+
+        Assert.Empty(OpenRanks(player));
+    }
+
+    // Space held with a drag moves what is on the workbench, if the key got there.
+    private static void AssertSpacePans(CareerPlayer player)
+    {
+        var ui = player.Ui;
+        var before = ui.OnScreen(new(0, 0));
+        var start = new Point(640, 500);
+        var by = new Vector(40, 25);
+
+        ui.Input(window => window.KeyPressQwerty(PhysicalKey.Space, RawInputModifiers.None));
+        ui.Drag(start, start + by);
+        ui.Input(window => window.KeyReleaseQwerty(PhysicalKey.Space, RawInputModifiers.None));
+        ui.Settle();
+
+        Assert.Equal(before + by, ui.OnScreen(new(0, 0)));
     }
 
     private static void Choose(CareerPlayer player, string tech)
