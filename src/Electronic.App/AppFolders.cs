@@ -18,5 +18,7 @@ internal sealed class AppFolders(string program, string data)
 
     public string PlayerMods => Path.Combine(Path.GetFullPath(data), Mods);
 
+    public string Saves => Path.Combine(Path.GetFullPath(data), "saves");
+
     public string LogFile => Path.Combine(Path.GetFullPath(data), "log.txt");
 }

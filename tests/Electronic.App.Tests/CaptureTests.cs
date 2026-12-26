@@ -2,6 +2,7 @@ using System.Reflection;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using Avalonia.Media.Imaging;
 using Electronic.Contract;
 using Electronic.Host;
@@ -11,8 +12,8 @@ using Electronic.Tests;
 namespace Electronic.App.Tests;
 
 /// <summary>
-/// The window with the mods the program ships, and a small build made with the gestures. With ELECTRONIC_CAPTURE_DIR set,
-/// its picture is saved there.
+/// The window with the mods the program ships: a small build made with the gestures, then the main menu and a message. With
+/// ELECTRONIC_CAPTURE_DIR set, their pictures are saved there.
 /// </summary>
 public sealed class CaptureTests
 {
@@ -69,10 +70,61 @@ public sealed class CaptureTests
         Assert.Null(ui.State.Hand.Part);
         Assert.Null(ui.State.Selection.Item);
 
+        Capture(ui.Window, "workbench.png");
+
+        // A message of two choices, as one over a playthrough.
+        ui.Window.Ask(
+            "This game uses the mod Cheap parts, which is not installed. Its parts will be drawn but will not work until you " +
+            "put the mod back.",
+            new("Cancel"), new("Open anyway"));
+        ui.Frames(2);
+        Capture(ui.Window, "message.png");
+    }
+
+    [AvaloniaFact]
+    public void The_main_menu_and_its_pages_show_the_mods_and_the_saved_games()
+    {
+        using var folders = new MenuFolders();
+        folders.Player("trial", "Trial career", modes: [("career", "Career")]);
+        folders.Player("cheap-parts", "Cheap parts", more: """, "dependencies": { "more-techs": "1.0.0" }""");
+        folders.Save("NOP counter", new("sandbox", "sandbox"));
+        var renamed = folders.Save("First LED", new("career", "trial"));
+        folders.Write("data/saves/playthrough-7.json", """{ "format": 99, "program": "0.4.0" }""");
+        folders.Write("data/saves/playthrough-8.json", "{");
+        var catalog = ModCatalog.Read(new(Path.Combine(ProgramFolder, "mods"), folders.Folders.PlayerMods)
+        {
+            Program = new HostRegistration(),
+            PanelsContract = typeof(Electronic.Contract.Panels.IPanel).Assembly,
+        });
+        var menu = new Menu(folders, catalog: catalog);
+        Capture(menu.Window, "main-menu.png");
+
+        menu.Click("new-game");
+        menu.Click("mod-trial");
+        menu.Key(PhysicalKey.ArrowDown);
+        Assert.Contains("mode-career", menu.Rows);
+        Capture(menu.Window, "new-game.png");
+
+        menu.Click("back");
+        menu.Click("saved-games");
+        Assert.Contains("save-" + renamed, menu.Rows);
+        Capture(menu.Window, "saved-games.png");
+
+        menu.Click("rename-" + renamed);
+        Capture(menu.Window, "rename.png");
+
+        menu.Key(PhysicalKey.Escape);
+        menu.Key(PhysicalKey.Escape);
+        menu.Click("mods");
+        Capture(menu.Window, "mods.png");
+    }
+
+    private static void Capture(TopLevel window, string file)
+    {
         if (Environment.GetEnvironmentVariable("ELECTRONIC_CAPTURE_DIR") is { Length: > 0 } folder)
         {
             Directory.CreateDirectory(folder);
-            ui.Window.CaptureRenderedFrame()!.Save(Path.Combine(folder, "workbench.png"), new PngBitmapEncoderOptions());
+            window.CaptureRenderedFrame()!.Save(Path.Combine(folder, file), new PngBitmapEncoderOptions());
         }
     }
 

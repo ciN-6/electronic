@@ -1,0 +1,117 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Electronic.App.MainMenuView"
+             x:ClassModifier="internal"
+             Focusable="True"
+             Background="{DynamicResource PanelBackgroundBrush}">
+
+  <!-- The theme fills a focused or hovered text box with its own black. -->
+  <UserControl.Resources>
+    <SolidColorBrush x:Key="TextControlBackground" Color="Transparent" />
+    <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="Transparent" />
+    <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="Transparent" />
+  </UserControl.Resources>
+
+  <UserControl.Styles>
+    <!-- A row: bare text with the arrow in the margin, on a band when it has the arrow. -->
+    <Style Selector="Button.menu-row">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="Button.menu-row /template/ ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+    </Style>
+    <Style Selector="Button.menu-row.selected /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource SubtleBorderBrush}" />
+    </Style>
+    <Style Selector="Button.menu-row:disabled /template/ ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource FrameStrokeBrush}" />
+    </Style>
+
+    <Style Selector="Button.menu-row Path.arrow">
+      <Setter Property="Fill" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="Button.menu-row.selected Path.arrow">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+
+    <!-- The box of a mod to tick, round for the one game mode to choose. -->
+    <Style Selector="Border.box">
+      <Setter Property="Width" Value="18" />
+      <Setter Property="Height" Value="18" />
+      <Setter Property="Padding" Value="3" />
+      <Setter Property="BorderThickness" Value="2" />
+      <Setter Property="BorderBrush" Value="{DynamicResource FrameStrokeBrush}" />
+    </Style>
+    <Style Selector="Border.box.radio">
+      <Setter Property="CornerRadius" Value="9" />
+    </Style>
+    <Style Selector="Border.box.radio > Border">
+      <Setter Property="CornerRadius" Value="4" />
+    </Style>
+    <Style Selector="Button.ticked Border.box">
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+    </Style>
+    <Style Selector="Button.ticked Border.box > Border">
+      <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+    </Style>
+    <Style Selector="Button:disabled Border.box">
+      <Setter Property="BorderBrush" Value="{DynamicResource SubtleBorderBrush}" />
+    </Style>
+
+    <Style Selector="TextBlock.section">
+      <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="Margin" Value="28,16,0,4" />
+    </Style>
+    <Style Selector="TextBlock.quiet">
+      <Setter Property="Foreground" Value="{DynamicResource FrameStrokeBrush}" />
+    </Style>
+    <!-- Grey is too faint on the band of the arrow. -->
+    <Style Selector="Button.menu-row.selected TextBlock.quiet">
+      <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+    </Style>
+    <Style Selector="TextBlock.reason">
+      <Setter Property="Foreground" Value="{DynamicResource TroubleTextBrush}" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="FontSize" Value="13" />
+    </Style>
+
+    <Style Selector="TextBox">
+      <Setter Property="Margin" Value="28,0,0,0" />
+      <Setter Property="Padding" Value="8,6" />
+      <Setter Property="BorderThickness" Value="2" />
+      <Setter Property="SelectionBrush" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="SelectionForegroundBrush" Value="{DynamicResource PanelBackgroundBrush}" />
+      <Setter Property="CaretBrush" Value="{DynamicResource TextBrush}" />
+    </Style>
+    <Style Selector="TextBox /template/ Border#PART_BorderElement, TextBox:focus /template/ Border#PART_BorderElement, TextBox:pointerover /template/ Border#PART_BorderElement">
+      <Setter Property="BorderBrush" Value="{DynamicResource FrameStrokeBrush}" />
+      <Setter Property="BorderThickness" Value="2" />
+    </Style>
+    <Style Selector="TextBox.selected /template/ Border#PART_BorderElement, TextBox.selected:focus /template/ Border#PART_BorderElement, TextBox.selected:pointerover /template/ Border#PART_BorderElement">
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid RowDefinitions="Auto,*,Auto" Width="720" Margin="24,40">
+    <StackPanel Margin="0,0,0,12">
+      <TextBlock x:Name="Title" Margin="28,0,0,0" FontSize="40" FontWeight="Bold"
+                 Foreground="{DynamicResource AccentBrush}" />
+      <TextBlock x:Name="Heading" Margin="28,4,0,0" FontSize="22" />
+      <Border x:Name="Refusal" Classes="notice" Margin="28,12,0,0" HorizontalAlignment="Left">
+        <TextBlock x:Name="RefusalText" />
+      </Border>
+    </StackPanel>
+    <ScrollViewer x:Name="Scroll" Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+      <!-- Room for the scroll bar. -->
+      <StackPanel x:Name="Body" Spacing="2" Margin="0,0,16,0" />
+    </ScrollViewer>
+    <StackPanel x:Name="Footer" Grid.Row="2" Spacing="2" Margin="0,16,16,0" />
+  </Grid>
+</UserControl>
