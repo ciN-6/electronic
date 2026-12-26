@@ -1,4 +1,5 @@
-using Core.Parts;
+using Core.Parts.Led;
+using Core.Parts.Resistor;
 using Electronic.Contract;
 using Electronic.Contract.Electrical;
 using Electronic.Simulation;
@@ -14,19 +15,19 @@ public sealed class LedTests
     [Fact]
     public void It_is_a_two_lead_part_anode_first_with_no_chip()
     {
-        var data = CoreParts.Data("led");
+        var data = CoreParts.Data("led-red");
 
         Assert.Equal(new TwoLeadPackage(maxSpan: 4), data.Package);
         Assert.Equal(["A", "K"], data.Pins.Select(pin => pin.Name));
         Assert.All(data.Electrical.Pins, pin => Assert.Equal(PinKind.Passive, pin.Kind));
         Assert.Null(data.Electrical.Power);
-        Assert.Null(((IPart)new Led()).CreateChip());
+        Assert.Null(((IPart)new LedRed()).CreateChip());
     }
 
     [Fact]
     public void It_is_a_one_way_element_with_a_2_V_threshold_and_10_ohms_inside_that_stands_30_mA_lit_from_1_to_10_mA()
     {
-        var element = Assert.Single(CoreParts.Data("led").Electrical.OneWayElements);
+        var element = Assert.Single(CoreParts.Data("led-red").Electrical.OneWayElements);
 
         Assert.Equal(
             new OneWayElementData(Anode, Cathode, 2, 10) { MaxAmperes = 0.030, Light = new(0.001, 0.010) },
@@ -61,7 +62,7 @@ public sealed class LedTests
         var weak = new PartData("weak", new TwoLeadPackage(), ["1", "2"], [new("standard", 1)],
             electrical: new ElectricalData { Pins = [new(1, PinKind.Passive), new(2, PinKind.Passive)], Resistors = [new(1, 2, 4700)] });
         bench.Add(weak, null, (1, vcc), (2, anode));
-        var led = bench.Add("led", null, (Anode, anode), (Cathode, gnd));
+        var led = bench.Add("led-red", null, (Anode, anode), (Cathode, gnd));
         var engine = bench.Load();
 
         // (5 V - 2 V) / 4.71 kΩ: about 0.64 mA.
@@ -75,7 +76,7 @@ public sealed class LedTests
         var bench = new TestCircuit();
         var (vcc, gnd) = (bench.Net(), bench.Net());
         bench.Supply(vcc, gnd);
-        var led = bench.Add("led", null, (Anode, gnd), (Cathode, vcc));
+        var led = bench.Add("led-red", null, (Anode, gnd), (Cathode, vcc));
         var engine = bench.Load();
 
         Assert.Equal((0, 0), (engine.Current(led, 0), engine.Brightness(led, 0)));
@@ -87,7 +88,7 @@ public sealed class LedTests
         var bench = new TestCircuit();
         var (vcc, gnd, cathode) = (bench.Net(), bench.Net(), bench.Net());
         bench.Supply(vcc, gnd);
-        var led = bench.Add("led", null, (Anode, vcc), (Cathode, cathode));
+        var led = bench.Add("led-red", null, (Anode, vcc), (Cathode, cathode));
         var engine = bench.Load();
 
         Assert.True(engine.Read(cathode).IsFloating);
@@ -99,7 +100,7 @@ public sealed class LedTests
     {
         var dark = Drawn(part => part.Draw);
         var dome = dark.OfType<EllipseCall>().First();
-        Assert.Equal((new PaintPoint(150, 0), Led.Radius, Led.Dome), (dome.Centre, dome.RadiusX, dome.Fill!.Value));
+        Assert.Equal((new PaintPoint(150, 0), LedRed.Radius, LedRed.Dome), (dome.Centre, dome.RadiusX, dome.Fill!.Value));
 
         Assert.Empty(Drawn(part => part.DrawLight, new ElementLight(0, 0)));
         Assert.Empty(Drawn(part => part.DrawLight));
@@ -107,7 +108,7 @@ public sealed class LedTests
         var half = Drawn(part => part.DrawLight, new ElementLight(0.5, 0));
         var full = Drawn(part => part.DrawLight, new ElementLight(1, 0));
         Assert.All(full.OfType<EllipseCall>(), glow => Assert.Equal(new PaintPoint(150, 0), glow.Centre));
-        Assert.Equal(Led.Glow, Core(full).Fill!.Value);
+        Assert.Equal(LedRed.Glow, Core(full).Fill!.Value);
         Assert.True(Core(half).Fill!.Value.A < 0xFF);
     }
 
@@ -126,12 +127,12 @@ public sealed class LedTests
         Assert.True(Core(warm).Fill!.Value.G > Core(normal).Fill!.Value.G);
     }
 
-    private static EllipseCall Core(List<PaintCall> calls) => calls.OfType<EllipseCall>().Single(call => call.RadiusX == Led.Radius);
+    private static EllipseCall Core(List<PaintCall> calls) => calls.OfType<EllipseCall>().Single(call => call.RadiusX == LedRed.Radius);
 
     private static List<PaintCall> Drawn(Func<IPart, Action<IPainter>> layer, params ElementLight[] lights)
     {
         var painter = new RecordingPainter(new(0, 0), new(300, 0)) { Elements = lights };
-        layer(new Led())(painter);
+        layer(new LedRed())(painter);
         return painter.Calls;
     }
 
@@ -143,7 +144,7 @@ public sealed class LedTests
         bench.Supply(vcc, gnd);
         var (anode, cathode) = onAnode ? (middle, gnd) : (vcc, middle);
         var series = bench.Resistor(resistor, onAnode ? vcc : middle, onAnode ? middle : gnd);
-        var led = bench.Add("led", null, (Anode, anode), (Cathode, cathode));
+        var led = bench.Add("led-red", null, (Anode, anode), (Cathode, cathode));
         return (bench.Load(), led, series);
     }
 }

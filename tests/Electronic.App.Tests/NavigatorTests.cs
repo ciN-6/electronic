@@ -205,7 +205,7 @@ public sealed class NavigatorTests : IDisposable
             without.Press("OtherChoice");
 
             var ghosts = without.Ui.Build.Parts.Where(part => part.Ghost is not null).Select(part => part.PartId);
-            Assert.Equal(["breadboard", "led", "led"], ghosts);
+            Assert.Equal(["breadboard", "led-red", "led-red"], ghosts);
             Assert.Contains("Cheap parts", without.Notice);
             // It stays as long as a ghost does.
             without.Advance(MainWindow.NoticeTime);
@@ -280,7 +280,7 @@ public sealed class NavigatorTests : IDisposable
     [AvaloniaFact]
     public void Ghost_parts_and_wires_are_shown_beside_the_live_ones()
     {
-        _player.CheapParts("led");
+        _player.CheapParts("led-red");
         _player.Display();
         using (var run = Start())
         {
@@ -305,7 +305,7 @@ public sealed class NavigatorTests : IDisposable
         without.Ui.Move(new PaintPoint(200, 200));
 
         Assert.Contains(without.Ui.Build.Parts, part => part.PartId == "lcd-8x1" && part.Ghost is not null);
-        Assert.Contains(without.Ui.Build.Parts, part => part.PartId == "led" && part.Ghost is not null);
+        Assert.Contains(without.Ui.Build.Parts, part => part.PartId == "led-red" && part.Ghost is not null);
         Assert.Contains(without.Ui.Build.Parts, part => part.PartId == "resistor-220" && part.Ghost is null);
         Assert.Contains(without.Ui.Build.Wires, wire => wire.Ghost is not null);
         Assert.Contains(without.Ui.Build.Wires, wire => wire.Ghost is null);

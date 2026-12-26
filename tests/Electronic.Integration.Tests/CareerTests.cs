@@ -33,7 +33,7 @@ public sealed class CareerTests : IDisposable
 
         Assert.All(["tech.hard-wired-nop", "mode.career"], key => Assert.Contains(key, mods.Texts["en"].Keys));
         Assert.Equal(["hard-wired-nop"], career.UnlockedTechs);
-        Assert.InRange(career.Money - build, 3 * prices["led"].Grades[0].Price, 1m);
+        Assert.InRange(career.Money - build, 3 * prices["led-red"].Grades[0].Price, 1m);
         Assert.Equal(
             NopBuild.Parts(SlowClock).Select(step => step.Copy).Append(new("wire", "standard")).Distinct()
                 .OrderBy(copy => copy.PartId, StringComparer.Ordinal),
@@ -104,7 +104,7 @@ public sealed class CareerTests : IDisposable
     public void A_mod_adds_a_tech_with_one_data_file()
     {
         Mod("more-techs", """, "dependencies": { "core": "0.2.0" }""", "techs/bonus.json", """
-            { "money": 5, "unlockedParts": { "led": {} } }
+            { "money": 5, "unlockedParts": { "led-red": {} } }
             """);
         var mods = Load();
 
@@ -118,23 +118,23 @@ public sealed class CareerTests : IDisposable
     [Fact]
     public void A_mod_that_takes_out_a_part_a_tech_needs_is_refused()
     {
-        Mod("no-led", """, "loadAfter": ["core"]""", "parts/led.json", "null");
+        Mod("no-led", """, "loadAfter": ["core"]""", "parts/led-red.json", "null");
 
         var mods = Load();
 
         var refused = Assert.Single(mods.Refused);
         Assert.Equal("no-led", refused.Id);
-        Assert.Contains(mods.Items(HostPoints.Parts), part => part.Id == "led");
+        Assert.Contains(mods.Items(HostPoints.Parts), part => part.Id == "led-red");
         Assert.Equal(["core", "sandbox"], mods.Mods.Select(mod => mod.Manifest.Id));
     }
 
     [Theory]
     [InlineData("""{ "unlockedParts": { "nothing": {} } }""")]
-    [InlineData("""{ "unlockedParts": { "led": { "grade": "gold" } } }""")]
-    [InlineData("""{ "unlockedParts": { "led": { "sale": "never" } } }""")]
+    [InlineData("""{ "unlockedParts": { "led-red": { "grade": "gold" } } }""")]
+    [InlineData("""{ "unlockedParts": { "led-red": { "sale": "never" } } }""")]
     [InlineData("""{ "partsToPlace": { "nothing": 1 } }""")]
     [InlineData("""{ "partsToPlace": { "wire": 1 } }""")]
-    [InlineData("""{ "partsToPlace": { "led": 0 } }""")]
+    [InlineData("""{ "partsToPlace": { "led-red": 0 } }""")]
     [InlineData("""{ "unlockConditions": { "nothing": {} } }""")]
     [InlineData("""{ "unlockConditions": { "faulty": {} } }""")]
     [InlineData("""{ "money": -1 }""")]
@@ -154,12 +154,12 @@ public sealed class CareerTests : IDisposable
     public void A_mod_changes_a_price_the_Shop_sells_at_it_and_nothing_else_changes()
     {
         var (_, before) = Started(Load(), "career");
-        Mod("dear-leds", """, "loadAfter": ["core"]""", "parts/led.json", """{ "price": 0.35 }""");
+        Mod("dear-leds", """, "loadAfter": ["core"]""", "parts/led-red.json", """{ "price": 0.35 }""");
 
         var (_, after) = Started(Load(), "career");
 
         Assert.Equal(
-            before.Offers.Select(offer => offer.Copy.PartId == "led" ? (offer.Copy, 0.35m) : offer),
+            before.Offers.Select(offer => offer.Copy.PartId == "led-red" ? (offer.Copy, 0.35m) : offer),
             after.Offers);
         Assert.Equal(before.Money, after.Money);
         Assert.Equal(before.UnlockedTechs, after.UnlockedTechs);
@@ -176,7 +176,7 @@ public sealed class CareerTests : IDisposable
         {
             var playthrough = Playthrough.Start(opener.Loaded!, first.Save).Playthrough!;
             var run = new NopRun(playthrough, SlowClock, save: first.Write);
-            run.Do(new ModCommand(1, CoreTypes.BuyPart(playthrough, "led", "standard", 3)));
+            run.Do(new ModCommand(1, CoreTypes.BuyPart(playthrough, "led-red", "standard", 3)));
             run.Do(new ModCommand(2, CoreTypes.BuyPart(playthrough, "breadboard", "standard", 1)));
             run.Do(new PlacePart(3, new("breadboard", "standard"), NopBuild.BoardAt, []));
             left = CoreTypes.Career(run.Look(), playthrough);

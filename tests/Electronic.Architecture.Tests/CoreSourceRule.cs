@@ -4,8 +4,9 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace Electronic.Architecture.Tests;
 
 /// <summary>
-/// The sources of Core: each file that declares a type in one of the five folders, and each type in the namespace of its
-/// folder. Sources are read too because the assembly does not say which folder a type comes from.
+/// The sources of Core: each file that declares a type in one of the five folders, each file of Parts/ in the folder of a
+/// part, and each type in the namespace of its folder. Sources are read too because the assembly does not say which folder a
+/// type comes from.
 /// </summary>
 internal static class CoreSourceRule
 {
@@ -18,6 +19,12 @@ internal static class CoreSourceRule
     {
         var parts = path[(CoreLayout.Path.Length + 1)..].Split('/');
         var folders = parts[..^1];
+
+        if (folders is ["Parts"])
+        {
+            yield return $"{path}: a part's source file goes into its own folder under Parts/.";
+            yield break;
+        }
 
         var expected = string.Join('.', ["Core", .. folders]);
         var tree = CSharpSyntaxTree.ParseText(File.ReadAllText(Path.Combine(root, path)));

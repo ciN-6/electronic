@@ -86,7 +86,7 @@ public sealed class NopValidationTests : IDisposable
         List<PartStep> parts =
         [
             .. Parts(),
-            new("led-a3", new("led", "standard"), ["h56", "h59"], NopBuild.BoardAt),
+            new("led-a3", new("led-red", "standard"), ["h56", "h59"], NopBuild.BoardAt),
             new("a3", new("resistor-220", "standard"), ["j59", "bn48"], NopBuild.BoardAt),
         ];
         var (playthrough, run) = Career(

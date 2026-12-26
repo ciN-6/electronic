@@ -32,7 +32,7 @@ internal sealed partial class ExplanationTables
         Add("clock-module", [], new(1600, 1300));
         foreach (var row in Rows(tables, "Part"))
             Planted(row);
-        var leds = _steps.Where(step => step.Copy.PartId == "led").ToList();
+        var leds = _steps.Where(step => step.Copy.PartId == "led-red").ToList();
         foreach (var row in Rows(tables, "From"))
         {
             var from = End(row[0], row[1]);

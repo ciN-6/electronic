@@ -38,7 +38,7 @@ public sealed class CareerViewTests
         player.Show("shop");
 
         Assert.Equal("$31.00", player.Text("money"));
-        Assert.Equal("$0.20", player.Text("price-led-standard"));
+        Assert.Equal("$0.20", player.Text("price-led-red-standard"));
         // A line for each offer of the trial tech.
         Assert.Equal(9, player.Lines.Count);
         Assert.Contains("offer-clock-module-slow", player.Lines);
@@ -49,12 +49,12 @@ public sealed class CareerViewTests
     {
         using var player = new CareerPlayer();
 
-        player.Buy("led-standard", 3);
+        player.Buy("led-red-standard", 3);
 
         Assert.Equal("$30.40", player.Text("money"));
         player.Show("inventory");
-        Assert.Equal(["stock-led-standard"], player.Lines);
-        Assert.Equal("×3", player.Text("count-led-standard"));
+        Assert.Equal(["stock-led-red-standard"], player.Lines);
+        Assert.Equal("×3", player.Text("count-led-red-standard"));
     }
 
     [AvaloniaFact]
@@ -62,12 +62,12 @@ public sealed class CareerViewTests
     {
         using var player = new CareerPlayer();
 
-        player.TypeQuantity("led-standard", "3");
-        player.Press("buy-led-standard");
+        player.TypeQuantity("led-red-standard", "3");
+        player.Press("buy-led-red-standard");
         Assert.Equal("$30.40", player.Text("money"));
 
-        player.TypeQuantity("led-standard", "500");
-        player.Press("buy-led-standard");
+        player.TypeQuantity("led-red-standard", "500");
+        player.Press("buy-led-red-standard");
 
         Assert.Equal("$30.40", player.Text("money"));
         Assert.Equal("The quantity goes from 1 to 100.", player.Text("RefusalText"));
@@ -81,11 +81,11 @@ public sealed class CareerViewTests
     {
         using var player = new CareerPlayer();
 
-        player.TypeQuantity("led-standard", typed);
-        player.Press("buy-led-standard");
+        player.TypeQuantity("led-red-standard", typed);
+        player.Press("buy-led-red-standard");
 
         Assert.Equal("$31.00", player.Text("money"));
-        var field = player.Look<NumericUpDown>("quantity-led-standard")!;
+        var field = player.Look<NumericUpDown>("quantity-led-red-standard")!;
         Assert.True(int.TryParse(field.Text, out var shown), $"'{field.Text}' left in the field");
         Assert.Equal(shown, field.Value);
     }
@@ -173,14 +173,14 @@ public sealed class CareerViewTests
     {
         using var player = new CareerPlayer();
         var ui = player.Ui;
-        foreach (var bought in new[] { "breadboard", "power-module", "led" })
+        foreach (var bought in new[] { "breadboard", "power-module", "led-red" })
             player.Buy($"{bought}-standard", 1);
         player.Buy("wire-standard", 4);
         player.Show("inventory");
         player.Place(new("board", new("breadboard", "standard"), [], NopBuild.BoardAt));
         player.Place(new("power", new("power-module", "standard"), [], new(400, 1300)));
         // Straight across the supply, with no resistor.
-        player.Place(new("led", new("led", "standard"), ["c5", "c8"], NopBuild.BoardAt));
+        player.Place(new("led", new("led-red", "standard"), ["c5", "c8"], NopBuild.BoardAt));
         var power = ui.State.Layout.Part(2)!;
         ui.Drag(power.Pins[0], Hole("tp1"));
         ui.Drag(power.Pins[1], Hole("tn1"));
@@ -196,7 +196,7 @@ public sealed class CareerViewTests
         ui.Settle();
 
         Assert.Equal(["breadboard", "power-module"], ui.Build.Parts.Select(part => part.PartId));
-        Assert.DoesNotContain("stock-led-standard", player.Lines);
+        Assert.DoesNotContain("stock-led-red-standard", player.Lines);
 
         // An intact one, removed, comes back.
         ui.Click(ui.State.Layout.Wires[0].Curve.Samples[ui.State.Layout.Wires[0].Curve.Samples.Count / 2]);
@@ -230,7 +230,7 @@ public sealed class CareerViewTests
 
         // Its text stays while the panel is hidden, and the Inventory has its own.
         player.Type("search", "led");
-        player.Buy("led-standard", 1);
+        player.Buy("led-red-standard", 1);
         player.Show("inventory");
         Assert.Equal("", player.Look<TextBox>("search")!.Text ?? "");
         player.Show("shop");
@@ -245,11 +245,11 @@ public sealed class CareerViewTests
     public void A_part_taken_in_hand_takes_the_keys_from_the_search_field()
     {
         using var player = new CareerPlayer();
-        player.Buy("led-standard", 1);
+        player.Buy("led-red-standard", 1);
         player.Show("inventory");
         player.Type("search", "led");
 
-        player.Press("stock-led-standard");
+        player.Press("stock-led-red-standard");
         player.Ui.Key(PhysicalKey.Escape);
         player.Ui.Settle();
 
@@ -282,7 +282,7 @@ public sealed class CareerViewTests
     public void Left_and_reopened_the_Career_has_its_money_its_Inventory_and_its_panels_where_they_were()
     {
         using var player = new CareerPlayer();
-        player.Buy("led-standard", 3);
+        player.Buy("led-red-standard", 3);
         player.Buy("breadboard-standard", 1);
         player.Show("inventory");
         player.Place(new("board", new("breadboard", "standard"), [], NopBuild.BoardAt));
@@ -299,7 +299,7 @@ public sealed class CareerViewTests
 
         Assert.Equal(money, player.Text("money"));
         Assert.Equal(shopAt, player.Middle("money"));
-        Assert.Equal("×3", player.Text("count-led-standard"));
+        Assert.Equal("×3", player.Text("count-led-red-standard"));
         Assert.Equal(["breadboard"], player.Ui.Build.Parts.Select(part => part.PartId));
     }
 
@@ -311,7 +311,7 @@ public sealed class CareerViewTests
         var clock = new PartCopy("clock-module", "slow");
         var steps = NopBuild.Parts(clock);
         foreach (var bought in steps.GroupBy(step => step.Copy))
-            player.Buy($"{bought.Key.PartId}-{bought.Key.Grade}", bought.Count() + (bought.Key.PartId == "led" ? 2 : 0));
+            player.Buy($"{bought.Key.PartId}-{bought.Key.Grade}", bought.Count() + (bought.Key.PartId == "led-red" ? 2 : 0));
         player.Buy("wire-standard", NopBuild.Wires().Count + 5);
 
         // Between the drawers the whole board is not in sight: one step further.
@@ -326,8 +326,8 @@ public sealed class CareerViewTests
         }
 
         ui.Settle();
-        Assert.Equal(["stock-led-standard", "stock-wire-standard"], player.Lines);
-        Assert.Equal("×2", player.Text("count-led-standard"));
+        Assert.Equal(["stock-led-red-standard", "stock-wire-standard"], player.Lines);
+        Assert.Equal("×2", player.Text("count-led-red-standard"));
         Assert.Equal("×5", player.Text("count-wire-standard"));
 
         var module = Shipped.Value.Parts.Single(part => part.Id == "clock-module");

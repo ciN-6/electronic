@@ -1,0 +1,7 @@
+{
+  "package": { "kind": "two-lead", "maxSpan": 6 },
+  "class": "Core.Parts.Resistor.Resistor220",
+  "pins": ["1", "2"],
+  "price": 0.10,
+  "resistors": { "body": { "pins": [1, 2], "ohms": 220 } }
+}

@@ -1,4 +1,4 @@
-using Core.Parts;
+using Core.Parts.PushButton;
 using Electronic.Contract;
 using Electronic.Contract.Electrical;
 using Electronic.Simulation;

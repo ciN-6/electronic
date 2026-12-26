@@ -9,7 +9,7 @@
     "clock-module": {},
     "resistor-1k": {},
     "resistor-220": {},
-    "led": {},
+    "led-red": {},
     "push-button": {},
     "wire": {}
   },
@@ -20,7 +20,7 @@
     "clock-module": 1,
     "resistor-1k": 9,
     "resistor-220": 3,
-    "led": 3,
+    "led-red": 3,
     "push-button": 1
   },
   // Three LEDs that count, at any speed.

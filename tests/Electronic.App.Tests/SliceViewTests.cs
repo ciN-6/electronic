@@ -40,7 +40,7 @@ public sealed class SliceViewTests
 
         Assert.Equal(tables.Wires.Count, ui.Build.Wires.Count);
         Assert.Equal("9 / 9", player.Text("place-resistor-1k"));
-        Assert.Equal("3 / 3", player.Text("place-led"));
+        Assert.Equal("3 / 3", player.Text("place-led-red"));
         Assert.Equal("1 / 1", player.Text("place-w65c02s"));
         Assert.False(player.Look<Button>("buy-missing")!.IsEffectivelyEnabled);
         Assert.Equal("0 / 16", player.Text("trial-nop"));

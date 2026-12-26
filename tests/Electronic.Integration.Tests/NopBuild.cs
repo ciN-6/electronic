@@ -52,9 +52,9 @@ internal static class NopBuild
             TwoLeads("d7", "resistor-1k", "a24", "tp19"),
             TwoLeads("resb", "resistor-1k", "a10", "tp7"),
             // A2 on the left, so that they read as a binary number.
-            TwoLeads("led-a2", "led", "h35", "h38"),
-            TwoLeads("led-a1", "led", "h42", "h45"),
-            TwoLeads("led-a0", "led", "h49", "h52"),
+            TwoLeads("led-a2", "led-red", "h35", "h38"),
+            TwoLeads("led-a1", "led-red", "h42", "h45"),
+            TwoLeads("led-a0", "led-red", "h49", "h52"),
             TwoLeads("a2", "resistor-220", "j38", "bn30"),
             TwoLeads("a1", "resistor-220", "j45", "bn36"),
         ];

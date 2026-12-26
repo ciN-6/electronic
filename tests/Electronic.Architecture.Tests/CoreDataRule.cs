@@ -1,8 +1,8 @@
 namespace Electronic.Architecture.Tests;
 
 /// <summary>
-/// The data of the mod <c>core</c>: a part's under Core/Parts/, a tech's under Core/Techs/, a game mode's under
-/// Core/Rules/; beside them, only the manifest and the texts of the mod.
+/// The data of the mod <c>core</c>: a part's in its own folder under Core/Parts/, a tech's under Core/Techs/, a game
+/// mode's under Core/Rules/; beside them, only the manifest and the texts of the mod.
 /// </summary>
 internal static class CoreDataRule
 {
@@ -37,9 +37,14 @@ internal static class CoreDataRule
         {
             if (file.Length > suffix.Length && file.EndsWith(suffix, StringComparison.Ordinal))
             {
-                return path.StartsWith($"{CoreLayout.Path}/{folder}/", StringComparison.Ordinal)
-                    ? null
-                    : $"{path}: {kind}'s data goes under {folder}/.";
+                if (!path.StartsWith($"{CoreLayout.Path}/{folder}/", StringComparison.Ordinal))
+                {
+                    return $"{path}: {kind}'s data goes under {folder}/.";
+                }
+
+                return path == $"{CoreLayout.Path}/Parts/{file}"
+                    ? $"{path}: a part's data goes into its own folder under Parts/."
+                    : null;
             }
         }
 

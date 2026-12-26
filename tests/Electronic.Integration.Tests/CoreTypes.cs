@@ -40,7 +40,7 @@ internal static class CoreTypes
     /// <summary>The whole published <c>CareerState</c> as JSON; null when nobody publishes it.</summary>
     public static JsonElement? State(Snapshot snapshot, Playthrough playthrough)
     {
-        var core = playthrough.Parts.First(part => part.Id == "led").Part!.GetType();
+        var core = playthrough.Parts.First(part => part.Id == "led-red").Part!.GetType();
         var state = typeof(IPlaythroughState).GetMethod(nameof(IPlaythroughState.Find))!
             .MakeGenericMethod(Of(core, "CareerState"))
             .Invoke(snapshot.ToState(), null);

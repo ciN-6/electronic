@@ -10,7 +10,7 @@ public sealed class NopValidation : IValidation
 {
     public const string Id = "nop";
 
-    public string InterfacePart => "led";
+    public string InterfacePart => "led-red";
 
     public bool WatchesEveryCopy => true;
 
