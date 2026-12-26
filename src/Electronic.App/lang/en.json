@@ -55,6 +55,7 @@
   "mods.refused.point-type": "It uses the extension point {point} with another type than the one it was opened with.",
   "mods.refused.invalid-item-id": "In {point}, the id {item} is not allowed. Use lowercase letters, digits and hyphens.",
   "mods.refused.duplicate-item": "In {point}, it gives the item {item} twice. Keep one.",
+  "mods.refused.saved-state-id": "It gives a saved state under the id {item}. The id of a mod's saved state is the id of the mod.",
   "mods.refused.bad-data-file": "A data file must hold a JSON object, or null to remove an item.",
   "mods.refused.bad-text-file": "A file of texts must hold a JSON object of texts, or null to remove one.",
   "mods.refused.unknown-data-field": "In {point}, the item {item} has a field nothing reads: {field}. Check its spelling or remove it.",

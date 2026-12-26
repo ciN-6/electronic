@@ -38,6 +38,10 @@ public sealed class LoadedMods
     /// <summary>The items of a point, the first given first; none when nobody opened it.</summary>
     public IReadOnlyList<ModItem<T>> Items<T>(ExtensionPoint<T> point) => _items.Items(point);
 
+    /// <summary>Every mod that brought or changed an item there is, in load order; none for the program's.</summary>
+    internal IReadOnlyList<string> GiversOf<T>(ExtensionPoint<T> point, string id) =>
+        _items.Find(point.Id)!.Find(id)!.Result!.Givers;
+
     /// <summary>The mod that gave a field of an item there is; the item's when code made it; null for the program.</summary>
     internal string? GiverOf<T>(ExtensionPoint<T> point, string id, string field)
     {

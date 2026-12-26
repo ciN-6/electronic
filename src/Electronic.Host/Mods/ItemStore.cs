@@ -6,7 +6,8 @@ namespace Electronic.Host.Mods;
 internal sealed record Layer(string? Mod, object? Code, DataFile? File);
 
 /// <summary>What an item came to, and who gave it: merged data, or the mod whose code did.</summary>
-internal sealed record Given(object? Value, string? CodeMod, MergedObject? Data)
+/// <param name="Givers">The mods whose files were merged into it, in load order; the mod of the code alone.</param>
+internal sealed record Given(object? Value, string? CodeMod, MergedObject? Data, IReadOnlyList<string> Givers)
 {
     /// <summary>The mod that gave it, the last one for merged data; null for the program.</summary>
     public string? Mod => Data is null ? CodeMod : Data.Mod;

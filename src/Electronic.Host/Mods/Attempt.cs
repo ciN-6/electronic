@@ -30,11 +30,22 @@ internal sealed class Attempt
             _texts.Read(mod.Id, mod.Folder, Log);
         }
 
+        CheckSavedStates();
         var itemClasses = new ItemClasses(classes, order);
         ItemResolver.Resolve(Store, itemClasses, Log);
         foreach (var (mod, made) in _classes)
             Check(mod, made);
         itemClasses.EndLoading();
+    }
+
+    // One state for each mod, so that its block of the file is found by its id. Who gave an item is only known here.
+    private void CheckSavedStates()
+    {
+        foreach (var item in Store.Find(HostPoints.SavedStates.Id)?.Entries ?? [])
+        {
+            if (item.Layers.Find(layer => layer.Mod != item.Id) is { } other)
+                throw new ModFault(other.Mod, ModMessages.SavedStateId(item.Id));
+        }
     }
 
     private void Register(ModCandidate? mod, IModClass made)

@@ -39,7 +39,7 @@ internal sealed class ItemResolver(PointTable point, ItemEntry item, ItemClasses
     {
         Settle();
         LogReplaced(layer.Mod);
-        item.Result = new(layer.Code, layer.Mod, null);
+        item.Result = new(layer.Code, layer.Mod, null, layer.Mod is { } mod ? [mod] : []);
         item.RemovedBy = null;
     }
 
@@ -93,7 +93,7 @@ internal sealed class ItemResolver(PointTable point, ItemEntry item, ItemClasses
         }
 
         Report(files, changes);
-        item.Result = new(value, null, data);
+        item.Result = new(value, null, data, [.. files.Select(file => file.Mod)]);
         item.RemovedBy = null;
     }
 

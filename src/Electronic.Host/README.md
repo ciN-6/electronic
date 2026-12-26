@@ -5,6 +5,7 @@ The host: it loads the mods and owns the build, the logic thread and the save.
 **Goes here**
 
 - The mod loader: manifests, dependencies, load order, extension points, overrides.
+- The catalog of the installed mods, read without running their code.
 - The host's own points, and the readers of the data in `parts/` and `modes/`.
 - `Builds/`: the workbench, its placement rules, the build at one moment and the circuit it makes. `Logic/`: the loop,
   the run while the power is on, the thread and what passes between them and the view.
