@@ -7,6 +7,15 @@ internal sealed class FieldsView(ItemRead read, MergedObject node, string prefix
 {
     public override string Id => read.Id;
 
+    public override IReadOnlyList<string> Names
+    {
+        get
+        {
+            read.Use();
+            return [.. node.Fields.Keys];
+        }
+    }
+
     public override string Text(string field) => read.TextOf(Required(field), prefix + field);
     public override string? OptionalText(string field) =>
         Find(field) is { } found ? read.TextOf(found, prefix + field) : null;

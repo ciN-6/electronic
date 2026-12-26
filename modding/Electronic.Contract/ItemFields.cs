@@ -9,6 +9,9 @@ public abstract class ItemFields
     /// <summary>The id of the item.</summary>
     public abstract string Id { get; }
 
+    /// <summary>The names of its fields, in the order of the data, for an object whose names are ids.</summary>
+    public abstract IReadOnlyList<string> Names { get; }
+
     public abstract string Text(string field);
     public abstract string? OptionalText(string field);
     public abstract int Integer(string field);
