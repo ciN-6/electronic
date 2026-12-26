@@ -4,9 +4,10 @@ The techs.
 
 **Goes here**
 
-- The data of a tech, its explanation and its hints.
+- The data of a tech, and what reads and checks it.
 
 **Does not go here**
 
-- The code that checks a tech: `Validations`.
+- Its explanation: `../../lang/<language>/techs/<id>.md`.
+- What watches the build for it: `Validations`.
 - The Tech tree panel: `Panels`.

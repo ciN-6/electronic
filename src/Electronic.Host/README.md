@@ -16,6 +16,8 @@ The host: it loads the mods and owns the build, the logic thread and the save.
 - The logic thread: command queue, snapshots, events, simulation speed.
 - The save: files, versions, migrations.
 - The default game mode, used when no mod brings one.
+- What the mods of a playthrough share of it (`PlaythroughHub`): their commands, published states, announcements and run watches.
+- The layout of the drawers as the save holds it.
 
 **Does not go here**
 

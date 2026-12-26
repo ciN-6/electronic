@@ -53,7 +53,7 @@ It shows a symptom, as every judge does: the processor steps through its address
 
 ## Consequences
 
-- The first contract leaves out what V1 has and the slice does not use: validation parameters, generators, copies ordered along the workbench, and whether two pins share a piece of metal. Each comes with the first validation that needs it, as a minor version.
+- The first contract leaves out what V1 has and the slice does not use: a part's Reading, validation parameters, generators, copies ordered along the workbench, and whether two pins share a piece of metal. Each comes with the first validation that needs it, as a minor version.
 - A build that stops answering breaks no trial by itself, since nothing calls the observer. A judge that must notice a silence will need a call at a set time, also a minor version.
 - An observer costs time at each change of its parts. The 1 MHz of the slice is measured with this validation running.
 - An observer that throws switches the workbench off, and the message names the mod.
