@@ -33,10 +33,18 @@ internal static class Program
         var playthrough = Playthrough.From(loaded.Mods);
         using var logic = new LogicThread(playthrough);
         return AppBuilder
-            .Configure(() => new App(() => new MainWindow(logic, playthrough, loaded.Formatter, TimeProvider.System, Log)))
+            .Configure(() => new App(Window))
             .UsePlatformDetect()
             .WithInterFont()
             .StartWithClassicDesktopLifetime([]);
+
+        MainWindow Window()
+        {
+            var window = new MainWindow(loaded.Formatter);
+            // The main menu is not wired yet (#69).
+            window.ShowScreen(new PlaythroughView(logic, playthrough, loaded.Formatter, TimeProvider.System, Log, () => { }));
+            return window;
+        }
 
         void Log(string line)
         {
