@@ -39,7 +39,18 @@ internal sealed class Workbench
     /// <summary>What the mode had left after the last change; null until first asked.</summary>
     public AvailableParts? Available { get; private set; }
 
-    public void AskAvailable() => Available = Ask(() => _mode.Available);
+    // Without Ask, whose lambda would be made anew at each asking: a slice that raised something asks.
+    public void AskAvailable()
+    {
+        try
+        {
+            Available = _mode.Available;
+        }
+        catch (Exception error)
+        {
+            throw new GameModeFailure(error);
+        }
+    }
 
     /// <summary>
     /// Applies a command, whole or not at all. A game mode that throws lets a <see cref="GameModeFailure"/> out, and the
