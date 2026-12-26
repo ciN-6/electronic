@@ -1,3 +1,5 @@
+using Electronic.Contract.Electrical;
+
 namespace Electronic.Contract.Tests;
 
 /// <remarks>Brought over from PartDataTests.cs in V1 (6502-builder, c25b817).</remarks>
@@ -97,6 +99,28 @@ public sealed class PartDataTests
         Assert.Equal([new(0, 0), new(100, 0), new(200, 0)], PinLayout.Offsets(new ModulePackage(3)));
         Assert.Equal([new(0, 0), new(400, 0)], PinLayout.Offsets(new TwoLeadPackage()));
         Assert.Empty(PinLayout.Offsets(new BoardPackage()));
+    }
+
+    [Fact]
+    public void The_one_way_elements_and_supplies_have_ids_their_rank_when_none_is_given()
+    {
+        var electrical = new ElectricalData
+        {
+            Pins = [new(1, PinKind.Passive), new(2, PinKind.Passive)],
+            OneWayElements = [new(1, 2, 2, 25), new(2, 1, 2, 25)],
+            Supplies = [new(1, 2, 5)],
+        };
+        PartData Part(string[]? elements = null, string[]? supplies = null) => new(
+            "lamp", new ModulePackage(2), ["A", "K"], Standard, electrical: electrical,
+            elementIds: elements, supplyIds: supplies);
+
+        Assert.Equal(["0", "1"], Part().ElementIds);
+        Assert.Equal(["0"], Part().SupplyIds);
+        Assert.Equal(["red", "green"], Part(["red", "green"]).ElementIds);
+        Assert.Equal(["out"], Part(supplies: ["out"]).SupplyIds);
+        Assert.Throws<ArgumentException>(() => Part(["red"]));
+        Assert.Throws<ArgumentException>(() => Part(["red", "red"]));
+        Assert.Throws<ArgumentException>(() => Part(supplies: []));
     }
 
     private static PartData Inverter(

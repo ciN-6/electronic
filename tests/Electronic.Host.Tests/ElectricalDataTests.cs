@@ -58,6 +58,8 @@ public sealed class ElectricalDataTests : IDisposable
         Assert.Equal([PinKind.Power, PinKind.Ground, PinKind.Input, PinKind.Output], electrical.Pins.Select(pin => pin.Kind));
         Assert.Equal(new ChipPowerData(4.5, 5.5), electrical.Power);
         Assert.Equal([new ResistorData(3, 2, 10000)], electrical.Resistors);
+        Assert.Equal(["led"], part.ElementIds);
+        Assert.Equal(["out"], part.SupplyIds);
         Assert.Equal(
             [new OneWayElementData(4, 2, 2, 25) { MaxAmperes = 0.03, Light = new(0.001, 0.01) }], electrical.OneWayElements);
         Assert.Equal([new SupplyData(1, 2, 5)], electrical.Supplies);
