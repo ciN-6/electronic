@@ -1,3 +1,4 @@
+using Electronic.App;
 using Electronic.Contract.Panels;
 using Electronic.Host;
 using Electronic.Host.Logic;
@@ -22,11 +23,11 @@ public sealed class SavedNopTests : IDisposable
         var opener = new PlaythroughOpener(
             new(Path.Combine(ProgramOutput.Folder, "mods"), Path.Combine(_player.Path, "mods"))
             {
-                Program = new HostRegistration(),
+                Program = new AppRegistration(),
                 PanelsContract = typeof(IPanel).Assembly,
             },
             saves);
-        Assert.Null(opener.Create("NOP", ["core", "sandbox"], null, out var id));
+        Assert.Null(opener.Create("NOP", ["core", "sandbox"], "sandbox", out var id));
         using (var made = Assert.IsType<PlaythroughOpened>(opener.Open(id!)).File)
         {
             var opened = new NopRun(Playthrough.Start(opener.Loaded!, made.Save).Playthrough!, NopBuild.ClockModule, save: made.Write);

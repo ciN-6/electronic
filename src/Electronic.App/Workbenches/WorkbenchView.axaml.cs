@@ -160,8 +160,27 @@ internal sealed partial class WorkbenchView : UserControl
             _spaceHeld = false;
     }
 
+    /// <summary>Puts a part in the hand, with no gesture: a panel asked for it.</summary>
+    public void Take(PartData part, string grade)
+    {
+        State.Hand.Take(part, grade);
+        Refresh();
+    }
+
+    /// <summary>Brings a part to the middle and outlines it; nothing for one that is not placed.</summary>
+    public void PointAt(int partId)
+    {
+        if (State.Layout.Part(partId) is not { } part)
+            return;
+
+        State.PointedAt = partId;
+        State.Camera.CentreOn(part.Bounds.Centre, Viewport.Bounds.Width, Viewport.Bounds.Height);
+        Refresh();
+    }
+
     private void OnPointerPressed(object? sender, PointerPressedEventArgs e)
     {
+        State.PointedAt = null;
         e.Pointer.Capture(Viewport);
         Press(e);
         e.Handled = true;
@@ -215,7 +234,10 @@ internal sealed partial class WorkbenchView : UserControl
                 && (_gestures.WireInProgress is not null || state.Layout.ControlAt(over) is null)
                 ? state.Layout.ConnectionAt(over)?.At : null,
             _gestures.WireInProgress,
-            pointer is { } named ? state.Layout.PinTagAt(named) : null));
+            pointer is { } named ? state.Layout.PinTagAt(named) : null)
+        {
+            Pointed = state.PointedAt is { } pointed && state.Layout.Part(pointed) is { } part ? Outline(part) : null,
+        });
         Refreshed?.Invoke(state.Hand);
     }
 
@@ -225,9 +247,11 @@ internal sealed partial class WorkbenchView : UserControl
             return null;
         if (selected.IsWire)
             return state.Layout.Wires.FirstOrDefault(wire => wire.Wire.Id == selected.Id)?.Curve.Samples;
-        if (state.Layout.Part(selected.Id) is not { } part)
-            return null;
+        return state.Layout.Part(selected.Id) is { } part ? Outline(part) : null;
+    }
 
+    private static IReadOnlyList<PaintPoint> Outline(LaidPart part)
+    {
         var around = part.Bounds.Inflate(20);
         PaintPoint topLeft = new(around.X, around.Y);
         return [topLeft, new(around.Right, around.Y), new(around.Right, around.Bottom), new(around.X, around.Bottom), topLeft];

@@ -1,3 +1,4 @@
+using Electronic.App;
 using Electronic.Contract;
 using Electronic.Contract.Chips;
 using Electronic.Contract.Electrical;
@@ -59,16 +60,19 @@ internal sealed class NopRun
                 throw new InvalidOperationException($"The build was not placed: {logicEvent}");
     }
 
+    // The Sandbox, not the Career, which only places what was bought and does not know the fast clock.
     private static Playthrough WithFastClock()
     {
-        var shipped = Playthrough.From(LoadShipped());
-        return new([.. shipped.Parts, FastClock.Data], shipped.Mode, shipped.ModeMod, shipped.PartMods);
+        var mods = LoadShipped();
+        var shipped = Playthrough.From(mods);
+        var sandbox = mods.Items(HostPoints.GameModes).Single(mode => mode.Id == "sandbox").Item.Class.Create();
+        return new([.. shipped.Parts, FastClock.Data], sandbox, "sandbox", shipped.PartMods);
     }
 
     public static LoadedMods LoadShipped() => ModLoader.Load(
         new(Path.Combine(ProgramOutput.Folder, "mods"), Path.Combine(ProgramOutput.Folder, "no-mods"))
         {
-            Program = new HostRegistration(),
+            Program = new AppRegistration(),
             PanelsContract = typeof(IPanel).Assembly,
         });
 

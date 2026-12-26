@@ -1,3 +1,5 @@
+using Electronic.Contract;
+
 namespace Electronic.Host.Builds;
 
 /// <summary>A place on a workbench, in thousandths of an inch.</summary>
@@ -50,4 +52,16 @@ public sealed record BuildState(long Version, IReadOnlyList<PlacedPart> Parts, I
 {
     /// <summary>Whether a part or a wire is a ghost, which keeps the power off.</summary>
     public bool HasGhosts => Parts.Any(part => part.Ghost is not null) || Wires.Any(wire => wire.Ghost is not null);
+}
+
+internal static class BuildSummaries
+{
+    /// <summary>What mods read of a build: its parts and wires, ghosts left out.</summary>
+    public static BuildSummary Of(BuildState build) => new(build.Version,
+    [
+        .. build.Parts.Where(part => part.Ghost is null).Select(part => new BuiltPart(
+            part.Id, new(part.PartId, part.Grade), part.IsBurntOut ? CopyCondition.BurntOut : CopyCondition.Intact)),
+        .. build.Wires.Where(wire => wire.Ghost is null)
+            .Select(wire => new BuiltPart(wire.Id, new(wire.PartId, wire.Grade), CopyCondition.Intact)),
+    ]);
 }

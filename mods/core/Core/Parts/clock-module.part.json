@@ -2,6 +2,7 @@
 {
   "package": { "kind": "module", "pins": 3 },
   "class": "Core.Parts.ClockModule",
+  "equipment": true,
   "pins": [
     { "name": "GND", "kind": "ground" },
     { "name": "+5V", "kind": "power" },

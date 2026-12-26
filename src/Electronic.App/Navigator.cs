@@ -139,7 +139,7 @@ internal sealed class Navigator : IDisposable
         var logic = _logic(opened.Playthrough, opened.File.Write);
         // Before the view: should it fail, the playthrough is closed with the rest.
         var playing = _playing = new(logic, opened.File, formatter);
-        var view = new PlaythroughView(logic, opened.Playthrough, formatter, _time, Log, () => Leave(quit: false), Hear);
+        var view = new PlaythroughView(logic, opened.Playthrough, formatter, _time, Log, () => Leave(quit: false), Hear, _opener.Loaded);
         playing.View = view;
         _window.ShowScreen(view);
 
@@ -220,6 +220,13 @@ internal sealed class Navigator : IDisposable
     {
         e.Handled = true;
         Log(e.Exception.ToString());
+        // Thrown during a layout pass, it leaves the window never to lay out again on its own (Avalonia 12.2): one more
+        // pass, once this is dealt with, sets it going.
+        Dispatcher.UIThread.Post(_window.UpdateLayout);
+        // A panel that threw shows it in its tab, and the rest goes on.
+        if (_playing?.View?.Blame(e.Exception) == true)
+            return;
+
         var wasPlaying = _playing is not null;
         ClosePlaythrough();
         ShowMenu();

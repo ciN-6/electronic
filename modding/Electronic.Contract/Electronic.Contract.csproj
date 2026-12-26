@@ -2,7 +2,7 @@
 
   <!-- The host reads this version from the assembly and refuses the mods that ask for more. -->
   <PropertyGroup>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
   </PropertyGroup>
 
   <ItemGroup>

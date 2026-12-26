@@ -34,6 +34,13 @@ internal sealed class PlayerData : IDisposable
             Write($"cheap-parts/parts/{part}.json", """{ "price": 2 }""");
     }
 
+    /// <summary>A mod with one tech, which puts the faster grade of the clock module of <c>core</c> on sale.</summary>
+    public void FasterClock()
+    {
+        Mod("faster-clock", "Faster clock", """, "dependencies": { "core": "0.2.0" }""");
+        Write("faster-clock/techs/faster.json", """{ "unlockedParts": { "clock-module": { "grade": "fast" } } }""");
+    }
+
     /// <summary>A mod whose parts and their names go with it: a small display, a board and a wire.</summary>
     public void Display()
     {
@@ -192,7 +199,10 @@ internal sealed class Run : IDisposable
         Ui.Settle();
     }
 
-    /// <summary>A new playthrough, by the menu; <paramref name="ticks"/> are the rows clicked on its page.</summary>
+    /// <summary>
+    /// A new playthrough, by the menu; <paramref name="ticks"/> are the rows clicked on its page. It is in the Sandbox
+    /// unless a row chooses another mode, so that the parts are free to take.
+    /// </summary>
     public void NewPlaythrough(string? name = null, params string[] ticks)
     {
         Press("new-game");
@@ -200,6 +210,10 @@ internal sealed class Run : IDisposable
             Ui.Find<TextBox>("name").Text = name;
         foreach (var row in ticks)
             Press(row);
+        // The Career comes first, and hands out nothing that was not bought.
+        if (!ticks.Any(row => row.StartsWith("mode-", StringComparison.Ordinal))
+            && Window.GetVisualDescendants().OfType<Control>().Any(row => row.Name == "mode-sandbox"))
+            Press("mode-sandbox");
         Press("start");
     }
 

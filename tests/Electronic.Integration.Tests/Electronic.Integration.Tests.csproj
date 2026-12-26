@@ -15,14 +15,20 @@
     <ProjectReference Include="../../src/Electronic.Host/Electronic.Host.csproj" />
     <ProjectReference Include="../../modding/Electronic.Contract/Electronic.Contract.csproj" />
     <ProjectReference Include="../../modding/Electronic.Contract.Panels/Electronic.Contract.Panels.csproj" />
-    <!-- Only so that the program, which installs its mods, is built first: the tests read its output. -->
-    <ProjectReference Include="../../src/Electronic.App/Electronic.App.csproj" ReferenceOutputAssembly="false" />
+    <!-- The program, built first since it installs its mods, whose output the tests read; its registration opens the points mods use. -->
+    <ProjectReference Include="../../src/Electronic.App/Electronic.App.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <!-- Where to find that output: the configuration the tests are built in. -->
     <AssemblyMetadata Include="Configuration" Value="$(Configuration)" />
   </ItemGroup>
+
+  <!-- The test mods, built and copied to mods/ in the output, without a reference to them. -->
+  <ItemGroup>
+    <Mod Include="test-stock" Folder="../mods/test-stock" Projects="../mods/test-stock/TestStock/TestStock.csproj" />
+  </ItemGroup>
+  <Import Project="../../mods/InstallMods.targets" />
 
   <ItemGroup>
     <Compile Include="../Shared/*.cs" LinkBase="Shared" />

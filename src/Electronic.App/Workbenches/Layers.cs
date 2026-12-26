@@ -178,7 +178,11 @@ internal sealed class PreviewLayer : WorkbenchLayer
 /// <param name="Hovered">The hole or pin under the pointer.</param>
 internal sealed record Effects(
     double Zoom, IReadOnlyList<PaintPoint>? Selection, PaintPoint? Hovered, (PaintPoint From, PaintPoint To)? WireInProgress,
-    PinTag? HoveredPin);
+    PinTag? HoveredPin)
+{
+    /// <summary>The outline of the part a panel points at.</summary>
+    public IReadOnlyList<PaintPoint>? Pointed { get; init; }
+}
 
 /// <summary>The hole under the pointer, the wire being drawn, the selection, the name of the pin under the pointer.</summary>
 internal sealed class EffectsLayer : WorkbenchLayer
@@ -209,6 +213,14 @@ internal sealed class EffectsLayer : WorkbenchLayer
             for (var i = 1; i < selection.Count; i++)
                 builder.LineTo(selection[i]);
             painter.Path(builder.Build(), null, new(Highlight, 14, RoundCaps: true));
+        }
+
+        if (Shown.Pointed is { Count: > 2 } pointed)
+        {
+            var builder = new PaintPathBuilder(pointed[0]);
+            for (var i = 1; i < pointed.Count; i++)
+                builder.LineTo(pointed[i]);
+            painter.Path(builder.Build(), Highlight.WithAlpha(0x40), new(Highlight, 24, RoundCaps: true));
         }
 
         if (Shown.WireInProgress is { } wire)

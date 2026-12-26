@@ -45,6 +45,20 @@ public sealed class SavedStateDataTests
     {
         public IGameMode Mode => null!;
 
+        public BuildSummary Build => BuildSummary.Empty;
+
+        public IReadOnlyList<ModItem<T>> Items<T>(ExtensionPoint<T> point) => [];
+
+        public void Handle<TCommand>(Func<TCommand, Message?> handler)
+            where TCommand : class
+        {
+        }
+
+        public void Publish<TState>(TState? state)
+            where TState : class
+        {
+        }
+
         public void AskToSave()
         {
         }

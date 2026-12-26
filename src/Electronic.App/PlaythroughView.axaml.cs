@@ -1,6 +1,12 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Threading;
+using Electronic.App.Look;
+using Electronic.App.Panels;
+using Electronic.Contract.Panels;
+using Electronic.Host.Mods;
 using Avalonia.VisualTree;
 using Electronic.App.Workbenches;
 using Electronic.Contract;
@@ -10,10 +16,10 @@ using Electronic.Host.Logic;
 namespace Electronic.App;
 
 /// <summary>
-/// An open playthrough: the workbench under its power switch, and beside it the Parts list while the game mode sets no
-/// limit on parts. Its frames run while it is shown.
+/// An open playthrough: the workbench under its power switch, the drawers of the mods' panels around it, and beside them
+/// the Parts list while the game mode sets no limit on parts. Its frames run while it is shown.
 /// </summary>
-internal sealed partial class PlaythroughView : UserControl, IScreen
+internal sealed partial class PlaythroughView : UserControl, IScreen, IPanelWorkbench
 {
     private readonly ILogicChannels _logic;
     private readonly MessageFormatter _formatter;
@@ -23,6 +29,19 @@ internal sealed partial class PlaythroughView : UserControl, IScreen
     private long _refusedAt;
     private readonly List<(string Text, long At)> _notices = [];
     private bool _powered;
+    private readonly Action<string> _log;
+    private readonly IReadOnlyDictionary<string, PartData> _parts;
+
+    // Null when no mod brings a panel.
+    private readonly PanelDesk? _desk;
+
+    // The part a drag out of a panel carries, and the control it was pressed on.
+    private (PartLine Line, Visual? From)? _carried;
+
+    // Where the input being handled was, which tells apart the panels of a mod when one throws.
+    private object? _inputSource;
+    private bool _forgetting;
+    private readonly Action _forget;
 
     // The one about the ghosts, which stays as long as one does; null when there is none.
     private string? _ghostNotice;
@@ -34,13 +53,16 @@ internal sealed partial class PlaythroughView : UserControl, IScreen
     /// </param>
     public PlaythroughView(
         ILogicChannels logic, Playthrough playthrough, MessageFormatter formatter, TimeProvider time, Action<string> log,
-        Action menu, Action<LogicEvent> heard)
+        Action menu, Action<LogicEvent> heard, LoadedMods? mods = null)
     {
         _heard = heard;
+        _forget = () => (_inputSource, _forgetting) = (null, false);
         InitializeComponent();
         _logic = logic;
         _formatter = formatter;
         _time = time;
+        _log = log;
+        _parts = playthrough.Parts.ToDictionary(part => part.Id, StringComparer.Ordinal);
         PartsTitle.Text = formatter.Format(new("app.parts-list"));
         _lines = PartLine.Of(playthrough.Parts, formatter);
         PartsList.ItemsSource = _lines;
@@ -55,12 +77,143 @@ internal sealed partial class PlaythroughView : UserControl, IScreen
         PartsList.PointerMoved += (_, e) => Workbench.Move(e, LineAt(e));
         PartsList.PointerReleased += OnListReleased;
         PartsList.PointerCaptureLost += (_, _) => Workbench.CaptureLost();
+
+        // A field of a panel gives the keys back once the player is on the workbench again.
+        Workbench.AddHandler(
+            PointerPressedEvent, (_, _) => TopLevel.GetTopLevel(this)?.FocusManager?.Focus(null),
+            RoutingStrategies.Tunnel, handledEventsToo: true);
+
+        if (mods?.Items(PanelPoints.Panels).Count > 0)
+        {
+            var desk = _desk = new(mods, formatter, this, playthrough.Layout, log);
+            AddHandler(PointerPressedEvent, Follow, RoutingStrategies.Tunnel, handledEventsToo: true);
+            AddHandler(PointerReleasedEvent, Follow, RoutingStrategies.Tunnel, handledEventsToo: true);
+            AddHandler(KeyDownEvent, Follow, RoutingStrategies.Tunnel, handledEventsToo: true);
+            AddHandler(TextInputEvent, Follow, RoutingStrategies.Tunnel, handledEventsToo: true);
+            AddHandler(PointerMovedEvent, Follow, RoutingStrategies.Tunnel, handledEventsToo: true);
+            AddHandler(PointerWheelChangedEvent, Follow, RoutingStrategies.Tunnel, handledEventsToo: true);
+            Workbench.Refreshed += _ => desk.ShowHand();
+            Desktop.Attach(desk);
+            Desktop.Kept += () => Workbench.State.Send(number => new KeepLayout(number, desk.Model.ToLayout()));
+            desk.Model.Changed += ShowViewMenu;
+            PaletteBrushes.AddControls(ViewMenu.Resources);
+            ViewItems.Header = formatter.Format(new("app.view-menu"));
+            ShowViewMenu();
+        }
     }
 
     /// <summary>Null until shown.</summary>
     public FrameLoop FrameLoop { get; private set; } = null!;
 
-    public bool Press(Key key) => Workbench.HandleKeyDown(key);
+    // Not while the player types in a field of a panel.
+    public bool Press(Key key) =>
+        TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is not TextBox && Workbench.HandleKeyDown(key);
+
+    /// <summary>Shows in its tab what a panel threw and the dispatcher caught.</summary>
+    /// <returns>False when it cannot tell which panel it was, if one.</returns>
+    public bool Blame(Exception error) => _desk?.Blame(error, _inputSource) == true;
+
+    PartCopy? IPanelWorkbench.InHand =>
+        Workbench.State.Hand is { Part: { } part, Grade: var grade } ? new(part.Id, grade) : null;
+
+    void IPanelWorkbench.Send(object command) => Workbench.State.Send(number => new ModCommand(number, command));
+
+    Control IPanelWorkbench.DrawPart(string partId) =>
+        _parts.TryGetValue(partId, out var part) ? new PartView(part, _formatter, _log) : new Panel();
+
+    void IPanelWorkbench.TakeInHand(PartCopy copy, PointerPressedEventArgs? pressed)
+    {
+        if (!_parts.TryGetValue(copy.PartId, out var part) || part.FindGrade(copy.Grade) is null)
+            return;
+
+        if (pressed is null)
+        {
+            Workbench.Take(part, copy.Grade);
+            return;
+        }
+
+        if (!pressed.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+            return;
+
+        var line = new PartLine(new(part, copy.Grade), "");
+        _carried = (line, pressed.Source as Visual);
+        pressed.Pointer.Capture(this);
+        Workbench.Press(pressed, line);
+        pressed.Handled = true;
+    }
+
+    void IPanelWorkbench.ShowOnWorkbench(int partId) => Workbench.PointAt(partId);
+
+    protected override void OnPointerMoved(PointerEventArgs e)
+    {
+        base.OnPointerMoved(e);
+        if (_carried is not null && e.Pointer.Captured == this)
+            Workbench.Move(e, CarriedAt(e));
+    }
+
+    protected override void OnPointerReleased(PointerReleasedEventArgs e)
+    {
+        base.OnPointerReleased(e);
+        if (_carried is null || e.Pointer.Captured != this)
+            return;
+
+        Workbench.Release(e, CarriedAt(e));
+        _carried = null;
+        e.Pointer.Capture(null);
+        e.Handled = true;
+    }
+
+    protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
+    {
+        base.OnPointerCaptureLost(e);
+        if (_carried is null || e.Source != this)
+            return;
+
+        _carried = null;
+        Workbench.CaptureLost();
+    }
+
+    // The line carried while the pointer is still on what was pressed, where a release puts it back.
+    private PartLine? CarriedAt(PointerEventArgs e) =>
+        _carried is (var line, { } from) && TopLevel.GetTopLevel(from) is not null
+            && new Rect(from.Bounds.Size).Contains(e.GetPosition(from))
+            ? line
+            : null;
+
+    private void Follow(object? sender, RoutedEventArgs e)
+    {
+        _inputSource = e.Source;
+        // One post for all that comes before it runs: the pointer moves many times a frame.
+        if (_forgetting)
+            return;
+
+        _forgetting = true;
+        Dispatcher.UIThread.Post(_forget, DispatcherPriority.Background);
+    }
+
+    private void ShowViewMenu()
+    {
+        var model = _desk!.Model;
+        ViewItems.ItemsSource = model.Available.Select(id =>
+        {
+            var item = new MenuItem
+            {
+                Name = $"view-{id}",
+                Header = _desk.Title(id),
+                ToggleType = MenuItemToggleType.CheckBox,
+                IsChecked = !model.IsClosed(id),
+            };
+            item.Click += (_, _) =>
+            {
+                if (model.IsClosed(id))
+                    Desktop.Open(id);
+                else
+                    Desktop.Close(id);
+            };
+            return item;
+        }).ToList();
+        ViewMenu.IsVisible = model.Available.Count > 0;
+    }
 
     public void Release(Key key) => Workbench.HandleKeyUp(key);
 
@@ -119,6 +272,7 @@ internal sealed partial class PlaythroughView : UserControl, IScreen
             PartsPanel.IsVisible = !snapshot.Available.HasLimit;
             PowerSwitch.IsChecked = _powered = snapshot.Run is not null;
             Workbench.Show(snapshot.Build, snapshot.Run);
+            _desk?.Show(snapshot);
             if (_ghostNotice is not null && !snapshot.Build.HasGhosts)
             {
                 _ghostNotice = null;

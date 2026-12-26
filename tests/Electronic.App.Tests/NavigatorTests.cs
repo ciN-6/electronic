@@ -327,7 +327,7 @@ public sealed class NavigatorTests : IDisposable
         _player.Strict();
         using (var run = Start())
         {
-            run.NewPlaythrough(null, "mod-sandbox", "mod-rules");
+            run.NewPlaythrough(null, "mod-sandbox", "mod-rules", "mode-strict");
             run.Leave();
         }
 
@@ -447,7 +447,7 @@ public sealed class NavigatorTests : IDisposable
     {
         _player.Strict();
         using var run = Start();
-        run.NewPlaythrough(null, "mod-sandbox", "mod-rules");
+        run.NewPlaythrough(null, "mod-sandbox", "mod-rules", "mode-strict");
         var file = _player.File(First);
 
         run.Ui.Take("breadboard");

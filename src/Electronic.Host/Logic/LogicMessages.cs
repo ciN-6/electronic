@@ -16,6 +16,14 @@ internal static class LogicMessages
         "logic.state-failed", MessageArgument.Raw("mod", mod), MessageArgument.Raw("type", type),
         MessageArgument.Raw("message", message));
 
+    public static Message HandlerFailed(string mod, string type, string message) => new(
+        "logic.handler-failed", MessageArgument.Raw("mod", mod), MessageArgument.Raw("type", type),
+        MessageArgument.Raw("message", message));
+
+    public static Message NoHandler(string type) => new("command.no-handler", MessageArgument.Raw("type", type));
+
+    public static Message LayoutRefused() => new("layout.refused");
+
     public static Message PartFailed(string mod, string partKey, string type, string message) => new(
         "logic.part-failed", MessageArgument.Raw("mod", mod), MessageArgument.Key("part", partKey),
         MessageArgument.Raw("type", type), MessageArgument.Raw("message", message));

@@ -15,6 +15,8 @@ internal sealed class Attempt
     public List<Message> Log { get; } = [];
     public IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> Texts => _texts.Texts;
 
+    public IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> Documents => _texts.Documents;
+
     public void Run(IModClass? program, IReadOnlyList<ModCandidate> order, ModClasses classes)
     {
         if (program is not null)

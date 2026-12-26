@@ -1,3 +1,4 @@
+using Electronic.App;
 using Electronic.Contract;
 using Electronic.Contract.Panels;
 using Electronic.Host;
@@ -38,8 +39,8 @@ public sealed class ShippedPartsTests : IDisposable
     {
         var mods = Load();
 
-        var mode = Assert.Single(mods.Items(HostPoints.GameModes));
-        Assert.Equal("sandbox", mode.Id);
+        Assert.Equal(["career", "sandbox"], mods.Items(HostPoints.GameModes).Select(each => each.Id));
+        var mode = mods.Items(HostPoints.GameModes).Single(each => each.Id == "sandbox");
         Assert.Contains(mode.Item.NameKey, mods.Texts["en"].Keys);
         var rules = mode.Item.Class.Create();
         Assert.False(rules.Available.HasLimit);
@@ -80,7 +81,7 @@ public sealed class ShippedPartsTests : IDisposable
 
     private LoadedMods Load() => ModLoader.Load(new(Path.Combine(ProgramOutput.Folder, "mods"), _player.Path)
     {
-        Program = new HostRegistration(),
+        Program = new AppRegistration(),
         PanelsContract = typeof(IPanel).Assembly,
     });
 }

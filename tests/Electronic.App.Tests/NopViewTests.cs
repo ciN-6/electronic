@@ -30,7 +30,7 @@ public sealed class NopViewTests
         var steps = NopBuild.Parts(NopBuild.ClockModule);
 
         foreach (var step in steps)
-            Place(ui, playthrough, step);
+            Place(ui, playthrough, step, ui.Line(step.Copy.PartId, step.Copy.Grade));
         foreach (var wire in NopBuild.Wires())
             ui.Drag(End(ui, playthrough, steps, wire.From), End(ui, playthrough, steps, wire.To));
         ui.Settle();
@@ -93,9 +93,10 @@ public sealed class NopViewTests
         return Marshal.ReadByte(pixels.Address, place + (pixels.Format == PixelFormat.Rgba8888 ? 0 : 2));
     }
 
-    private static void Place(Ui ui, Playthrough playthrough, PartStep step)
+    /// <param name="line">Where a click takes the part in hand.</param>
+    internal static void Place(Ui ui, Playthrough playthrough, PartStep step, Point line)
     {
-        ui.Click(ui.Line(step.Copy.PartId, step.Copy.Grade));
+        ui.Click(line);
         if (step.Holes.Count == 2)
             ui.Drag(Hole(playthrough, step.Holes[0]), Hole(playthrough, step.Holes[1]));
         else
@@ -108,15 +109,15 @@ public sealed class NopViewTests
         ui.Settle();
     }
 
-    private static PaintPoint End(Ui ui, Playthrough playthrough, IReadOnlyList<PartStep> steps, string end) =>
+    internal static PaintPoint End(Ui ui, Playthrough playthrough, IReadOnlyList<PartStep> steps, string end) =>
         end.Split('.') is [var part, var pin]
             ? ui.State.Layout.Part(NopBuild.IdOf(steps, part))!.Pins[int.Parse(pin, System.Globalization.CultureInfo.InvariantCulture) - 1]
             : Hole(playthrough, end);
 
-    private static PaintPoint Origin(Playthrough playthrough, PartStep step) =>
+    internal static PaintPoint Origin(Playthrough playthrough, PartStep step) =>
         step.Holes.Count == 0 ? new(step.At.X, step.At.Y) : Hole(playthrough, step.Holes[0]);
 
-    private static PaintPoint Hole(Playthrough playthrough, string name)
+    internal static PaintPoint Hole(Playthrough playthrough, string name)
     {
         var hole = playthrough.Parts.Single(part => part.Id == "breadboard").FindHole(name)!;
         return new(NopBuild.BoardAt.X + hole.X, NopBuild.BoardAt.Y + hole.Y);
