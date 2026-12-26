@@ -1,4 +1,4 @@
-using Core.Panels;
+using Core.Panels.Shared;
 
 namespace Core.Tests;
 

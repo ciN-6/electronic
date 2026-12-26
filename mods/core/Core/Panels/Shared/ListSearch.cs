@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text;
 
-namespace Core.Panels;
+namespace Core.Panels.Shared;
 
 /// <summary>
 /// The matching rule of the search field, shared by the Shop and the Inventory: it looks at the name shown in the

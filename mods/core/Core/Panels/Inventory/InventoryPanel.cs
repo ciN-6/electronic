@@ -3,10 +3,11 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.VisualTree;
 using Core.Contract;
+using Core.Panels.Shared;
 using Electronic.Contract;
 using Electronic.Contract.Panels;
 
-namespace Core.Panels;
+namespace Core.Panels.Inventory;
 
 /// <summary>
 /// The copies owned and not placed, one line per part and grade with how many are left. A press on a line takes one in

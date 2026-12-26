@@ -1,5 +1,6 @@
 using Core.Contract;
-using Core.Panels;
+using Core.Panels.Inventory;
+using Core.Panels.Shop;
 using Core.Rules;
 using Core.Techs;
 using Electronic.Contract;

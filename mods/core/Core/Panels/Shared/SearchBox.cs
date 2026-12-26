@@ -3,7 +3,7 @@ using Avalonia.Input;
 using Electronic.Contract;
 using Electronic.Contract.Panels;
 
-namespace Core.Panels;
+namespace Core.Panels.Shared;
 
 /// <summary>
 /// The search field above a panel's list, with a cross that clears it, as Escape does. It never takes the focus by

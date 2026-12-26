@@ -5,7 +5,7 @@ using Avalonia.Media;
 using Avalonia.Styling;
 using Electronic.Contract.Panels;
 
-namespace Core.Panels;
+namespace Core.Panels.Shared;
 
 /// <summary>What the panels of <c>core</c> look like, in the roles of the Palette only (ADR-0027).</summary>
 internal static class PanelLook
