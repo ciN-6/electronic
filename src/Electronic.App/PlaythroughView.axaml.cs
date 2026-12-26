@@ -126,7 +126,7 @@ internal sealed partial class PlaythroughView : UserControl, IScreen, IPanelWork
     Control IPanelWorkbench.DrawPart(string partId) =>
         _parts.TryGetValue(partId, out var part) ? new PartView(part, _formatter, _log) : new Panel();
 
-    Control IPanelWorkbench.Explanation(string document, string? markdown) => markdown is null
+    Control IPanelWorkbench.Explanation(string document, string? markdown, ExplanationSections? sections) => markdown is null
         ? new TextBlock
         {
             Text = _formatter.Format(new("app.explanation-missing", MessageArgument.Raw("document", document))),
@@ -135,7 +135,7 @@ internal sealed partial class PlaythroughView : UserControl, IScreen, IPanelWork
         }
         : new ExplanationView(
             ExplanationReader.Read(markdown, id => _parts.TryGetValue(id, out var part) ? part.Pins.Count : null),
-            _formatter.Format, Hover, Follow);
+            _formatter.Format, Hover, Follow, sections);
 
     string? IPanelWorkbench.PointedPart => _pointedPart;
 

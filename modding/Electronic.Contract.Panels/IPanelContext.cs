@@ -33,9 +33,13 @@ public interface IPanelContext
     /// for by its path without language and suffix, such as <c>techs/blink</c>. It holds headings, paragraphs, lists,
     /// tables, code, bold and italic, and links to a part (<c>part:&lt;id&gt;</c>) or one of its pins
     /// (<c>pin:&lt;id&gt;/&lt;number&gt;</c>), which point at it on the workbench. What it cannot show is said where it is
-    /// written. A new control at each call.
+    /// written. Each <c>##</c> heading starts a Section, which the player opens and closes; what precedes the first one is
+    /// always shown. A new control at each call.
     /// </summary>
-    Control Explanation(string document);
+    /// <param name="sections">
+    /// The Sections the panel keeps; with none given, the first is open and nothing is kept.
+    /// </param>
+    Control Explanation(string document, ExplanationSections? sections = null);
 
     /// <summary>The copy the player holds, to place on the workbench.</summary>
     PartCopy? InHand { get; }
