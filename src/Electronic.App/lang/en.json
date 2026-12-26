@@ -84,6 +84,7 @@
   "parts.bad-gap": "a gap comes after at least 1 column.",
   "parts.duplicate-hole": "two holes are named {hole}.",
   "parts.bad-pin-kind": "a pin is passive, input, output, power or ground.",
+  "parts.no-power": "it has a chip, so it needs a supply voltage: power, with min and max.",
   "parts.no-power-pins": "a part fed by a supply has a power pin and a ground pin.",
   "parts.bad-range": "the higher bound is below the lower one.",
   "parts.not-positive": "the value is more than 0.",

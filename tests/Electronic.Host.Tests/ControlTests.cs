@@ -10,7 +10,7 @@ public sealed class ControlTests
     [Fact]
     public void A_part_is_placed_with_each_control_at_0_and_keeps_where_it_is_set()
     {
-        var bench = new Bench();
+        var bench = new PoweredBuild();
         bench.Place("ticker");
         var placed = bench.Driver.Slice().Build;
 
@@ -28,7 +28,7 @@ public sealed class ControlTests
     public void The_mode_is_neither_asked_nor_told()
     {
         var mode = new RecordingMode();
-        var bench = new Bench(mode);
+        var bench = new PoweredBuild(mode);
         bench.Place("switch");
         bench.Driver.Slice();
         mode.Calls.Clear();
@@ -48,7 +48,7 @@ public sealed class ControlTests
     [InlineData(1, 0, 2, "slow", "closed-position")]
     public void What_cannot_be_set_is_refused(int id, int control, int value, string grade, string why)
     {
-        var bench = new Bench();
+        var bench = new PoweredBuild();
         bench.Place("ticker", grade);
         var before = bench.Driver.Slice().Build;
         bench.Driver.Events();
@@ -63,7 +63,7 @@ public sealed class ControlTests
     [Fact]
     public void A_running_chip_sees_the_control_move_and_is_not_reset()
     {
-        var bench = new Bench();
+        var bench = new PoweredBuild();
         bench.Fed("ticker", grade: "slow");
         bench.Driver.Switch(true);
         bench.Driver.Wait(TimeSpan.FromMilliseconds(4));
@@ -78,7 +78,7 @@ public sealed class ControlTests
     [Fact]
     public void A_switch_closed_while_running_lights_the_lamp()
     {
-        var bench = new Bench();
+        var bench = new PoweredBuild();
         bench.Place("cell");
         bench.Place("switch");
         bench.Place("lamp");
@@ -96,6 +96,6 @@ public sealed class ControlTests
         Assert.Equal(0, dark);
         Assert.Equal(0.5, Light(bench), 3);
 
-        static double Light(Bench bench) => bench.Driver.Slice().Run!.Elements[3][0].Brightness;
+        static double Light(PoweredBuild bench) => bench.Driver.Slice().Run!.Elements[3][0].Brightness;
     }
 }

@@ -22,7 +22,22 @@ internal sealed class PartReader : IItemReader<PartData>
         var grades = ReadGrades(item, electrical);
         var holes = ReadHoles(item, package);
         var part = item.OptionalClass<IPart>("class")?.Create();
+        if (data.Power is null && HasChip(part))
+            throw item.Refuse("power", PartMessages.NoPower());
         return new(item.Id, package, electrical.PinNames, grades, holes, part, data, electrical.Controls, electrical.Joined);
+    }
+
+    private static bool HasChip(IPart? part)
+    {
+        try
+        {
+            return part?.CreateChip() is not null;
+        }
+        catch (Exception)
+        {
+            // The part's own failure: the message comes when the power does, and names its mod.
+            return false;
+        }
     }
 
     private static Package ReadPackage(ItemFields package)

@@ -9,29 +9,29 @@ public sealed class PowerTests
 {
     private static readonly TimeSpan Slice = TimeSpan.FromMilliseconds(4);
 
-    private readonly Bench _bench = new();
+    private readonly PoweredBuild _build = new();
 
-    private LogicDriver Driver => _bench.Driver;
+    private LogicDriver Driver => _build.Driver;
 
     private RunState Run => Assert.IsType<RunState>(Driver.Slice().Run);
 
     [Fact]
     public void Nothing_runs_and_nothing_is_due_while_the_power_is_off()
     {
-        _bench.Fed("ticker");
+        _build.Fed("ticker");
 
         Driver.Wait(TimeSpan.FromSeconds(1));
 
         Assert.Equal(Timeout.InfiniteTimeSpan, Driver.RunSlice());
         Assert.Null(Driver.Slice().Run);
-        Assert.Empty(_bench.Chips);
+        Assert.Empty(_build.Chips);
     }
 
     [Fact]
     public void Switching_on_makes_the_chips_and_tells_the_mode_and_off_drops_them()
     {
         var mode = new RecordingMode();
-        var bench = new Bench(mode);
+        var bench = new PoweredBuild(mode);
         bench.Fed("ticker");
 
         var on = bench.Driver.Send(n => new SwitchPower(n, true));
@@ -51,7 +51,7 @@ public sealed class PowerTests
     public void Switching_to_the_state_it_is_in_does_nothing()
     {
         var mode = new RecordingMode();
-        var bench = new Bench(mode);
+        var bench = new PoweredBuild(mode);
 
         var off = bench.Driver.Send(n => new SwitchPower(n, false));
         bench.Driver.Slice();
@@ -69,28 +69,28 @@ public sealed class PowerTests
     [Fact]
     public void Each_power_on_draws_a_seed_and_fresh_chips()
     {
-        _bench.Fed("ticker");
+        _build.Fed("ticker");
         Driver.Switch(true);
         Driver.Switch(false);
         Driver.Switch(true);
         Driver.Slice();
 
         Assert.Equal(2ul, Driver.Seeds);
-        Assert.Equal(2, _bench.Chips.Count);
-        Assert.NotEqual(_bench.Chips[0].FirstRandom, _bench.Chips[1].FirstRandom);
+        Assert.Equal(2, _build.Chips.Count);
+        Assert.NotEqual(_build.Chips[0].FirstRandom, _build.Chips[1].FirstRandom);
     }
 
     [Fact]
     public void Simulated_time_keeps_pace_with_the_clock()
     {
-        _bench.Fed("ticker");
+        _build.Fed("ticker");
         Driver.Switch(true);
         Driver.Slice();
 
         Driver.Wait(TimeSpan.FromMilliseconds(100));
 
         Assert.Equal(100_000_000, Run.Time);
-        Assert.Equal(100, _bench.Chips[0].Ticks);
+        Assert.Equal(100, _build.Chips[0].Ticks);
     }
 
     [Fact]
@@ -133,19 +133,19 @@ public sealed class PowerTests
     [Fact]
     public void A_build_changed_while_running_keeps_the_chips_and_their_state()
     {
-        _bench.Fed("ticker");
+        _build.Fed("ticker");
         Driver.Switch(true);
         Driver.Slice();
         Driver.Wait(TimeSpan.FromMilliseconds(10));
 
         // A board (5), a lamp (6) beside them, a wire to it (7) then taken off.
         Driver.Send(n => Place(n, "board"));
-        _bench.Place("lamp");
-        _bench.Wire(1, 1, 6, 1);
+        _build.Place("lamp");
+        _build.Wire(1, 1, 6, 1);
         Driver.Send(n => new RemoveItem(n, 7));
         Driver.Wait(TimeSpan.FromMilliseconds(10));
 
-        var chip = Assert.Single(_bench.Chips);
+        var chip = Assert.Single(_build.Chips);
         Assert.Equal((1, 20), (chip.PowerOns, chip.Ticks));
     }
 
@@ -153,18 +153,18 @@ public sealed class PowerTests
     public void A_part_placed_while_running_gets_its_chip_and_a_removed_one_loses_it()
     {
         Driver.Switch(true);
-        _bench.Place("ticker");
+        _build.Place("ticker");
         Driver.Wait(TimeSpan.FromMilliseconds(4));
         Driver.Send(n => new RemoveItem(n, 1));
-        _bench.Place("cell");
-        _bench.Place("ticker");
-        _bench.Wire(2, 1, 3, 1);
-        _bench.Wire(2, 2, 3, 2);
+        _build.Place("cell");
+        _build.Place("ticker");
+        _build.Wire(2, 1, 3, 1);
+        _build.Wire(2, 2, 3, 2);
         Driver.Wait(TimeSpan.FromMilliseconds(8));
 
-        Assert.Equal(2, _bench.Chips.Count);
+        Assert.Equal(2, _build.Chips.Count);
         // The first was never fed.
-        Assert.Equal((0, 1), (_bench.Chips[0].PowerOns, _bench.Chips[1].PowerOns));
-        Assert.Equal(8, _bench.Chips[1].Ticks);
+        Assert.Equal((0, 1), (_build.Chips[0].PowerOns, _build.Chips[1].PowerOns));
+        Assert.Equal(8, _build.Chips[1].Ticks);
     }
 }

@@ -27,11 +27,13 @@ public sealed record PlacedPart(
     /// <summary>The ranks of its one-way elements that burnt out.</summary>
     public IReadOnlyList<int> BurntElements { get; init; } = [];
 
-    /// <summary>Whether its chip or its supplies burnt out.</summary>
-    public bool IsBurnt { get; init; }
+    /// <summary>The ranks of its supplies that burnt out.</summary>
+    public IReadOnlyList<int> BurntSupplies { get; init; } = [];
+
+    public bool IsChipBurnt { get; init; }
 
     /// <summary>Whether anything of it burnt out: the whole part then counts as burnt out.</summary>
-    public bool IsBurntOut => IsBurnt || BurntElements.Count > 0;
+    public bool IsBurntOut => IsChipBurnt || BurntElements.Count > 0 || BurntSupplies.Count > 0;
 }
 
 public sealed record PlacedWire(int Id, string PartId, string Grade, PlugPoint From, PlugPoint To);

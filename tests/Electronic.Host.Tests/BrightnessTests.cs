@@ -5,26 +5,26 @@ namespace Electronic.Host.Tests;
 /// <summary>What a snapshot shows of the one-way elements: their brightness averaged since the last one taken.</summary>
 public sealed class BrightnessTests
 {
-    private readonly Bench _bench = new();
+    private readonly PoweredBuild _build = new();
 
     public BrightnessTests()
     {
-        _bench.Place("cell");
-        _bench.Place("switch");
-        _bench.Place("lamp");
-        _bench.Wire(1, 1, 2, 1);
-        _bench.Wire(2, 2, 3, 1);
-        _bench.Wire(3, 2, 1, 2);
+        _build.Place("cell");
+        _build.Place("switch");
+        _build.Place("lamp");
+        _build.Wire(1, 1, 2, 1);
+        _build.Wire(2, 2, 3, 1);
+        _build.Wire(3, 2, 1, 2);
     }
 
-    private LogicDriver Driver => _bench.Driver;
+    private LogicDriver Driver => _build.Driver;
 
     private double Seen() => Driver.Slice().Run!.Elements[3][0].Brightness;
 
     // A control moves between two slices: the slice that applies it must not publish.
     private void Lever(bool closed)
     {
-        _bench.Set(2, 0, closed ? 1 : 0);
+        _build.Set(2, 0, closed ? 1 : 0);
         Driver.RunSlice();
     }
 
@@ -62,9 +62,9 @@ public sealed class BrightnessTests
         Lever(closed: true);
         Driver.Slice();
         Driver.Wait(TimeSpan.FromMilliseconds(40));
-        _bench.Place("lamp");
-        _bench.Wire(2, 2, 7, 1);
-        _bench.Wire(7, 2, 1, 2);
+        _build.Place("lamp");
+        _build.Wire(2, 2, 7, 1);
+        _build.Wire(7, 2, 1, 2);
         Driver.Wait(TimeSpan.FromMilliseconds(8));
 
         var run = Driver.Slice().Run!;

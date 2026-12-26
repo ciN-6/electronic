@@ -60,14 +60,14 @@ internal static class Recompiler
         part.Controls = ControlsOf(wired);
         foreach (var rank in wired.BurntElements)
             part.Elements[rank].Burn(now);
-        if (!wired.IsBurnt) return;
-        if (part.Chip is { } chip)
+        if (wired.IsChipBurnt && part.Chip is { } chip)
         {
             chip.IsBurnt = true;
             chip.Overload.Fill();
         }
-        foreach (var supply in part.Supplies)
+        foreach (var rank in wired.BurntSupplies)
         {
+            var supply = part.Supplies[rank];
             supply.IsBurnt = true;
             supply.Overload.Fill();
         }

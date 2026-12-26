@@ -160,14 +160,14 @@ public sealed class LogicLoop : ILogicChannels
         {
             var part = _workbench.State.Parts.First(each => each.Id == report.PartId);
             var key = _parts[part.PartId].NameKey;
-            var (element, reason) = report.Kind switch
+            var reason = report.Kind switch
             {
-                SimulationReportKind.ElementBurnOut => ((int?)report.Index, BuildMessages.ElementBurnt(key)),
-                SimulationReportKind.ChipBurnOut => (null, BuildMessages.ChipBurnt(key)),
-                SimulationReportKind.SupplyBurnOut => (null, BuildMessages.SupplyBurnt(key)),
+                SimulationReportKind.ElementBurnOut => BuildMessages.ElementBurnt(key),
+                SimulationReportKind.ChipBurnOut => BuildMessages.ChipBurnt(key),
+                SimulationReportKind.SupplyBurnOut => BuildMessages.SupplyBurnt(key),
                 _ => throw new NotSupportedException($"No report {report.Kind}."),
             };
-            _workbench.Burn(part.Id, element);
+            _workbench.Burn(part.Id, report.Kind, report.Index);
             _events.Enqueue(new PartBurntOut(part.Id, reason));
         }
 

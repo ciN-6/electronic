@@ -215,6 +215,10 @@ _Avoid_: Opcode table, instruction reference, cheat sheet
 A panel of the desktop that shows one part the player knows: there is at most one for each part, which the player opens from the Datasheet menu of the top bar or from the part wherever it appears, and closes like any panel: what the game draws from the part's data (its pinout, its pins, its grades and what sets them apart) and, when the part's mod wrote one, a text per language like an explanation's. Every part has one, even with no text. The parts the player knows are those a tech of the playthrough put on sale and those in one of its builds or its inventory. Which Datasheets are open, and where, is kept with the playthrough.
 _Avoid_: Tech sheet, part sheet, spec sheet
 
+**Contact**:
+Two pins of a part that a **Control** joins in one of its positions, and no other, such as the two sides of a push-button while it is pressed. With no control, it is bare metal and always joins them.
+_Avoid_: Switch (a kind of control), relay, connection
+
 **Control**:
 A knob, switch or button on a part that the player operates by hand while the build runs, such as the clock module's frequency selector, its run/step switch and its step button. Where a control is set is kept and saved with the build, but operating it is not changing the build: the circuit stays as it is and the trial runs on. A grade may open only some positions of a selector. A knob, such as a potentiometer's, turns by pressing it and dragging, up or to the right for clockwise, through every whole degree between its two stops, and starts where its part says.
 _Avoid_: Setting, knob, input, widget
@@ -374,7 +378,7 @@ _Avoid_: Strip, bus, power line
 
 **Hole**:
 A place on a part where a pin or the end of a wire plugs in, such as one of a breadboard's 830. Holes joined by the same piece of metal, a strip or a rail, are on the same net; the part declares which holes each piece of metal joins.
-_Avoid_: Socket, slot, contact, tie point
+_Avoid_: Socket, slot, contact (what a control closes), tie point
 
 **Pin**:
 One of the legs a part plugs in by, into a hole or onto another part. Each has a number, from 1, and a name, such as RESB or PB0, that is never translated. The workbench writes a part's pin names beside its pins once it is drawn large enough to read them, and names the pin under the pointer at any size; a part whose pins only have numbers, such as a resistor, shows none. A group of pins a chip names together, such as the 65C22's port B, is not a pin but a **pin group**.

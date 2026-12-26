@@ -31,7 +31,7 @@ public sealed class PowerModuleTests
     [Fact]
     public void Switched_on_it_holds_5_V_between_its_pins_and_its_LED_shines()
     {
-        var bench = new Workbench();
+        var bench = new TestCircuit();
         var (plus, ground) = (bench.Net(), bench.Net());
         var module = bench.Supply(plus, ground);
         var engine = bench.Load();
@@ -44,7 +44,7 @@ public sealed class PowerModuleTests
     [Fact]
     public void Joined_to_another_supply_the_wrong_way_it_burns_out_after_half_a_second_and_its_LED_goes_dark()
     {
-        var bench = new Workbench();
+        var bench = new TestCircuit();
         var (plus, ground) = (bench.Net(), bench.Net());
         var first = bench.Supply(plus, ground);
         var second = bench.Supply(ground, plus);

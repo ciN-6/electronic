@@ -10,17 +10,18 @@ namespace Electronic.Host.Tests;
 /// Parts that run, all modules left loose and wired pin to pin. A lamp on a cell shines at half; a weak one burns out after
 /// about 0.1 s.
 /// </summary>
-internal sealed class Bench
+internal sealed class PoweredBuild
 {
     private readonly TickerPart _ticker = new();
 
-    public Bench(IGameMode? mode = null, string? tickerMod = "chips")
+    public PoweredBuild(IGameMode? mode = null, string? tickerMod = "chips")
     {
         List<PartData> parts =
         [
             .. TestParts.All,
             Module("cell", 2, new() { Pins = Passive(2), Supplies = [new(1, 2, 5)] }),
             Module("big-cell", 2, new() { Pins = Passive(2), Supplies = [new(1, 2, 9)] }),
+            Module("two-cells", 4, new() { Pins = Passive(4), Supplies = [new(1, 2, 5), new(3, 4, 5)] }),
             Module("lamp", 2, Lamp(300)),
             Module("weak-lamp", 2, Lamp(10)),
             Module(

@@ -17,7 +17,7 @@ public sealed class PartFaultTests : IDisposable
     public void A_part_that_throws_cuts_the_power_and_it_can_be_switched_on_again(string where, string said)
     {
         var mode = new RecordingMode();
-        var bench = new Bench(mode);
+        var bench = new PoweredBuild(mode);
         bench.Fed("ticker");
         bench.Code.Throws = where;
 
@@ -44,7 +44,7 @@ public sealed class PartFaultTests : IDisposable
     [Fact]
     public void A_chip_that_throws_while_running_cuts_the_power_with_the_build_intact()
     {
-        var bench = new Bench();
+        var bench = new PoweredBuild();
         bench.Fed("ticker");
         bench.Driver.Switch(true);
         var before = bench.Driver.Slice().Build;
@@ -61,7 +61,7 @@ public sealed class PartFaultTests : IDisposable
     [Fact]
     public void A_part_placed_while_running_that_throws_cuts_the_power_after_it_is_placed()
     {
-        var bench = new Bench();
+        var bench = new PoweredBuild();
         bench.Driver.Switch(true);
         bench.Code.Throws = nameof(IPart.CreateChip);
 
@@ -82,7 +82,7 @@ public sealed class PartFaultTests : IDisposable
     [InlineData("ticker", true)]
     public void A_chip_that_cannot_run_is_the_fault_of_its_part(string part, bool twice)
     {
-        var bench = new Bench(tickerMod: null);
+        var bench = new PoweredBuild(tickerMod: null);
         bench.Code.GivesTheSame = twice;
         bench.Place(part);
         if (twice)
@@ -100,7 +100,7 @@ public sealed class PartFaultTests : IDisposable
     public void A_mode_that_throws_when_the_power_changes_ends_the_logic()
     {
         var mode = new RecordingMode { ThrowsOnPower = true };
-        var bench = new Bench(mode);
+        var bench = new PoweredBuild(mode);
 
         bench.Driver.Switch(true);
 

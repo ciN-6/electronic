@@ -1,4 +1,5 @@
 using Electronic.Contract;
+using Electronic.Simulation;
 using Electronic.Host.Logic;
 
 namespace Electronic.Host.Builds;
@@ -87,20 +88,22 @@ internal sealed class Workbench
         return true;
     });
 
-    /// <summary>
-    /// Keeps that something of a part burnt out: one of its one-way elements, or with no <paramref name="element"/> its chip
-    /// or its supplies. No mode is told.
-    /// </summary>
-    public void Burn(int id, int? element)
+    /// <summary>Keeps that something of a part burnt out. No mode is told.</summary>
+    /// <param name="rank">Of the one-way element or the supply.</param>
+    public void Burn(int id, SimulationReportKind kind, int rank)
     {
         if (Find(id) is not { } part)
             return;
 
-        var burnt = element is not { } rank
-            ? part.IsBurnt ? part : part with { IsBurnt = true }
-            : part.BurntElements.Contains(rank) ? part : part with { BurntElements = [.. part.BurntElements.Append(rank).Order()] };
-        if (burnt != part)
-            Commit([.. State.Parts.Select(each => each == part ? burnt : each)], State.Wires);
+        // The engine reports each once.
+        var burnt = kind switch
+        {
+            SimulationReportKind.ElementBurnOut => part with { BurntElements = [.. part.BurntElements.Append(rank).Order()] },
+            SimulationReportKind.SupplyBurnOut => part with { BurntSupplies = [.. part.BurntSupplies.Append(rank).Order()] },
+            SimulationReportKind.ChipBurnOut => part with { IsChipBurnt = true },
+            _ => throw new NotSupportedException($"No burn-out {kind}."),
+        };
+        Commit([.. State.Parts.Select(each => each == part ? burnt : each)], State.Wires);
     }
 
     private void Commit(IReadOnlyList<PlacedPart> parts, IReadOnlyList<PlacedWire> wires) =>

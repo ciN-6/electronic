@@ -13,6 +13,8 @@ internal sealed class RecordingPainter : IPainter
 
     public IReadOnlyList<int> Controls => [];
 
+    public IReadOnlyList<int> OpenPositions => [];
+
     public IReadOnlyList<ElementLight> Elements => [];
 
     public double PixelsPerMil => 0.1;

@@ -47,6 +47,9 @@ internal static class CircuitCheck
         foreach (var rank in part.BurntElements)
             if ((uint)rank >= (uint)data.OneWayElements.Count)
                 throw Error(part, $"has no element {rank} to be burnt");
+        foreach (var rank in part.BurntSupplies)
+            if ((uint)rank >= (uint)data.Supplies.Count)
+                throw Error(part, $"has no supply {rank} to be burnt");
 
         if (part.Chip is null) return;
         if (data.Power is null) throw Error(part, "has a chip and no supply voltage");

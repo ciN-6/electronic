@@ -13,11 +13,6 @@ namespace Core.Parts;
 /// <remarks>Brought over from ClockModuleDrawing.cs in V1 (6502-builder, c25b817).</remarks>
 public sealed class ClockModule : IPart
 {
-    /// <summary>The starting grade, and how many positions of the selector the data opens to it: up to 10 Hz.</summary>
-    public const string SlowGrade = "slow";
-
-    public const int SlowPositions = 4;
-
     /// <summary>Where the frequency knob lies, from pin 1.</summary>
     public static readonly PaintRectangle KnobBounds = new(-400, -900, 400, 400);
 
@@ -50,21 +45,18 @@ public sealed class ClockModule : IPart
         painter.Rectangle(Board, Green, new PaintStroke(GreenEdge, 10), cornerRadius: 30);
 
         var controls = painter.Controls;
-        int Value(int control) => control < controls.Count ? controls[control] : 0;
-
-        DrawKnob(painter, Value(ClockModuleChip.Frequency), painter.Grade);
-        DrawSwitch(painter, Value(ClockModuleChip.StepMode) == 1);
-        DrawButton(painter, Value(ClockModuleChip.Step) == 1);
+        DrawKnob(painter, controls[ClockModuleChip.Frequency], painter.OpenPositions[ClockModuleChip.Frequency]);
+        DrawSwitch(painter, controls[ClockModuleChip.StepMode] == 1);
+        DrawButton(painter, controls[ClockModuleChip.Step] == 1);
 
         string[] pins = ["GND", "+5V", "CLK"];
         for (var pin = 0; pin < pins.Length; pin++)
             painter.Text(PaintText.Raw(pins[pin]), new PaintPoint(pin * Package.PinPitchMils, -120), 40, Silkscreen, TextAlignment.Centre);
     }
 
-    private static void DrawKnob(IPainter painter, int position, string grade)
+    private static void DrawKnob(IPainter painter, int position, int open)
     {
         var positions = ClockModuleChip.Frequencies.Length;
-        var open = grade == SlowGrade ? SlowPositions : positions;
         var shown = Math.Clamp(position, 0, open - 1);
         var centre = new PaintPoint(KnobBounds.Centre.X, KnobBounds.Y + 200);
 

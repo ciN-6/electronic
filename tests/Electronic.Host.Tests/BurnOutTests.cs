@@ -7,11 +7,11 @@ namespace Electronic.Host.Tests;
 public sealed class BurnOutTests
 {
     private readonly RecordingMode _mode = new();
-    private readonly Bench _bench;
+    private readonly PoweredBuild _build;
 
-    public BurnOutTests() => _bench = new(_mode);
+    public BurnOutTests() => _build = new(_mode);
 
-    private LogicDriver Driver => _bench.Driver;
+    private LogicDriver Driver => _build.Driver;
 
     private void RunFor(int milliseconds)
     {
@@ -24,7 +24,7 @@ public sealed class BurnOutTests
     [InlineData("ticker", "big-cell", "chip", "ticker")]
     public void What_burns_out_is_kept_in_the_build_and_said(string part, string cell, string why, string name)
     {
-        _bench.Fed(part, cell);
+        _build.Fed(part, cell);
         Driver.Switch(true);
         Driver.Slice();
         Driver.Events();
@@ -36,7 +36,7 @@ public sealed class BurnOutTests
         var after = Driver.Slice().Build;
         var burnt = after.Parts.Single(each => each.Id == 2);
         Assert.True(burnt.IsBurntOut);
-        Assert.Equal(why == "chip", burnt.IsBurnt);
+        Assert.Equal(why == "chip", burnt.IsChipBurnt);
         Assert.Equal(why == "element" ? [0] : [], burnt.BurntElements);
         Assert.True(after.Version > before.Version);
         AssertBurnt(Assert.Single(Driver.Events()), 2, why, name);
@@ -46,22 +46,43 @@ public sealed class BurnOutTests
     [Fact]
     public void A_short_circuit_burns_the_supplies()
     {
-        _bench.Place("cell");
-        _bench.Wire(1, 1, 1, 2);
+        _build.Place("cell");
+        _build.Wire(1, 1, 1, 2);
         Driver.Switch(true);
         Driver.Slice();
         Driver.Events();
 
         RunFor(1000);
 
-        Assert.True(Driver.Slice().Build.Parts[0].IsBurnt);
+        Assert.Equal([0], Driver.Slice().Build.Parts[0].BurntSupplies);
         AssertBurnt(Assert.Single(Driver.Events()), 1, "supply", "cell");
+    }
+
+    [Fact]
+    public void A_burnt_supply_leaves_the_other_one_of_its_part_working()
+    {
+        _build.Place("two-cells");
+        _build.Place("lamp");
+        _build.Wire(1, 1, 1, 2);
+        _build.Wire(1, 3, 2, 1);
+        _build.Wire(1, 4, 2, 2);
+        Driver.Switch(true);
+        RunFor(1000);
+        Assert.Equal([0], Driver.Slice().Build.Parts[0].BurntSupplies);
+
+        // A change to the build compiles it again.
+        _build.Place("lamp");
+        RunFor(100);
+        Driver.Slice();
+        RunFor(100);
+
+        Assert.True(Driver.Slice().Run!.Elements[2][0].Brightness > 0);
     }
 
     [Fact]
     public void A_burnt_part_is_still_burnt_after_the_power_is_cycled()
     {
-        _bench.Fed("weak-lamp");
+        _build.Fed("weak-lamp");
         Driver.Switch(true);
         RunFor(1000);
         Driver.Switch(false);
@@ -80,7 +101,7 @@ public sealed class BurnOutTests
     [Fact]
     public void A_burnt_part_is_given_back_burnt_out_and_a_wire_intact()
     {
-        _bench.Fed("weak-lamp");
+        _build.Fed("weak-lamp");
         Driver.Switch(true);
         RunFor(1000);
         _mode.Exchanges.Clear();

@@ -21,7 +21,7 @@ internal sealed class LightPainter(DrawingFailed failed)
             try
             {
                 drawing.DrawLight(new PartPainter(
-                    workbench, part.Origin, part.Pins, part.Part.Grade, part.Controls, elements));
+                    workbench, part.Data, part.Origin, part.Pins, part.Part.Grade, part.Controls, elements));
             }
             catch (Exception error)
             {

@@ -1,6 +1,7 @@
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Electronic.App.Workbenches;
 using Electronic.Contract;
 using Electronic.Host;
 using Electronic.Host.Builds;
@@ -124,6 +125,20 @@ public sealed class ControlViewTests
             ui.Up(Button);
             Assert.Equal(2, _logic.Sent.Count);
         }
+    }
+
+    [AvaloniaFact]
+    public void A_control_under_another_part_is_out_of_reach()
+    {
+        var ui = Open();
+        _logic.Place(new PlacedPart(PanelId, "panel", "fast", At, []) { Controls = [0, 0, 0] },
+            new PlacedPart(PanelId + 1, "clock", "slow", new(1460, 1660), []));
+        ui.Settle();
+
+        ui.Click(Button);
+
+        Assert.Empty(Operated);
+        Assert.Equal(new WorkbenchItem(PanelId + 1, IsWire: false), ui.State.Selection.Item);
     }
 
     [AvaloniaFact]

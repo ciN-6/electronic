@@ -1,9 +1,11 @@
+using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media.Imaging;
+using Avalonia.Platform;
 using Electronic.App.Workbenches;
 using Electronic.Contract;
 using Electronic.Host;
@@ -63,18 +65,32 @@ public sealed class NopViewTests
         Assert.Equal([.. lap, .. lap, 0], shown.SkipWhile(count => count != 0).Take(17));
         Assert.Empty(ui.Log);
 
+        // The window shows it too: on 5, A0 and A2 are lit.
+        while (Count() != 5)
+            ui.Frame();
+        ui.Frame();
+        using var picture = ui.Window.CaptureRenderedFrame()!;
+        var reds = NopBuild.Leds.Select(led => Red(picture, ui, ui.State.Layout.Part(NopBuild.IdOf(steps, led))!.Bounds.Centre)).ToList();
+        Assert.True(reds[0] > reds[1] + 50 && reds[2] > reds[1] + 50, string.Join(' ', reds));
+
         if (Environment.GetEnvironmentVariable("ELECTRONIC_CAPTURE_DIR") is { Length: > 0 } folder)
         {
-            while (Count() != 5)
-                ui.Frame();
-            ui.Frame();
             Directory.CreateDirectory(folder);
-            ui.Window.CaptureRenderedFrame()!.Save(Path.Combine(folder, "nop.png"), new PngBitmapEncoderOptions());
+            picture.Save(Path.Combine(folder, "nop.png"), new PngBitmapEncoderOptions());
         }
 
         int? Count() => ui.Logic.Seen!.Run is { } run
             ? NopBuild.Leds.Select((led, bit) => run.Elements[NopBuild.IdOf(steps, led)][0].Brightness > 0.5 ? 1 << bit : 0).Sum()
             : null;
+    }
+
+    /// <summary>How red the window is at a point of the workbench.</summary>
+    private static int Red(WriteableBitmap picture, Ui ui, PaintPoint at)
+    {
+        var point = ui.OnScreen(at);
+        using var pixels = picture.Lock();
+        var place = (int)point.Y * pixels.RowBytes + (int)point.X * 4;
+        return Marshal.ReadByte(pixels.Address, place + (pixels.Format == PixelFormat.Rgba8888 ? 0 : 2));
     }
 
     private static void Place(Ui ui, Playthrough playthrough, PartStep step)

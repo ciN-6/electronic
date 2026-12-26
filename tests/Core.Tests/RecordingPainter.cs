@@ -25,6 +25,8 @@ internal sealed class RecordingPainter(params PaintPoint[] pins) : IPainter
 
     public IReadOnlyList<int> Controls { get; init; } = [];
 
+    public IReadOnlyList<int> OpenPositions { get; init; } = [];
+
     public IReadOnlyList<ElementLight> Elements { get; init; } = [];
 
     public double PixelsPerMil => 1;

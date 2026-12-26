@@ -35,7 +35,7 @@ public sealed class PushButtonTests
     [Fact]
     public void Pressed_it_ties_a_line_to_ground_against_its_pull_up_and_released_it_lets_it_come_back()
     {
-        var bench = new Workbench();
+        var bench = new TestCircuit();
         var (vcc, gnd, resb) = (bench.Net(), bench.Net(), bench.Net());
         bench.Supply(vcc, gnd);
         bench.Resistor("resistor-1k", vcc, resb);

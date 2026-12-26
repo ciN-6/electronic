@@ -167,7 +167,7 @@ public sealed class RunViewTests
 
         Assert.Empty(Marks());
         _logic.Change(LampId, part => part with { BurntElements = [0] });
-        _logic.Change(OtherId, part => part with { IsBurnt = true });
+        _logic.Change(OtherId, part => part with { IsChipBurnt = true });
         ui.Settle();
 
         Assert.Equal([new PaintPoint(1200, 2000), new PaintPoint(3200, 2000)], Marks());
@@ -220,15 +220,15 @@ public sealed class RunViewTests
         Assert.Equal("The lamp burnt out.", Said(ui));
         ui.Wait(MainWindow.RefusalTime.TotalSeconds);
 
-        // A second one takes the place of the first, for its whole time.
+        // A second one goes below the first, and each has its whole time.
         _logic.Raise(new PowerCut(new("test.cut")));
         _logic.Raise(new CommandRefused(1, new("refused.none-left")));
         ui.Frame();
-        Assert.Equal("A part failed: the power is off.", Said(ui));
+        Assert.Equal("The lamp burnt out.\nA part failed: the power is off.", Said(ui));
         Assert.Equal("No copy is left.", ui.Find<TextBlock>("RefusalText").Text);
         ui.Wait(MainWindow.RefusalTime.TotalSeconds);
         Assert.False(ui.Find<Border>("Refusal").IsVisible);
-        Assert.NotNull(Said(ui));
+        Assert.Equal("A part failed: the power is off.", Said(ui));
         ui.Wait(longer.TotalSeconds);
 
         Assert.Null(Said(ui));

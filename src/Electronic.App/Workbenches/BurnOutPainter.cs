@@ -3,7 +3,7 @@ using Electronic.Contract;
 namespace Electronic.App.Workbenches;
 
 /// <summary>
-/// What shows that a part burnt out: a discreet scorch mark that stays on it, and a cloud of smoke that rises for
+/// What shows that a part burnt out: a discreet burn mark that stays on it, and a cloud of smoke that rises for
 /// <see cref="SmokeSeconds"/>. Both are drawn in the workbench's coordinates. The smoke is a function of its age alone, so it
 /// lasts as long whatever the frame rate.
 /// </summary>
@@ -24,7 +24,7 @@ internal static class BurnOutPainter
     /// <summary>How long a puff takes to leave after the one before, in seconds.</summary>
     private const double Delay = 0.3;
 
-    /// <summary>The scorch mark: a dark stain with a few cracks, at the middle of the part's body.</summary>
+    /// <summary>The burn mark: a dark stain with a few cracks, at the middle of the part's body.</summary>
     public static void DrawMark(IPainter workbench, PaintRectangle body)
     {
         var centre = body.Centre;

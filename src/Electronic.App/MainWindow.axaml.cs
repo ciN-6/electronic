@@ -25,7 +25,7 @@ internal sealed partial class MainWindow : Window
     private readonly TimeProvider _time;
     private readonly IReadOnlyList<PartLine> _lines;
     private long _refusedAt;
-    private long _noticedAt;
+    private readonly List<(string Text, long At)> _notices = [];
     private bool _powered;
 
     public MainWindow(
@@ -116,8 +116,8 @@ internal sealed partial class MainWindow : Window
 
         if (Refusal.IsVisible && _time.GetElapsedTime(_refusedAt) >= RefusalTime)
             Refusal.IsVisible = false;
-        if (Notice.IsVisible && _time.GetElapsedTime(_noticedAt) >= NoticeTime)
-            Notice.IsVisible = false;
+        if (_notices.RemoveAll(notice => _time.GetElapsedTime(notice.At) >= NoticeTime) > 0)
+            ShowNotices();
 
         if (WindowState != WindowState.Minimized)
             _logic.RequestSnapshot();
@@ -132,9 +132,18 @@ internal sealed partial class MainWindow : Window
 
     private void Notify(Message reason)
     {
-        NoticeText.Text = _formatter.Format(reason);
-        Notice.IsVisible = true;
-        _noticedAt = _time.GetTimestamp();
+        // One said again, such as for two LEDs that burn out together, only starts its time over.
+        var text = _formatter.Format(reason);
+        _notices.RemoveAll(notice => notice.Text == text);
+        _notices.Add((text, _time.GetTimestamp()));
+        ShowNotices();
+    }
+
+    /// <summary>One line for each, the last one below, so that none hides another.</summary>
+    private void ShowNotices()
+    {
+        NoticeText.Text = string.Join('\n', _notices.Select(notice => notice.Text));
+        Notice.IsVisible = _notices.Count > 0;
     }
 
     private void SwitchPower()

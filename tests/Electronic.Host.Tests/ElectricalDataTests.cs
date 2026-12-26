@@ -122,6 +122,30 @@ public sealed class ElectricalDataTests : IDisposable
         Assert.Equal(("power", "parts.no-power-pins"), (reason.Arg("field"), reason.Arg("reason")));
     }
 
+    [Fact]
+    public void A_mod_that_takes_out_the_supply_voltage_of_a_chip_is_refused()
+    {
+        _mods.Mod("alpha", TestMods.Code("alpha"));
+        _mods.CompileClass("alpha", "alpha", members: """
+            public sealed class Chipped : IPart
+            {
+                public void Draw(IPainter p) { }
+                public Electronic.Contract.Chips.IChip CreateChip() => new Idle();
+            }
+            public sealed class Idle : Electronic.Contract.Chips.IChip
+            {
+                public void Declare(Electronic.Contract.Chips.IPinDeclarations pins) { }
+                public void Wake(in Electronic.Contract.Chips.Pins pins) { }
+            }
+            """);
+        _mods.Write("alpha", "parts/x.json", Chip.Replace("\"price\": 1,", "\"price\": 1, \"class\": \"Test.Mod+Chipped\",", StringComparison.Ordinal));
+        Part("bravo", """{ "power": null }""");
+
+        var reason = _mods.Load(new HostRegistration()).Refusal("bravo", "refused-value").Reason;
+
+        Assert.Equal(("power", "parts.no-power"), (reason.Arg("field"), reason.Arg("reason")));
+    }
+
     [Theory]
     [InlineData("""{ "pins": [ { "name": "", "kind": "input" }, "2", "3", "4" ] }""", "pins.0.name", "empty-name")]
     [InlineData("""{ "pins": [ { "name": "1", "kind": "clock" }, "2", "3", "4" ] }""", "pins.0.kind", "bad-pin-kind")]

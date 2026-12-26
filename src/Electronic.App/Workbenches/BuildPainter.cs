@@ -15,7 +15,7 @@ internal sealed class DrawnPart(DrawingFailed failed)
     public bool Draw(IPainter workbench, PartData data, string grade, PaintPoint origin, IReadOnlyList<PaintPoint> pins,
         IReadOnlyList<int>? controls = null)
     {
-        var painter = new PartPainter(workbench, origin, pins, grade, controls ?? new int[data.Controls.Count]);
+        var painter = new PartPainter(workbench, data, origin, pins, grade, controls);
         var drawsItself = data.Part is not null && !_failed.Contains(data.Id);
         PackagePainter.Draw(painter, data, marked: !drawsItself);
         if (!drawsItself)

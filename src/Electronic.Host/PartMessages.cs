@@ -28,6 +28,8 @@ internal static class PartMessages
     public static Message DuplicateHole(string hole) => Refused("duplicate-hole", MessageArgument.Raw("hole", hole));
 
     public static Message BadPinKind() => Refused("bad-pin-kind");
+    public static Message NoPower() => Refused("no-power");
+
     public static Message NoPowerPins() => Refused("no-power-pins");
     public static Message BadRange() => Refused("bad-range");
     public static Message NotPositive() => Refused("not-positive");

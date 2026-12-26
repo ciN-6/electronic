@@ -17,6 +17,9 @@ public interface IPainter
     /// <summary>Where each control of the part is set, in the order of its data.</summary>
     IReadOnlyList<int> Controls { get; }
 
+    /// <summary>How many positions of each control the grade of the part opens, in the order of its data.</summary>
+    IReadOnlyList<int> OpenPositions { get; }
+
     /// <summary>
     /// What each one-way element of the part shows, in the order of its data; empty while the power is off, and always in
     /// <see cref="IPart.Draw"/>.

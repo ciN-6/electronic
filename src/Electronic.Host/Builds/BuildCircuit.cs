@@ -54,7 +54,8 @@ internal static class BuildCircuit
             {
                 Controls = part.Controls,
                 BurntElements = part.BurntElements,
-                IsBurnt = part.IsBurnt,
+                BurntSupplies = part.BurntSupplies,
+                IsChipBurnt = part.IsChipBurnt,
             });
         }
 

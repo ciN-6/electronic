@@ -12,7 +12,7 @@ public sealed class W65C02SOnEngineTests
     [Fact]
     public void Without_ground_the_CPU_is_not_powered()
     {
-        var bench = new Workbench();
+        var bench = new TestCircuit();
         var (vcc, gnd, address) = (bench.Net(), bench.Net(), bench.Net());
         bench.Supply(vcc, gnd);
         var cpu = bench.Add("w65c02s", new W65C02S(), (8, vcc), (9, address));
@@ -30,7 +30,7 @@ public sealed class W65C02SOnEngineTests
     [Fact]
     public void With_EA_on_the_data_bus_the_CPU_resets_and_fetches_NOP_after_NOP_from_EAEA()
     {
-        var bench = new Workbench();
+        var bench = new TestCircuit();
         var (vcc, gnd, clk, resb, sync) = (bench.Net(), bench.Net(), bench.Net(), bench.Net(), bench.Net());
         var address = bench.Nets(16);
         var data = bench.Nets(8);

@@ -129,7 +129,10 @@ internal sealed class WorkbenchLayout
 
     public LaidHole? HoleExactlyAt(PaintPoint point) => _holesAt.GetValueOrDefault(Key(point));
 
-    /// <summary>The control under the pointer, on the part on top where two meet.</summary>
+    /// <summary>
+    /// The control under the pointer: none under another part, which is then what the pointer is on, but one under a wire
+    /// still works, or a wire across a button would take it out of use.
+    /// </summary>
     public LaidControl? ControlAt(PaintPoint point)
     {
         for (var i = Parts.Count - 1; i >= 0; i--)
@@ -144,6 +147,9 @@ internal sealed class WorkbenchLayout
                         part.Data.OpenPositions(rank, part.Part.Grade));
                 }
             }
+
+            if (part.Bounds.Contains(point))
+                return null;
         }
 
         return null;

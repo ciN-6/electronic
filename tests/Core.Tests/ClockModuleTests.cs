@@ -33,8 +33,8 @@ public sealed class ClockModuleTests
     [Fact]
     public void The_slow_grade_opens_the_selector_up_to_10_Hz_and_the_fast_one_all_of_it()
     {
-        Assert.Equal(ClockModule.SlowPositions, Data.OpenPositions(0, ClockModule.SlowGrade));
-        Assert.Equal(10, ClockModuleChip.Frequencies[ClockModule.SlowPositions - 1]);
+        Assert.Equal(4, Data.OpenPositions(0, "slow"));
+        Assert.Equal(10, ClockModuleChip.Frequencies[4 - 1]);
         Assert.Equal(9, Data.OpenPositions(0, "fast"));
     }
 
@@ -139,7 +139,7 @@ public sealed class ClockModuleTests
     [Fact]
     public void Without_power_CLK_floats()
     {
-        var bench = new Workbench();
+        var bench = new TestCircuit();
         var (vcc, gnd, clk, unfed) = (bench.Net(), bench.Net(), bench.Net(), bench.Net());
         bench.Supply(vcc, gnd);
         var fed = bench.Add("clock-module", new ClockModuleChip(), (1, gnd), (2, vcc), (3, clk));
@@ -156,8 +156,8 @@ public sealed class ClockModuleTests
     [Fact]
     public void It_draws_its_controls_as_the_build_holds_them_and_the_frequency_it_runs_at()
     {
-        var stepping = Drawn(ClockModule.SlowGrade, 8, 1, 1);
-        var running = Drawn(ClockModule.SlowGrade, 0, 0, 0);
+        var stepping = Drawn("slow", 8, 1, 1);
+        var running = Drawn("slow", 0, 0, 0);
         var fast = Drawn("fast", 8, 0, 0);
 
         // Past what its grade opens, the knob stands at the last position open.
@@ -170,7 +170,11 @@ public sealed class ClockModuleTests
 
     private static List<PaintCall> Drawn(string grade, params int[] controls)
     {
-        var painter = new RecordingPainter { Grade = grade, Controls = controls };
+        var painter = new RecordingPainter
+        {
+            Controls = controls,
+            OpenPositions = [.. controls.Select((_, control) => Data.OpenPositions(control, grade))],
+        };
         new ClockModule().Draw(painter);
         return painter.Calls;
     }

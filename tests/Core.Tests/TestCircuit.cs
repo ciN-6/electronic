@@ -5,7 +5,7 @@ using Electronic.Simulation;
 namespace Core.Tests;
 
 /// <summary>A small circuit for the engine, made of parts of <c>core</c> wired pin by pin.</summary>
-internal sealed class Workbench
+internal sealed class TestCircuit
 {
     private readonly List<CircuitPart> _parts = [];
     private int _nets;

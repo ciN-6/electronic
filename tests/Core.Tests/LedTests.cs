@@ -55,7 +55,7 @@ public sealed class LedTests
     [Fact]
     public void Under_1_mA_it_is_dark()
     {
-        var bench = new Workbench();
+        var bench = new TestCircuit();
         var (vcc, gnd, anode) = (bench.Net(), bench.Net(), bench.Net());
         bench.Supply(vcc, gnd);
         var weak = new PartData("weak", new TwoLeadPackage(), ["1", "2"], [new("standard", 1)],
@@ -72,7 +72,7 @@ public sealed class LedTests
     [Fact]
     public void The_wrong_way_round_it_is_dark()
     {
-        var bench = new Workbench();
+        var bench = new TestCircuit();
         var (vcc, gnd) = (bench.Net(), bench.Net());
         bench.Supply(vcc, gnd);
         var led = bench.Add("led", null, (Anode, gnd), (Cathode, vcc));
@@ -84,7 +84,7 @@ public sealed class LedTests
     [Fact]
     public void With_a_floating_cathode_no_current_goes_through_it_and_it_stays_dark()
     {
-        var bench = new Workbench();
+        var bench = new TestCircuit();
         var (vcc, gnd, cathode) = (bench.Net(), bench.Net(), bench.Net());
         bench.Supply(vcc, gnd);
         var led = bench.Add("led", null, (Anode, vcc), (Cathode, cathode));
@@ -138,7 +138,7 @@ public sealed class LedTests
     /// <summary>A resistor and the LED in series across the supply.</summary>
     private static (SimulationEngine Engine, int Led, int Resistor) Between(string resistor, bool onAnode)
     {
-        var bench = new Workbench();
+        var bench = new TestCircuit();
         var (vcc, gnd, middle) = (bench.Net(), bench.Net(), bench.Net());
         bench.Supply(vcc, gnd);
         var (anode, cathode) = onAnode ? (middle, gnd) : (vcc, middle);
