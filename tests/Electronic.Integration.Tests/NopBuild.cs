@@ -28,6 +28,9 @@ internal static class NopBuild
     /// <summary>The clock module at the grade that reaches 500 Hz.</summary>
     public static readonly PartCopy ClockModule = new("clock-module", "fast");
 
+    /// <summary>The clock module at the grade the trial tech sells, which its explanation describes.</summary>
+    public static readonly PartCopy SlowClock = new("clock-module", "slow");
+
     /// <summary>The parts in the order they are placed, the breadboard first: a part has its rank, from 1, for id.</summary>
     /// <param name="clock">What gives the clock: any module with the pins of the clock module, GND, +5V and CLK.</param>
     /// <param name="bareA0">Whether a wire takes the place of the resistor of the LED on A0.</param>
