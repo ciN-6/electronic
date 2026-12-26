@@ -145,7 +145,7 @@ internal sealed class Navigator : IDisposable
 
         var build = opened.Playthrough.Build;
         if (build.HasGhosts)
-            view.Notify(new("app.ghosts", MessageArgument.List("mods", [.. opened.GhostMods.Select(mod => mod.Name)])));
+            view.NotifyGhosts(new("app.ghosts", MessageArgument.List("mods", [.. opened.GhostMods.Select(mod => mod.Name)])));
 
         if (opened.File.FromBackup)
         {

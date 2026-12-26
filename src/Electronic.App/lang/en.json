@@ -23,6 +23,7 @@
   "menu.name": "Name",
   "menu.game-name": "Game {number}",
   "menu.game-mode": "Game mode",
+  "menu.no-game-mode": "No game mode",
   "menu.rename": "Rename",
   "menu.no-saved-game": "No saved game yet. Choose New game to start one.",
   "menu.no-mod": "No mod is installed. Add one to your mods folder, then start the program again.",
@@ -165,9 +166,9 @@
   "saves.mode-not-made": "The game mode of the mod {mod} failed with {type}: {message} Report it to its author.",
   "saves.state-too-new": "What it keeps in this game was written by its version {version}, and {installed} is installed. Update the mod.",
   "saves.state-unread": "It could not read what it keeps in this game: {type}: {message} Report it to its author.",
-  "logic.state-failed": "The playthrough is over: the mod {mod} failed to save with {type}: {message} The last save is kept. Report it to its author.",
-  "logic.failed": "The playthrough is over: the logic stopped on {type}: {message} Nothing more can change.",
-  "logic.mode-failed": "The playthrough is over: the game mode of the mod {mod} failed with {type}: {message} Nothing more can change. Report it to its author.",
+  "logic.state-failed": "The game is closed: the mod {mod} failed to save with {type}: {message} The last save is kept. Report it to its author.",
+  "logic.failed": "The game is closed: the logic stopped on {type}: {message} The last save is kept.",
+  "logic.mode-failed": "The game is closed: the game mode of the mod {mod} failed with {type}: {message} The last save is kept. Report it to its author.",
   "logic.part-failed": "The power is cut: {part}, of the mod {mod}, failed with {type}: {message} Report it to its author.",
   "logic.part-failed-unknown": "The power is cut: {part} failed with {type}: {message}"
 }

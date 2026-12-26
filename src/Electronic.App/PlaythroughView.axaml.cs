@@ -24,6 +24,9 @@ internal sealed partial class PlaythroughView : UserControl, IScreen
     private readonly List<(string Text, long At)> _notices = [];
     private bool _powered;
 
+    // The one about the ghosts, which stays as long as one does; null when there is none.
+    private string? _ghostNotice;
+
     /// <param name="menu">Called when the player asks for the main menu.</param>
     /// <param name="heard">
     /// Told what ends the playthrough, or keeps it from being saved: <see cref="PlaythroughLeft"/>,
@@ -116,6 +119,11 @@ internal sealed partial class PlaythroughView : UserControl, IScreen
             PartsPanel.IsVisible = !snapshot.Available.HasLimit;
             PowerSwitch.IsChecked = _powered = snapshot.Run is not null;
             Workbench.Show(snapshot.Build, snapshot.Run);
+            if (_ghostNotice is not null && !snapshot.Build.HasGhosts)
+            {
+                _ghostNotice = null;
+                ShowNotices();
+            }
         }
 
         Workbench.Animate();
@@ -146,11 +154,21 @@ internal sealed partial class PlaythroughView : UserControl, IScreen
         ShowNotices();
     }
 
+    /// <summary>Says why parts are ghosts, until the last of them is removed.</summary>
+    public void NotifyGhosts(Message notice)
+    {
+        _ghostNotice = _formatter.Format(notice);
+        ShowNotices();
+    }
+
     /// <summary>One line for each, the last one below, so that none hides another.</summary>
     private void ShowNotices()
     {
-        NoticeText.Text = string.Join('\n', _notices.Select(notice => notice.Text));
-        Notice.IsVisible = _notices.Count > 0;
+        IEnumerable<string> lines = _notices.Select(notice => notice.Text);
+        if (_ghostNotice is not null)
+            lines = lines.Prepend(_ghostNotice);
+        NoticeText.Text = string.Join('\n', lines);
+        Notice.IsVisible = NoticeText.Text.Length > 0;
     }
 
     private void SwitchPower()

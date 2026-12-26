@@ -240,6 +240,19 @@ public sealed class MainMenuViewTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void A_playthrough_with_no_mode_says_so_when_the_installed_mods_bring_several()
+    {
+        _folders.Shipped("base", "Base", modes: [("sandbox", "Sandbox")]);
+        _folders.Player("trial", "Trial", modes: [("career", "Career")]);
+        var id = _folders.Save("One");
+        var menu = Open();
+
+        menu.Click("saved-games");
+
+        Assert.Contains("No game mode", menu.TextOf("save-" + id));
+    }
+
+    [AvaloniaFact]
     public void A_game_that_cannot_open_is_shown_disabled_with_its_reason()
     {
         _folders.Write("data/saves/playthrough-1.json", "not a save");

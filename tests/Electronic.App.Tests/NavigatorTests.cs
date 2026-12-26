@@ -88,6 +88,27 @@ public sealed class NavigatorTests : IDisposable
         Assert.False(PowerOn(again));
     }
 
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Closing_while_minimised_saves_and_closes_or_shows_the_question(bool refused)
+    {
+        using var run = Start();
+        run.NewGame();
+        if (refused)
+            BreakDisk(First);
+        run.Window.WindowState = WindowState.Minimized;
+
+        run.Close();
+
+        Assert.Equal(!refused, run.Closed);
+        if (!refused)
+            return;
+
+        Assert.Equal(WindowState.Normal, run.Window.WindowState);
+        Assert.Contains("could not be saved", run.Message);
+    }
+
     [AvaloniaFact]
     public void Open_at_start_goes_straight_into_the_playthrough()
     {
@@ -186,6 +207,9 @@ public sealed class NavigatorTests : IDisposable
             var ghosts = without.Ui.Build.Parts.Where(part => part.Ghost is not null).Select(part => part.PartId);
             Assert.Equal(["breadboard", "led", "led"], ghosts);
             Assert.Contains("Cheap parts", without.Notice);
+            // It stays as long as a ghost does.
+            without.Advance(MainWindow.NoticeTime);
+            Assert.Contains("Cheap parts", without.Notice);
             CaptureTests.Capture(without.Window, "ghost-board.png");
             without.Press("PowerSwitch");
             Assert.False(PowerOn(without));
@@ -248,6 +272,7 @@ public sealed class NavigatorTests : IDisposable
         }
 
         Assert.Empty(without.Ui.Build.Parts);
+        Assert.Equal("", without.Notice);
         without.Press("PowerSwitch");
         Assert.True(PowerOn(without));
     }
@@ -429,6 +454,8 @@ public sealed class NavigatorTests : IDisposable
         Assert.True(run.InMenu);
         Assert.Contains("mod rules failed", run.Message);
         Assert.Contains("lost count", run.Message);
+        Assert.Contains("The game is closed", run.Message);
+        Assert.Contains("last save is kept", run.Message);
         Assert.True(run.Logics[0].Disposed);
         Assert.True(CanOpen(First));
         Assert.Equal(file, _player.File(First));

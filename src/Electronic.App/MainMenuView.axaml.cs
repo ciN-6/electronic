@@ -274,9 +274,9 @@ internal sealed partial class MainMenuView : UserControl, IScreen
             }
 
             var columns = new Grid { ColumnDefinitions = new("*,Auto,Auto"), ColumnSpacing = 24 };
-            var mode = modes.Count > 1 && game.Mode is { } saved
-                ? modes.FirstOrDefault(each => each.Id == saved.Id)?.Name ?? saved.Id
-                : "";
+            var mode = modes.Count <= 1 ? ""
+                : game.Mode is not { } saved ? Say("menu.no-game-mode")
+                : modes.FirstOrDefault(each => each.Id == saved.Id)?.Name ?? saved.Id;
             var date = game.SavedAt!.Value.ToLocalTime().ToString(DateFormat, CultureInfo.InvariantCulture);
             var name = Text(game.Name!);
             name.TextTrimming = TextTrimming.CharacterEllipsis;
