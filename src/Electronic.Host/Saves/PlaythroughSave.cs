@@ -64,6 +64,8 @@ public sealed record SavedPart(int Id, int Model, WorkbenchPoint Position, IRead
 public sealed record SavedBurnt(IReadOnlyList<string> Elements, IReadOnlyList<string> Supplies, bool Chip)
 {
     public static SavedBurnt Nothing { get; } = new([], [], false);
+
+    public bool Any => Chip || Elements.Count > 0 || Supplies.Count > 0;
 }
 
 public sealed record SavedWire(int Id, int Model, PlugPoint From, PlugPoint To);

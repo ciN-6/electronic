@@ -32,11 +32,18 @@ public sealed record PlacedPart(
 
     public bool IsChipBurnt { get; init; }
 
+    /// <summary>Set for a ghost part, whose controls and burnt ids are all in there.</summary>
+    public Ghost? Ghost { get; init; }
+
     /// <summary>Whether anything of it burnt out: the whole part then counts as burnt out.</summary>
-    public bool IsBurntOut => IsChipBurnt || BurntElements.Count > 0 || BurntSupplies.Count > 0;
+    public bool IsBurntOut => IsChipBurnt || BurntElements.Count > 0 || BurntSupplies.Count > 0 || Ghost?.Burnt.Any == true;
 }
 
-public sealed record PlacedWire(int Id, string PartId, string Grade, PlugPoint From, PlugPoint To);
+public sealed record PlacedWire(int Id, string PartId, string Grade, PlugPoint From, PlugPoint To)
+{
+    /// <summary>Set for a ghost wire.</summary>
+    public Ghost? Ghost { get; init; }
+}
 
 /// <summary>A build at one moment. It never changes: a change makes another, with a higher version.</summary>
 public sealed record BuildState(long Version, IReadOnlyList<PlacedPart> Parts, IReadOnlyList<PlacedWire> Wires);
