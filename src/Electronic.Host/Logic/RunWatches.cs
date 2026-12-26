@@ -1,4 +1,7 @@
+using System.Diagnostics;
+using System.Runtime.Loader;
 using Electronic.Contract;
+using Electronic.Host.Mods;
 using Electronic.Simulation;
 
 namespace Electronic.Host.Logic;
@@ -87,12 +90,14 @@ internal sealed class RunWatches
     /// Calls <see cref="IRunObserver.Raised"/> of those that asked for it. It allocates nothing when none did: this is the
     /// simulation loop.
     /// </summary>
-    /// <returns>The first that threw; the others are still heard.</returns>
-    public ObserverFailure? Deliver()
+    /// <param name="failure">The first that threw; the others are still heard.</param>
+    /// <returns>Whether any was called.</returns>
+    public bool Deliver(out ObserverFailure? failure)
     {
         _watches.RemoveAll(static watch => watch.IsDropped);
 
-        ObserverFailure? failure = null;
+        failure = null;
+        var heard = false;
         // Those asked for during this pass are heard at the next one.
         for (int i = 0, count = _watches.Count; i < count; i++)
         {
@@ -100,6 +105,7 @@ internal sealed class RunWatches
             if (!watch.TakeRaised())
                 continue;
 
+            heard = true;
             _timing = WatchTiming.AtOnce;
             try
             {
@@ -107,7 +113,7 @@ internal sealed class RunWatches
             }
             catch (Exception error)
             {
-                failure ??= new(watch.Mod, error);
+                failure ??= Failure(watch.Mod, error);
             }
             finally
             {
@@ -115,11 +121,40 @@ internal sealed class RunWatches
             }
         }
 
-        return failure;
+        return heard;
     }
 
     /// <summary>The observer the engine says threw.</summary>
-    public static ObserverFailure Blame(ObserverFault fault) => new(((Watch)fault.Watch.Observer).Mod, fault.Exception);
+    public static ObserverFailure Blame(ObserverFault fault) => Failure(((Watch)fault.Watch.Observer).Mod, fault.Exception);
+
+    /// <summary>
+    /// Blames the innermost mod of the stack trace when there is one other than the one that asked for the watch, such as
+    /// the mod of a judge that another runs; else the one that asked.
+    /// </summary>
+    private static ObserverFailure Failure(string asker, Exception error)
+    {
+        // What an exception wraps was thrown further in.
+        var chain = new Stack<Exception>();
+        for (Exception? each = error; each is not null; each = each.InnerException)
+            chain.Push(each);
+
+        // A trace lists its innermost frame first.
+        foreach (var each in chain)
+        {
+            foreach (var frame in new StackTrace(each).GetFrames())
+            {
+                if (frame.GetMethod()?.DeclaringType is { } type
+                    && AssemblyLoadContext.GetLoadContext(type.Assembly)?.Name is { } context
+                    && context.StartsWith(ModLoadContext.Prefix, StringComparison.Ordinal)
+                    && context[ModLoadContext.Prefix.Length..] is var mod && mod != asker)
+                {
+                    return new(mod, error);
+                }
+            }
+        }
+
+        return new(asker, error);
+    }
 
     public void DropAll()
     {

@@ -25,7 +25,7 @@ Wires are not in that lot. In the Shop panel, buy 25 [jumper wires](part:wire): 
 
 ## Handle the parts
 
-- **Take a part:** click it in the Inventory panel, then click where it goes. A preview shows which holes its pins will take. A right click or Escape puts it back.
+- **Take a part:** click it in the Inventory panel, then click where it goes. A preview shows which holes its pins will take. A right click or Escape puts it back. Hold Shift as you place it to keep another copy in hand.
 - **A resistor or an LED** has two legs: press on the hole of the first, drag to the hole of the second and let go.
 - **A wire:** nothing to take. Drag from a hole, or from a free pin of a module, to another.
 - **Take something off:** click it, then press Delete. Drag a part by its body to move it.
@@ -76,7 +76,7 @@ An input left unconnected floats: it reads 1 or 0 at random, and the processor m
 | [BE](pin:w65c02s/36) a14 | top + rail |
 | [SOB](pin:w65c02s/38) a12 | top + rail |
 
-Leave the other outputs of the processor unconnected. It drives them itself, and one wired to a rail would fight that rail.
+For now, leave its outputs unconnected. It drives them itself, and one wired to a rail would fight that rail.
 
 ## Add the clock
 
@@ -117,7 +117,7 @@ The push-button straddles the groove with its pin 1 in `f3`. Its two legs on the
 
 ## Give it something to read
 
-There is no memory, so the processor reads whatever is on its eight data lines, D0 to D7. Set them to `$EA`, the code of `NOP`: in binary `11101010`, from D7 down to D0. A 1 is a resistor to the **+** rail, a 0 a resistor to the **−** rail.
+There is no memory, so the processor reads whatever is on its eight data lines, D0 to D7. Set them to `$EA`, the code of `NOP` (the `$` marks a number written in hexadecimal): in binary `11101010`, from D7 down to D0. A 1 is a resistor to the **+** rail, a 0 a resistor to the **−** rail.
 
 A resistor only lends its level: if the processor drives the line itself, it wins, and nothing is harmed.
 
@@ -176,6 +176,7 @@ To follow it tick by tick, set the switch to **STEP**. The count stands still, a
 ## If it does not count
 
 - **No green light on the power module:** check its two wires to the rails.
+- **An LED has a burn mark:** it is dead. Remove it, buy another in the Shop panel, and check its 220 Ω resistor before switching on again.
 - **One LED never lights:** check that its flat side is on the right, away from the anode's hole, and follow its wires with Alt.
-- **The LEDs stay as they are:** check that the clock is in RUN, that CLK reaches PHI2, and that the five inputs and VDD are on a **+** rail.
+- **The LEDs stay as they are:** check that the clock is in RUN, that CLK reaches PHI2, that the five inputs and VDD are on a **+** rail, and that RESB is not held low: its resistor goes to a **+** rail, and the push-button sits with its pin 1 in `f3`.
 - **They flicker or count oddly:** an input or a data line is left floating. Point at each with Alt held.

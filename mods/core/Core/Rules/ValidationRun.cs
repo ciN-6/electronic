@@ -26,14 +26,16 @@ internal sealed class PendingCondition(string tech, SuccessCondition condition, 
         if (IsMet)
             return;
 
-        var meets = false;
+        // A value that is not a finite number meets nothing, and could not be saved.
+        var (meets, finite) = (false, true);
         for (var i = 0; i < _metrics.Length; i++)
         {
             _values[i] = _metrics[i].Measure(trial);
+            finite &= double.IsFinite(_values[i]);
             meets |= _metrics[i].Id == condition.Metric && _values[i] >= condition.Threshold;
         }
 
-        IsMet = meets;
+        IsMet = meets && finite;
     }
 }
 
@@ -45,7 +47,8 @@ internal sealed class PendingCondition(string tech, SuccessCondition condition, 
 /// <param name="raised">What the rules do when it has something to say.</param>
 internal sealed class ValidationRun(IValidation validation, Action raised) : IRunObserver, IJudgeContext
 {
-    private readonly IJudge _judge = validation.CreateJudge();
+    // Made as the watch begins: a validation that throws then is an observer that throws.
+    private IJudge? _judge;
     private readonly int _length = Math.Max(1, validation.TrialLength);
     private long _now, _start;
     private bool _changed;
@@ -63,6 +66,7 @@ internal sealed class ValidationRun(IValidation validation, Action raised) : IRu
     public void Begin(in ObservedParts parts)
     {
         _now = parts.Now;
+        _judge = validation.CreateJudge();
         _judge.Begin(parts, this);
         Raise(parts);
     }
@@ -70,7 +74,7 @@ internal sealed class ValidationRun(IValidation validation, Action raised) : IRu
     public void Observe(in ObservedParts parts)
     {
         _now = parts.Now;
-        _judge.Observe(parts, this);
+        _judge!.Observe(parts, this);
         Raise(parts);
     }
 

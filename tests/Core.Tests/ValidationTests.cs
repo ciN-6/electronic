@@ -54,10 +54,14 @@ public sealed class ValidationTests
         var (_, context, watch) = Running();
         var published = context.Published;
 
+        var before = context.State;
         Count(watch, 1, 2, 3, 4);
         watch.Deliver();
 
         Assert.Equal(published + 1, context.Published);
+        // Only the trials moved: the rest is not worked out again.
+        Assert.Same(before.Offers, context.State.Offers);
+        Assert.Same(before.PartsToPlace, context.State.PartsToPlace);
         Assert.Equal((3, true), (context.State.Trials[0].WorkUnits, context.State.Trials[0].IsOpen));
         watch.Show(4);
         watch.Deliver();
@@ -255,6 +259,55 @@ public sealed class ValidationTests
         }
     }
 
+    [Fact]
+    public void A_judge_is_made_as_its_watch_begins_so_that_a_throw_is_that_of_the_observer()
+    {
+        var (career, context) = New(validation: new Fake(() => throw new InvalidOperationException("no judge")));
+        Build(career, context, "led", "led", "led");
+
+        career.PowerChanged(true);
+
+        Assert.Throws<InvalidOperationException>(Assert.Single(context.Watches).Begin);
+    }
+
+    [Theory]
+    [InlineData(double.PositiveInfinity)]
+    [InlineData(double.NegativeInfinity)]
+    [InlineData(double.NaN)]
+    public void A_metric_that_is_not_finite_meets_nothing_and_is_never_saved(double value)
+    {
+        // The other metric is fine, and would be recorded with it.
+        var validation = new Fake(
+            () => new NopValidation().CreateJudge(), Metric.WorkUnitsPerSecond, new("odd", _ => value));
+        var tech = new TechData("start", successConditions: [new("count", "work-units-per-second", 0)]);
+        var (career, context) = New(tech, validation);
+        Build(career, context, "led", "led", "led");
+        career.PowerChanged(true);
+        var watch = Assert.Single(context.Watches);
+        watch.Begin();
+
+        Count(watch, [.. Enumerable.Range(1, 18)]);
+        watch.Deliver();
+
+        Assert.Empty(context.State.SucceededTechs);
+        Assert.Empty(context.State.Records);
+        career.Write();
+    }
+
+    /// <summary>The count's validation with a judge and metrics of the test's.</summary>
+    private sealed class Fake(Func<IJudge> judge, params Metric[] metrics) : IValidation
+    {
+        public string InterfacePart => "led";
+
+        public bool WatchesEveryCopy => true;
+
+        public int TrialLength => 16;
+
+        public IReadOnlyList<Metric> Metrics => metrics;
+
+        public IJudge CreateJudge() => judge();
+    }
+
     private static void Count(CareerContext.Watched watch, params int[] steps)
     {
         foreach (var step in steps)
@@ -280,10 +333,11 @@ public sealed class ValidationTests
         return (career, context, watch);
     }
 
-    private (Career, CareerContext) New(TechData? tech = null)
+    private (Career, CareerContext) New(TechData? tech = null, IValidation? validation = null)
     {
         var career = new Career();
-        var context = new CareerContext([Led, Chip, Lever, Unsold], [tech ?? Start, Next], career, _validations);
+        var context = new CareerContext([Led, Chip, Lever, Unsold], [tech ?? Start, Next], career,
+            validation is null ? _validations : new Dictionary<string, IValidation> { ["count"] = validation });
         career.Begin(context);
         return (career, context);
     }

@@ -166,9 +166,6 @@ public sealed class SimulationEngine
         return watch;
     }
 
-    /// <summary>Drops every watch, as when the power goes off.</summary>
-    public void DropWatches() => _watches.DropAll();
-
     /// <summary>A net as the host sees it.</summary>
     public NetReading Read(int net)
     {

@@ -96,11 +96,15 @@ internal sealed class Workbench
         return new CommandDone(command.Number, change.PlacedId);
     }
 
-    public void PowerChanged(bool on) => Ask(() => _hub.Watches.During(on ? WatchTiming.OnceLoaded : WatchTiming.Refused, () =>
+    public void PowerChanged(bool on)
     {
-        _mode.PowerChanged(on);
-        return true;
-    }));
+        Ask(() => _hub.Watches.During(on ? WatchTiming.OnceLoaded : WatchTiming.Refused, () =>
+        {
+            _mode.PowerChanged(on);
+            return true;
+        }));
+        AskAvailable();
+    }
 
     /// <summary>Keeps that something of a part burnt out. No mode is told.</summary>
     /// <param name="rank">Of the one-way element or the supply.</param>

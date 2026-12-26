@@ -13,10 +13,9 @@
   "mode.career": "Career",
   "core.panel.inventory": "Inventory",
   "core.panel.shop": "Shop",
-  "core.panel.instruction": "Instructions",
+  "core.panel.instruction": "Instruction",
   "core.tech.new": "new",
   "core.tech.succeeded": "Succeeded",
-  "core.tech.trial": "Trial",
   "core.tech.record": "Record",
   "core.tech.work-units": "{done} / {length}",
   "core.tech.parts-to-place": "Parts to place",
@@ -54,6 +53,7 @@
   "techs.wire-to-place": "{part} is a wire: the parts to place leave wires out.",
   "techs.unknown-tech": "There is no tech {tech}.",
   "techs.unknown-validation": "There is no validation {validation}.",
+  "techs.unknown-interface-part": "The validation {validation} reads the part {part}, and there is none.",
   "techs.unknown-metric": "The validation {validation} has no metric {metric}.",
   "techs.circle": "These techs wait for each other in a circle: {techs}."
 }

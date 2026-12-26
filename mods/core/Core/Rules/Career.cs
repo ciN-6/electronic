@@ -140,9 +140,18 @@ public sealed class Career : IGameMode, ISavedState
         }
 
         if (met)
+        {
             Progress(announce: true);
-        else if (!_validating.Pending.Select(_validating.State).SequenceEqual(_state!.Trials))
-            Publish();
+            return;
+        }
+
+        TrialState[] trials = [.. _validating.Pending.Select(_validating.State)];
+        if (trials.SequenceEqual(_state!.Trials))
+            return;
+
+        // Only the trials moved: the rest of what is published stands.
+        _state = _state with { Trials = trials };
+        _context.Publish(_state);
     }
 
     private void Announce(string key, TechData tech) =>
