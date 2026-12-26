@@ -2,6 +2,7 @@
   "app.title": "Electronic",
   "app.parts-list": "Parts",
   "app.power": "Power",
+  "app.main-menu": "Main menu",
   "app.part-at-grade": "{part} — {grade}",
   "app.drawing-failed": "The drawing of the part {part} failed, its package alone is drawn: {type}: {message}",
   "app.light-failed": "The light of the part {part} failed and is no longer drawn: {type}: {message}",

@@ -14,7 +14,7 @@ using Electronic.Host.Logic;
 namespace Electronic.App.Tests;
 
 /// <summary>
-/// The window over a stepped logic, driven with the mouse and the keyboard, with no display. Points of the workbench are
+/// The window showing a playthrough over a stepped logic, driven with the mouse and the keyboard, with no display. Points of the workbench are
 /// given in thousandths of an inch.
 /// </summary>
 /// <remarks>Brought over from Ui.cs in V1 (6502-builder, c25b817).</remarks>
@@ -52,7 +52,9 @@ internal sealed class Ui
         _clock = clock;
         _channels = logic;
         Formatter = formatter;
-        Window = new(logic, playthrough, Formatter, _clock, Log.Add);
+        Window = new(Formatter);
+        View = new(logic, playthrough, Formatter, _clock, Log.Add, () => MenuAsked++);
+        Window.ShowScreen(View);
         Window.Show();
         Frames(3);
     }
@@ -64,7 +66,12 @@ internal sealed class Ui
 
     public MainWindow Window { get; }
 
+    public PlaythroughView View { get; }
+
     public List<string> Log { get; } = [];
+
+    /// <summary>How many times the player asked for the main menu.</summary>
+    public int MenuAsked { get; private set; }
 
     public BuildState Build => Logic.Seen!.Build;
 
@@ -120,10 +127,10 @@ internal sealed class Ui
     /// </summary>
     public void Input(Action<MainWindow> input)
     {
-        Window.FrameLoop.Stop();
+        View.FrameLoop.Stop();
         input(Window);
         Dispatcher.UIThread.RunJobs();
-        Window.FrameLoop.Start();
+        View.FrameLoop.Start();
         Frame();
     }
 
