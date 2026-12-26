@@ -39,7 +39,7 @@ A groove runs along the middle of the board. On each side of it, the holes stand
 
 Along the top and the bottom run the **rails**, each joined from end to end: a **+** rail beside a red line, a **−** rail beside a blue one. The top rails and the bottom rails are not connected to each other.
 
-So to connect two things, put them in the same column, or run a wire from the column of one to the column of the other.
+So to connect two things, put them in the same column, or run a wire from the column of one to the column of the other. A hole takes one leg or one wire: when a column is full, carry on from another one joined to it by a wire.
 
 ## Seat the board and the processor
 
@@ -79,13 +79,13 @@ The processor starts wherever chance left it. [RESB](pin:w65c02s/40) resets it: 
 
 A [1 kΩ resistor](part:resistor-1k) from RESB to a **+** rail holds the pin at 1, weakly. A [push-button](part:push-button) between RESB and a **−** rail pulls it to 0 while you press it, and wins over the resistor.
 
-The push-button straddles the groove too. Its two legs on the left are joined inside it, and so are its two legs on the right. Pressing it joins the left to the right, so RESB goes to one side and the **−** rail to the other.
+The push-button straddles the groove too. Its two legs on the left are joined inside it, and so are its two legs on the right. Pressing it joins the left to the right, so RESB goes to one side and the **−** rail to the other. As its legs cross the groove, each of its two columns is connected from one side of the groove to the other: put nothing else there.
 
 ## Give it something to read
 
 There is no memory, so the processor reads whatever is on its eight data lines, [D7](pin:w65c02s/26), [D6](pin:w65c02s/27), [D5](pin:w65c02s/28), [D4](pin:w65c02s/29), [D3](pin:w65c02s/30), [D2](pin:w65c02s/31), [D1](pin:w65c02s/32) and [D0](pin:w65c02s/33). Set them to `$EA`, the code of `NOP` (the `$` marks a number written in hexadecimal).
 
-In binary, `$EA` is `11101010`, one digit for each line, from D7 on the left to D0 on the right. For a 1, put a [1 kΩ resistor](part:resistor-1k) from the line to a **+** rail; for a 0, from the line to a **−** rail.
+In binary, `$EA` is `11101010`, one digit for each line: the first is for D7, the last for D0. Mind the order: along the processor the legs run the other way, D0 on the left and D7 on the right, so go by their names. For a 1, put a [1 kΩ resistor](part:resistor-1k) from the line to a **+** rail; for a 0, from the line to a **−** rail.
 
 A resistor only lends its level: if the processor drives the line itself, it wins, and nothing is harmed.
 
@@ -93,7 +93,7 @@ A resistor only lends its level: if the processor drives the line itself, it win
 
 The LEDs show the three lowest address lines, [A0](pin:w65c02s/9), [A1](pin:w65c02s/10) and [A2](pin:w65c02s/11). Each line goes through an [LED](part:led-red), then a [220 Ω resistor](part:resistor-220), to a **−** rail.
 
-An LED lets current through one way only. Its first leg is the **anode**, [A](pin:led-red/1), which goes toward the address line. Its second is the **cathode**, [K](pin:led-red/2), on the flat side of the dome, which goes toward ground. So start each drag from the anode's hole, and give the two legs a column each.
+An LED lets current through one way only. Its first leg is the **anode**, [A](pin:led-red/1), which goes toward the address line. Its second is the **cathode**, [K](pin:led-red/2), on the flat side of the dome, which goes toward ground. So start each drag from the anode's hole, and give each leg a free column: the anode's takes only the wire from the address line, the cathode's only the resistor.
 
 Without its resistor, far more current flows than the LED can bear, and it burns out.
 
@@ -131,4 +131,4 @@ A real program moves forward in the same way. With a memory on the data lines, e
 - **An LED has a burn mark:** it is dead. Remove it, buy another in the Shop panel, and check its 220 Ω resistor before switching on again.
 - **One LED never lights:** check that its flat side is toward ground, and follow its wires with Alt.
 - **The LEDs stay as they are:** check that the clock is in RUN, that CLK reaches PHI2, that the five inputs and VDD are on a **+** rail, and that this rail is fed. Check too that RESB is not held low: its resistor goes to a **+** rail, and the push-button straddles the groove, with RESB on one side and the **−** rail on the other.
-- **They flicker or count oddly:** an input or a data line is left floating. Point at each with Alt held.
+- **They flicker or count oddly:** check the resistor of each data line against `11101010`, D7 first. If they are right, an input or a data line is left floating: point at each with Alt held.
