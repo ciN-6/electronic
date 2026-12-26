@@ -27,6 +27,13 @@ public sealed record PartBurntOut(int Id, Message Reason) : LogicEvent;
 /// <summary>A part failed, so the workbench switched off. The build is intact, and can be switched on again.</summary>
 public sealed record PowerCut(Message Reason) : LogicEvent;
 
+/// <summary>The playthrough is closed: nothing more is applied or saved.</summary>
+public sealed record PlaythroughLeft(long Number) : LogicEvent;
+
+/// <summary>The playthrough could not be written. It goes on.</summary>
+/// <param name="Number">Of the <see cref="Leave"/> it answers; null for a save of its own.</param>
+public sealed record SaveRefused(Message Reason, long? Number = null) : LogicEvent;
+
 /// <summary>The logic cannot go on.</summary>
 public sealed record LogicFailed(Message Reason) : LogicEvent;
 

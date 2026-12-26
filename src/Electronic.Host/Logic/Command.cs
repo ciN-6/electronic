@@ -23,3 +23,7 @@ public sealed record SetControl(long Number, int Id, int Control, int Value) : C
 
 /// <summary>Switches the workbench on or off.</summary>
 public sealed record SwitchPower(long Number, bool On) : Command(Number);
+
+/// <summary>Closes the playthrough: the power is cut, then it is saved.</summary>
+/// <param name="Save">False to leave the file as it is.</param>
+public sealed record Leave(long Number, bool Save = true) : Command(Number);
