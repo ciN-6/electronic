@@ -34,6 +34,13 @@ internal sealed class PlayerData : IDisposable
             Write($"cheap-parts/parts/{part}.json", """{ "price": 2 }""");
     }
 
+    /// <summary>A mod with one tech, which puts the faster grade of the clock module of <c>core</c> on sale.</summary>
+    public void FasterClock()
+    {
+        Mod("faster-clock", "Faster clock", """, "dependencies": { "core": "0.2.0" }""");
+        Write("faster-clock/techs/faster.json", """{ "unlockedParts": { "clock-module": { "grade": "fast" } } }""");
+    }
+
     /// <summary>A mod whose parts and their names go with it: a small display, a board and a wire.</summary>
     public void Display()
     {
