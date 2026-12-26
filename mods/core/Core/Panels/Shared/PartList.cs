@@ -2,7 +2,7 @@ using Avalonia.Controls;
 using Electronic.Contract;
 using Electronic.Contract.Panels;
 
-namespace Core.Panels;
+namespace Core.Panels.Shared;
 
 /// <summary>
 /// The lines of parts of a panel under a header that stays in sight: what the panel says at its top, its search field,

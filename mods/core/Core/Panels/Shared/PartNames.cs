@@ -1,7 +1,7 @@
 using Electronic.Contract;
 using Electronic.Contract.Panels;
 
-namespace Core.Panels;
+namespace Core.Panels.Shared;
 
 /// <summary>What a panel calls a copy, and where its grade stands among those of its part.</summary>
 internal sealed class PartNames(IPanelContext context)

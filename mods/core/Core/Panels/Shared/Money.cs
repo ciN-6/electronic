@@ -2,7 +2,7 @@ using System.Globalization;
 using Electronic.Contract;
 using Electronic.Contract.Panels;
 
-namespace Core.Panels;
+namespace Core.Panels.Shared;
 
 /// <summary>How the panels write an amount of money.</summary>
 internal static class Money

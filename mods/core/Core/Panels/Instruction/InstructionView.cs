@@ -4,10 +4,11 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Core.Contract;
+using Core.Panels.Shared;
 using Electronic.Contract;
 using Electronic.Contract.Panels;
 
-namespace Core.Panels;
+namespace Core.Panels.Instruction;
 
 /// <summary>
 /// The view of the Instruction panel. Under the choice of the tech, its trials, records and parts to place take at most
