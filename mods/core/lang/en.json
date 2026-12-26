@@ -13,10 +13,9 @@
   "mode.career": "Career",
   "core.panel.inventory": "Inventory",
   "core.panel.shop": "Shop",
-  "core.panel.instruction": "Instructions",
+  "core.panel.instruction": "Instruction",
   "core.tech.new": "new",
   "core.tech.succeeded": "Succeeded",
-  "core.tech.trial": "Trial",
   "core.tech.record": "Record",
   "core.tech.work-units": "{done} / {length}",
   "core.tech.parts-to-place": "Parts to place",
@@ -45,7 +44,7 @@
   "career.not-on-sale": "{part} is not for sale at this grade.",
   "career.quantity": "The quantity goes from 1 to {max}.",
   "career.money-not-positive": "{part}: a better grade of equipment is only bought out of a positive balance.",
-  "career.none-left": "No {part} left in the inventory.",
+  "career.none-left": "No {part} left in the Inventory.",
   "techs.negative-money": "A tech pays 0 or more.",
   "techs.bad-count": "A tech has at least one of each part placed.",
   "techs.bad-sale": "A part goes on sale at \"unlock\" or at \"completion\".",
@@ -54,6 +53,7 @@
   "techs.wire-to-place": "{part} is a wire: the parts to place leave wires out.",
   "techs.unknown-tech": "There is no tech {tech}.",
   "techs.unknown-validation": "There is no validation {validation}.",
+  "techs.unknown-interface-part": "The validation {validation} reads the part {part}, and there is none.",
   "techs.unknown-metric": "The validation {validation} has no metric {metric}.",
   "techs.circle": "These techs wait for each other in a circle: {techs}."
 }

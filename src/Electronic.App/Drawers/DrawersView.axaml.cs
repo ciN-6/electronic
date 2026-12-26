@@ -34,8 +34,14 @@ internal sealed partial class DrawersView : UserControl
         PaletteBrushes.AddControls(Resources);
         AddHandler(PointerCaptureLostEvent, (_, e) =>
         {
-            if (e.Source == this)
-                End();
+            if (e.Source != this)
+                return;
+
+            // A size being dragged stays as it is shown, so it is kept.
+            var resized = _grip is not null || _split is not null;
+            End();
+            if (resized)
+                Kept?.Invoke();
         });
     }
 

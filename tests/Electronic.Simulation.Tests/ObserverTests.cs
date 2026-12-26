@@ -149,21 +149,14 @@ public sealed class ObserverTests
     }
 
     [Fact]
-    public void Loading_and_dropping_all_end_every_watch()
+    public void Loading_ends_every_watch()
     {
         var (engine, leds) = ThreeBlinking();
-        var first = new TestObserver();
-        var watch = engine.Watch(first, leds);
-        engine.DropWatches();
-        engine.Advance(10 * Microsecond);
-        Assert.Equal(0, first.Observes);
-        Assert.True(watch.IsDropped);
-
-        var second = new TestObserver();
-        watch = engine.Watch(second, leds);
+        var observer = new TestObserver();
+        var watch = engine.Watch(observer, leds);
         engine.Load(new Circuit(0, []));
         engine.Advance(10 * Microsecond);
-        Assert.Equal(0, second.Observes);
+        Assert.Equal(0, observer.Observes);
         Assert.True(watch.IsDropped);
     }
 

@@ -65,8 +65,11 @@ public sealed class NopBuildAllocationTests
             var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
             // The judge did see the count, and the rules heard of it.
             Assert.True(career.Observed > observed && career.Raised > raised);
-            // Publishing the trial, between two slices, is what allocates.
-            return allocated - (career.AllocatedWhenHeard - heard);
+            // Publishing the trial, between two slices, is what allocates, and no more than that: well under 1 KiB each
+            // time, where working the whole state out again takes over 10 KiB.
+            var published = career.AllocatedWhenHeard - heard;
+            Assert.InRange(published, 0, (career.Raised - raised) * 1024L);
+            return allocated - published;
         }
     }
 }

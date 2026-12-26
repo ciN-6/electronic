@@ -29,7 +29,19 @@ public sealed class RunWatchTests
 
         public List<string> Calls { get; } = [];
 
-        public AvailableParts Available => AvailableParts.NoLimit;
+        public AvailableParts Left { get; set; } = AvailableParts.NoLimit;
+
+        /// <summary>How often the host asked what is left.</summary>
+        public int Asked { get; private set; }
+
+        public AvailableParts Available
+        {
+            get
+            {
+                Asked++;
+                return Left;
+            }
+        }
 
         public void Begin(IPlaythroughContext context)
         {
@@ -440,6 +452,93 @@ public sealed class RunWatchTests
         driver.RunSlice();
 
         Assert.Equal("rules", Assert.Single(driver.Events().OfType<PowerCut>()).Reason.Arg("mod"));
+    }
+
+    private static AvailableParts OneLamp => AvailableParts.Counted(
+        new Dictionary<PartCopy, int> { [TestParts.Copy("lamp")] = 1 });
+
+    [Fact]
+    public void What_is_left_is_asked_again_after_a_Raised()
+    {
+        var (bench, mode) = Lit();
+        var left = OneLamp;
+        var observer = new Observer { OnBegin = Raise, OnRaised = () => mode.Left = left };
+        mode.PoweredOn = () => mode.Context.Watch(observer, [Lamp]);
+
+        bench.Driver.Switch(true);
+
+        Assert.Same(left, bench.Driver.Slice().Available);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void What_is_left_is_asked_again_once_the_mode_is_told_of_the_power(bool on)
+    {
+        var (bench, mode) = Lit();
+        var left = OneLamp;
+        if (on)
+        {
+            mode.PoweredOn = () => mode.Left = left;
+        }
+        else
+        {
+            mode.PoweredOff = () => mode.Left = left;
+            bench.Driver.Switch(true);
+        }
+
+        bench.Driver.Switch(on);
+
+        Assert.Same(left, bench.Driver.Slice().Available);
+    }
+
+    [Fact]
+    public void What_is_left_is_not_asked_for_in_a_slice_that_raised_nothing()
+    {
+        var (bench, mode) = Lit("weak-lamp");
+        var observer = new Observer();
+        mode.PoweredOn = () => mode.Context.Watch(observer, [Lamp]);
+        bench.Driver.Switch(true);
+        bench.Driver.Slice();
+        var asked = mode.Asked;
+
+        bench.Driver.Wait(LongEnoughToBurn);
+
+        Assert.True(observer.Observes > 0);
+        Assert.Equal(asked, mode.Asked);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_throw_in_the_code_of_another_mod_than_the_one_that_watches_names_that_mod(bool wrapped)
+    {
+        using var mods = new TestMods();
+        var path = mods.Compile("judge", "Judge", """
+            namespace Judge
+            {
+                public static class Thrower
+                {
+                    public static void Throw() => throw new InvalidOperationException("boom");
+                    public static void Wrap()
+                    {
+                        try { Throw(); }
+                        catch (Exception error) { throw new ArgumentException("wrapped", error); }
+                    }
+                }
+            }
+            """);
+        var thrower = new System.Runtime.Loader.AssemblyLoadContext("mod:judge").LoadFromAssemblyPath(path)
+            .GetType("Judge.Thrower")!.GetMethod(wrapped ? "Wrap" : "Throw")!.CreateDelegate<Action>();
+        var mode = new Watcher();
+        var driver = new LogicDriver(new Playthrough(new PoweredBuild().Playthrough.Parts, mode, modeMod: "rules"));
+        driver.Send(n => new PlacePart(n, TestParts.Copy("lamp"), new(0, 0), []));
+        mode.PoweredOn = () => mode.Context.Watch(new Observer { OnBegin = (in ObservedParts _) => thrower() }, [1]);
+
+        driver.Switch(true);
+        driver.RunSlice();
+
+        Assert.Equal("judge", Assert.Single(driver.Events().OfType<PowerCut>()).Reason.Arg("mod"));
     }
 
     [Fact]

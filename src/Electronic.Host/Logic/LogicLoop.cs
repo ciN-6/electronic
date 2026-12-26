@@ -357,7 +357,10 @@ public sealed class LogicLoop : ILogicChannels
             _events.Enqueue(new PartBurntOut(part.Id, reason));
         }
 
-        var raised = _hub.Watches.Deliver();
+        // What a mode does when it is heard may change the copies left. Only then: asking allocates.
+        if (_hub.Watches.Deliver(out var raised))
+            _workbench.AskAvailable();
+
         if (run.Failure is { } failed)
             Cut(PartFailed(failed));
         else if ((raised ?? (run.ObserverFault is { } fault ? RunWatches.Blame(fault) : null)) is { } observer)

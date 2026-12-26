@@ -31,6 +31,8 @@ public sealed class FaultyPanel : IPanel
             context.Send(new AddTally(1));
         }));
         body.Children.Add(Widgets.Button("faulty-layout", "Fail in layout", () => body.Children.Add(new Unmeasurable())));
+        body.Children.Add(Widgets.Restless("faulty-wheel", wheel: true));
+        body.Children.Add(Widgets.Restless("faulty-move", wheel: false));
         return body;
     }
 

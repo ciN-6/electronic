@@ -44,6 +44,12 @@ internal static class TechCheck
                     items.Missing(CorePoints.Techs, id, field, CorePoints.Validations, validation,
                         new("techs.unknown-validation", MessageArgument.Raw("validation", validation)));
                 }
+                else if (!parts.ContainsKey(known.InterfacePart))
+                {
+                    items.Missing(CorePoints.Techs, id, field, HostPoints.Parts, known.InterfacePart, new(
+                        "techs.unknown-interface-part", MessageArgument.Raw("validation", validation),
+                        MessageArgument.Raw("part", known.InterfacePart)));
+                }
                 else if (known.Metrics.All(each => each.Id != metric))
                 {
                     items.Refuse(CorePoints.Techs, id, $"{field}.metric", new(

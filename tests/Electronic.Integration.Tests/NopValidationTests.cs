@@ -110,11 +110,34 @@ public sealed class NopValidationTests : IDisposable
         run.Set("clock", Frequency, TenHertz);
         Assert.Equal(before, Trial(playthrough, run));
 
+        // The trial goes on: it grows, and one that was never broken completes.
+        run.Advance(TimeSpan.FromSeconds(0.5));
+        Assert.True(Trial(playthrough, run).Units > before.Units);
+
         run.Do(new AddWire(1, new("wire", "standard"), PlugPoint.AtHole(1, "a60"), PlugPoint.AtHole(1, "a61")));
 
         Assert.Equal((false, 0), Trial(playthrough, run));
         run.Advance(TimeSpan.FromSeconds(1));
         Assert.InRange(Trial(playthrough, run).Units, 1, before.Units + 4);
+    }
+
+    [Fact]
+    public void A_control_operated_in_the_middle_of_a_trial_leaves_it_to_complete()
+    {
+        var (playthrough, run) = Career(Parts(), NopBuild.Wires());
+        run.Advance(TimeSpan.FromSeconds(1.5));
+        var before = Trial(playthrough, run);
+        Assert.True(before.Open && before.Units is > 2 and < 14);
+
+        run.Set("clock", Frequency, TenHertz - 1);
+        run.Set("clock", Frequency, TenHertz);
+        run.Advance(TimeSpan.FromSeconds(0.5));
+        Assert.True(Trial(playthrough, run).Units > before.Units);
+
+        // Short of the time a trial started again would need.
+        run.Advance(TimeSpan.FromSeconds(16 * 0.2 - before.Units * 0.2 + 0.2));
+
+        Assert.Equal([Tech], Ids(State(playthrough, run), "SucceededTechs"));
     }
 
     [Fact]
