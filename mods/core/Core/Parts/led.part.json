@@ -2,5 +2,11 @@
   "package": { "kind": "two-lead", "maxSpan": 4 },
   "class": "Core.Parts.Led",
   "pins": ["A", "K"],
-  "price": 0.20
+  "price": 0.20,
+  "oneWayElements": {
+    "light": {
+      "anode": 1, "cathode": 2, "thresholdVolts": 2, "ohms": 10, "maxAmperes": 0.030,
+      "light": { "litAmperes": 0.001, "fullAmperes": 0.010 }
+    }
+  }
 }

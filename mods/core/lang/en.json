@@ -3,5 +3,11 @@
   "part.wire": "Jumper wire",
   "part.resistor-220": "Resistor, 220 Ω",
   "part.resistor-1k": "Resistor, 1 kΩ",
-  "part.led": "LED, red"
+  "part.led": "LED, red",
+  "part.power-module": "5 V power module",
+  "part.push-button": "Push-button",
+  "part.clock-module": "Clock module",
+  "part.clock-module.grade.slow": "10 Hz",
+  "part.clock-module.grade.fast": "500 Hz",
+  "part.w65c02s": "W65C02S microprocessor"
 }

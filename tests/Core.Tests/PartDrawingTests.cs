@@ -1,5 +1,6 @@
 using Core.Parts;
 using Electronic.Contract;
+using Electronic.Contract.Electrical;
 
 namespace Core.Tests;
 
@@ -14,6 +15,18 @@ public sealed class PartDrawingTests
     [Fact]
     public void The_220_bands_read_red_red_brown_gold() =>
         Bands(new Resistor220(), Resistor.DigitColours[2], Resistor.DigitColours[2], Resistor.DigitColours[1]);
+
+    [Theory]
+    [InlineData("resistor-220", 220)]
+    [InlineData("resistor-1k", 1000)]
+    public void A_resistor_is_a_resistance_between_its_two_leads(string id, double ohms)
+    {
+        var data = CoreParts.Data(id);
+
+        Assert.Equal([new ResistorData(1, 2, ohms)], data.Electrical.Resistors);
+        Assert.Equal(new TwoLeadPackage(6), data.Package);
+        Assert.Equal([new(PartData.StandardGradeId, 0.10m)], data.Grades);
+    }
 
     [Fact]
     public void The_dome_of_the_LED_lies_between_its_leads_flat_on_the_cathode_s_side()

@@ -1,8 +1,5 @@
 using Core.Parts;
 using Electronic.Contract;
-using Electronic.Host;
-using Electronic.Host.Mods;
-using Electronic.Tests;
 
 namespace Core.Tests;
 
@@ -10,9 +7,7 @@ namespace Core.Tests;
 /// <remarks>Brought over from BreadboardTests.cs and BreadboardDrawingTests.cs in V1 (6502-builder, c25b817).</remarks>
 public sealed class BreadboardTests
 {
-    private static readonly Lazy<PartData> Loaded = new(Load);
-
-    private static PartData Board => Loaded.Value;
+    private static PartData Board => CoreParts.Data("breadboard");
 
     [Fact]
     public void The_breadboard_has_830_holes_and_no_pins_at_5()
@@ -97,28 +92,5 @@ public sealed class BreadboardTests
         var painter = new RecordingPainter();
         new Breadboard().Draw(painter);
         return painter.Calls;
-    }
-
-    // The loader refuses a mod whose assembly the tests already hold, as they do Core: the data is read alone, its class
-    // taken out by a second mod.
-    private static PartData Load()
-    {
-        using var folder = new TemporaryFolder("core-");
-        var data = Path.Combine(RepositoryRoot.Path, "mods", "core", "Core", "Parts", "breadboard.part.json");
-        Write("board", "", File.ReadAllText(data));
-        Write("no-class", """, "loadAfter": ["board"]""", """{ "class": null }""");
-
-        var mods = ModLoader.Load(new(folder.Path, Path.Combine(folder.Path, "none")) { Program = new HostRegistration() });
-
-        Assert.Empty(mods.Refused);
-        return Assert.Single(mods.Items(HostPoints.Parts)).Item;
-
-        void Write(string id, string more, string part)
-        {
-            var parts = Directory.CreateDirectory(Path.Combine(folder.Path, id, "parts")).FullName;
-            File.WriteAllText(Path.Combine(folder.Path, id, "mod.json"),
-                $$"""{ "id": "{{id}}", "name": "{{id}}", "version": "1.0.0", "host": "0.1.0"{{more}} }""");
-            File.WriteAllText(Path.Combine(parts, "breadboard.json"), part);
-        }
     }
 }

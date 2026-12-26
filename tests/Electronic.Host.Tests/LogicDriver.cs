@@ -1,6 +1,7 @@
 using Electronic.Contract;
 using Electronic.Host.Builds;
 using Electronic.Host.Logic;
+using Electronic.Tests;
 
 namespace Electronic.Host.Tests;
 
@@ -11,9 +12,17 @@ internal sealed class LogicDriver
     private readonly LogicLoop _loop;
     private long _number;
 
-    public LogicDriver(IGameMode? mode = null) => _loop = new(new(TestParts.All, mode ?? new DefaultMode()));
+    public LogicDriver(IGameMode? mode = null)
+        : this(new Playthrough(TestParts.All, mode ?? new DefaultMode()))
+    {
+    }
 
-    public LogicDriver(Playthrough playthrough) => _loop = new(playthrough);
+    public LogicDriver(Playthrough playthrough) => _loop = new(playthrough, Clock, () => ++Seeds);
+
+    public HandClock Clock { get; } = new();
+
+    /// <summary>How many seeds were drawn: one at each power-on.</summary>
+    public ulong Seeds { get; private set; }
 
     /// <summary>Sends the command made with the next number.</summary>
     public long Send(Func<long, Command> command)
@@ -21,6 +30,20 @@ internal sealed class LogicDriver
         _loop.Send(command(++_number));
         return _number;
     }
+
+    /// <summary>Lets real time pass, then runs slices until the logic owes nothing more.</summary>
+    public void Wait(TimeSpan time)
+    {
+        Clock.Advance(time);
+        while (_loop.RunSlice() == TimeSpan.Zero)
+        {
+        }
+    }
+
+    /// <summary>Runs one slice, without moving the clock.</summary>
+    public TimeSpan RunSlice() => _loop.RunSlice();
+
+    public void Switch(bool on) => Send(n => new SwitchPower(n, on));
 
     public Snapshot Slice()
     {

@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Diagnostics.CodeAnalysis;
 using Electronic.Contract;
 using Electronic.Host.Builds;
+using Electronic.Simulation;
 
 namespace Electronic.Host.Logic;
 
@@ -16,15 +17,28 @@ public sealed class LogicLoop : ILogicChannels
     private readonly ConcurrentQueue<LogicEvent> _events = new();
     private readonly Workbench _workbench;
     private readonly string? _modeMod;
+    private readonly IReadOnlyDictionary<string, string> _partMods;
+    private readonly Dictionary<string, PartData> _parts;
+    private readonly TimeProvider _time;
+    private readonly Func<ulong> _seeds;
+
+    // Null while the power is off.
+    private PoweredRun? _run;
     private Snapshot? _published;
     private int _snapshotRequested;
     private bool _failed;
 
-    public LogicLoop(Playthrough playthrough)
+    /// <param name="time">The clock simulated time keeps pace with; the system's unless a test passes its own.</param>
+    /// <param name="seeds">Draws the seed of a run at power-on; random unless a test passes its own.</param>
+    public LogicLoop(Playthrough playthrough, TimeProvider? time = null, Func<ulong>? seeds = null)
     {
         ArgumentNullException.ThrowIfNull(playthrough);
         _workbench = new(playthrough);
         _modeMod = playthrough.ModeMod;
+        _partMods = playthrough.PartMods;
+        _parts = playthrough.Parts.ToDictionary(part => part.Id, StringComparer.Ordinal);
+        _time = time ?? TimeProvider.System;
+        _seeds = seeds ?? (() => (ulong)Random.Shared.NextInt64(long.MinValue, long.MaxValue));
     }
 
     /// <summary>Set when a command arrives or a snapshot is asked for, to wake whoever runs the slices.</summary>
@@ -51,29 +65,129 @@ public sealed class LogicLoop : ILogicChannels
 
     public bool TryTakeEvent([NotNullWhen(true)] out LogicEvent? logicEvent) => _events.TryDequeue(out logicEvent);
 
-    /// <summary>Applies the queued commands, then publishes a snapshot if one was asked for.</summary>
-    /// <returns>How long to wait for a command or a request before the next slice: forever while there is nothing to do.</returns>
+    /// <summary>
+    /// Applies the queued commands, simulates what is owed while the power is on, then publishes a snapshot if one was asked
+    /// for.
+    /// </summary>
+    /// <returns>
+    /// How long to wait for a command or a request before the next slice: none while simulated time is owed, forever while the
+    /// power is off.
+    /// </returns>
     public TimeSpan RunSlice()
     {
         if (_workbench.Available is null)
             Guard(_workbench.Open);
 
         while (_commands.TryDequeue(out var command))
-            Guard(() => _events.Enqueue(_workbench.Apply(command)));
+            Handle(command);
+
+        var wait = _run is null ? Timeout.InfiniteTimeSpan : Simulate();
 
         if (Interlocked.Exchange(ref _snapshotRequested, 0) == 1)
         {
             // A mode that never said what is left has nothing to hand out.
             var available = _workbench.Available ?? AvailableParts.Counted([]);
-            Volatile.Write(ref _published, new(_workbench.State, available));
+            // Taken back first, so that whether the view took the last one is known for sure.
+            var taken = Interlocked.Exchange(ref _published, null) is null;
+            Volatile.Write(ref _published, new(_workbench.State, available, _run?.Read(taken)));
         }
 
-        return Timeout.InfiniteTimeSpan;
+        return wait;
+    }
+
+    // Apart from the loop, which would otherwise make the lambda's closure at every slice, command or not.
+    private void Handle(Command command) => Guard(() => Apply(command));
+
+    // Not through Guard, whose lambda would be made anew at every slice.
+    private TimeSpan Simulate()
+    {
+        try
+        {
+            var wait = _run!.Advance();
+            Settle();
+            return _run is null ? Timeout.InfiniteTimeSpan : wait;
+        }
+        catch (Exception thrown)
+        {
+            Stop(thrown);
+            return Timeout.InfiniteTimeSpan;
+        }
+    }
+
+    private void Apply(Command command)
+    {
+        if (command is SwitchPower power)
+        {
+            Switch(power);
+            return;
+        }
+
+        var before = _workbench.State;
+        _events.Enqueue(_workbench.Apply(command));
+        if (_run is null || ReferenceEquals(before, _workbench.State))
+            return;
+
+        if (command is SetControl set)
+            _run.SetControl(set.Id, set.Control, set.Value);
+        else
+            _run.Load(_workbench.State);
+        Settle();
+    }
+
+    private void Switch(SwitchPower command)
+    {
+        if (command.On == (_run is not null))
+        {
+            _events.Enqueue(new CommandDone(command.Number, null));
+            return;
+        }
+
+        _workbench.PowerChanged(command.On);
+        _events.Enqueue(new CommandDone(command.Number, null));
+        _run = command.On ? new(_parts, _seeds(), _time) : null;
+        if (_run is null)
+            return;
+
+        _run.Load(_workbench.State);
+        Settle();
+    }
+
+    /// <summary>Keeps what the run burnt, and cuts the power when a part failed.</summary>
+    private void Settle()
+    {
+        var run = _run!;
+        foreach (var report in run.TakeReports())
+        {
+            var part = _workbench.State.Parts.First(each => each.Id == report.PartId);
+            var key = _parts[part.PartId].NameKey;
+            var reason = report.Kind switch
+            {
+                SimulationReportKind.ElementBurnOut => BuildMessages.ElementBurnt(key),
+                SimulationReportKind.ChipBurnOut => BuildMessages.ChipBurnt(key),
+                SimulationReportKind.SupplyBurnOut => BuildMessages.SupplyBurnt(key),
+                _ => throw new NotSupportedException($"No report {report.Kind}."),
+            };
+            _workbench.Burn(part.Id, report.Kind, report.Index);
+            _events.Enqueue(new PartBurntOut(part.Id, reason));
+        }
+
+        if (run.Failure is not { } failure)
+            return;
+
+        var error = failure.Error;
+        var name = _parts[failure.PartId].NameKey;
+        var (type, message) = (error.GetType().Name, error.Message);
+        _run = null;
+        _events.Enqueue(new PowerCut(_partMods.TryGetValue(failure.PartId, out var mod)
+            ? LogicMessages.PartFailed(mod, name, type, message)
+            : LogicMessages.PartFailedUnknown(name, type, message)));
+        _workbench.PowerChanged(false);
     }
 
     private void Fail(Message reason)
     {
         _failed = true;
+        _run = null;
         _events.Enqueue(new LogicFailed(reason));
     }
 
@@ -87,15 +201,21 @@ public sealed class LogicLoop : ILogicChannels
         {
             action();
         }
-        catch (GameModeFailure failure) when (_modeMod is not null)
-        {
-            var error = failure.InnerException!;
-            Fail(LogicMessages.ModeFailed(_modeMod, error.GetType().Name, error.Message));
-        }
         catch (Exception thrown)
         {
-            var error = thrown is GameModeFailure ? thrown.InnerException! : thrown;
-            Fail(LogicMessages.Failed(error.GetType().Name, error.Message));
+            Stop(thrown);
         }
+    }
+
+    private void Stop(Exception thrown)
+    {
+        if (thrown is GameModeFailure { InnerException: { } blamed } && _modeMod is not null)
+        {
+            Fail(LogicMessages.ModeFailed(_modeMod, blamed.GetType().Name, blamed.Message));
+            return;
+        }
+
+        var error = thrown is GameModeFailure ? thrown.InnerException! : thrown;
+        Fail(LogicMessages.Failed(error.GetType().Name, error.Message));
     }
 }

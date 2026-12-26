@@ -16,3 +16,10 @@ public sealed record RemoveItem(long Number, int Id) : Command(Number);
 
 public sealed record MovePart(long Number, int Id, WorkbenchPoint Position, IReadOnlyList<PlantedPin> Pins)
     : Command(Number);
+
+/// <summary>Operates a control. It is not a change of the build: the circuit stays as it is.</summary>
+/// <param name="Control">Its rank among the controls of the part.</param>
+public sealed record SetControl(long Number, int Id, int Control, int Value) : Command(Number);
+
+/// <summary>Switches the workbench on or off.</summary>
+public sealed record SwitchPower(long Number, bool On) : Command(Number);

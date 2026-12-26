@@ -1,4 +1,5 @@
 using Electronic.Contract;
+using Electronic.Contract.Electrical;
 using Electronic.Host;
 
 namespace Electronic.App.Tests;
@@ -28,6 +29,26 @@ internal static class TestParts
     public static PartData Broken { get; } = new(
         "broken", new TwoLeadPackage(), ["1", "2"], [new("standard", 0m)], part: new Throwing());
 
+    /// <summary>
+    /// A module with a selector of 4 positions, of which the slow grade opens 2, a switch and a push button, in a row on its
+    /// body.
+    /// </summary>
+    public static PartData Panel(IPart? drawing = null) => new(
+        "panel", new ModulePackage(6), ["1", "2", "3", "4", "5", "6"],
+        [new("fast", 2m), new("slow", 1m) { OpenPositions = new Dictionary<string, int> { ["pick"] = 2 } }],
+        part: drawing,
+        electrical: new() { Pins = [.. Enumerable.Range(1, 6).Select(n => new PinData(n, PinKind.Passive))], ControlCount = 3 },
+        controls:
+        [
+            new("pick", ControlKind.Selector, new(0, -600, 120, 120), positions: 4),
+            new("run", ControlKind.Switch, new(200, -600, 120, 120)),
+            new("step", ControlKind.PushButton, new(400, -600, 120, 120)),
+        ]);
+
+    /// <summary>A part with two leads that gives light.</summary>
+    public static PartData Lamp(IPart drawing) => new(
+        "lamp", new TwoLeadPackage(4), ["A", "K"], [new("standard", 0m)], part: drawing);
+
     public static IReadOnlyList<PartData> All { get; } = [Board, Wire, Resistor, Led, Chip, Module, Clock, Broken];
 
     public static IReadOnlyDictionary<string, string> Texts { get; } = new Dictionary<string, string>
@@ -42,6 +63,12 @@ internal static class TestParts
         ["part.clock.grade.slow"] = "Slow",
         ["part.clock.grade.fast"] = "Fast",
         ["part.broken"] = "Broken",
+        ["part.panel"] = "Panel",
+        ["part.panel.grade.fast"] = "Fast",
+        ["part.panel.grade.slow"] = "Slow",
+        ["part.lamp"] = "Lamp",
+        ["test.burnt"] = "The lamp burnt out.",
+        ["test.cut"] = "A part failed: the power is off.",
         ["refused.none-left"] = "No copy is left.",
     };
 
@@ -63,6 +90,29 @@ internal static class TestParts
 
         return holes;
     }
+}
+
+/// <summary>A drawing that keeps what it was given each time it drew.</summary>
+internal sealed class Recording : IPart
+{
+    public List<IReadOnlyList<int>> Drawn { get; } = [];
+
+    public List<Light> Lit { get; } = [];
+
+    /// <summary>Whether <see cref="DrawLight"/> fails, after counting the call.</summary>
+    public bool LightFails { get; init; }
+
+    public void Draw(IPainter painter) => Drawn.Add([.. painter.Controls]);
+
+    public void DrawLight(IPainter painter)
+    {
+        Lit.Add(new([.. painter.Pins], painter.Grade, [.. painter.Controls], [.. painter.Elements]));
+        if (LightFails)
+            throw new InvalidOperationException("no light");
+    }
+
+    internal sealed record Light(
+        IReadOnlyList<PaintPoint> Pins, string Grade, IReadOnlyList<int> Controls, IReadOnlyList<ElementLight> Elements);
 }
 
 /// <summary>A drawing that fails.</summary>

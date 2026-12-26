@@ -161,7 +161,7 @@ public sealed class SupplyShortTests
     public void A_supply_burnt_in_the_circuit_given_holds_nothing_from_the_start()
     {
         var rig = new Rig();
-        rig.With(rig.Supply, part => part with { IsBurnt = true });
+        rig.With(rig.Supply, part => part with { BurntSupplies = [0] });
 
         var engine = rig.Load();
         engine.Advance(Second);
@@ -175,7 +175,7 @@ public sealed class SupplyShortTests
     public void Another_supply_holds_the_rails_of_a_burnt_one()
     {
         var rig = new Rig();
-        rig.With(rig.Supply, part => part with { IsBurnt = true });
+        rig.With(rig.Supply, part => part with { BurntSupplies = [0] });
         rig.Add(TestParts.Supply(5), null, rig.Vcc, rig.Gnd);
 
         var engine = rig.Load();
@@ -189,7 +189,7 @@ public sealed class SupplyShortTests
         var rig = new Rig();
         var net = rig.Net();
         var pull = rig.Resistor(1000, net, rig.Vcc);
-        rig.With(rig.Supply, part => part with { IsBurnt = true });
+        rig.With(rig.Supply, part => part with { BurntSupplies = [0] });
 
         var engine = rig.Load();
 

@@ -25,6 +25,9 @@ public sealed record CircuitPart(int Id, ElectricalData Data, IChip? Chip, IRead
     /// <summary>The ranks of its one-way elements that are burnt already.</summary>
     public IReadOnlyList<int> BurntElements { get; init; } = [];
 
-    /// <summary>Whether the chip and the supplies of the part are burnt already.</summary>
-    public bool IsBurnt { get; init; }
+    /// <summary>The ranks of its supplies that are burnt already.</summary>
+    public IReadOnlyList<int> BurntSupplies { get; init; } = [];
+
+    /// <summary>Whether its chip is burnt already.</summary>
+    public bool IsChipBurnt { get; init; }
 }

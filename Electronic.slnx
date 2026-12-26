@@ -17,6 +17,9 @@
   <Folder Name="/mods/sandbox/">
     <Project Path="mods/sandbox/Sandbox/Sandbox.csproj" />
   </Folder>
+  <Folder Name="/bench/">
+    <Project Path="bench/Electronic.Benchmarks/Electronic.Benchmarks.csproj" />
+  </Folder>
   <Folder Name="/tools/">
     <Project Path="tools/Electronic.Structure/Electronic.Structure.csproj" />
   </Folder>

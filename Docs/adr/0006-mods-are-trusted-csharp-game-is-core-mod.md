@@ -1,6 +1,6 @@
 # Mods are trusted C# assemblies, and the game itself is the core mod
 
-A **mod** adds a part as **data** (pins and their kinds, limits, footprint, package, grades, price) and a **C# class** that implements the chip interface, loaded into the game's process with `AssemblyLoadContext`. The game's own content is packaged the same way, as the `core` mod, loaded through the same loader and the same contract: if a chip of the game needs something, the contract must offer it to every mod.
+A **mod** adds a part as **data** (pins and their kinds, limits, footprint, package, grades, price) and a **C# class** that draws it and makes its chip, if it has one (ADR-0019), loaded into the game's process with `AssemblyLoadContext`. The game's own content is packaged the same way, as the `core` mod, loaded through the same loader and the same contract: if a chip of the game needs something, the contract must offer it to every mod.
 
 Mods run in **full trust**. Installing one is installing a program, and the game says so when a mod is first enabled; there is no sandbox. Determinism, which the **seed** and replays depend on, is kept by convention: the contract hands a part simulated time and a random source drawn from the seed, and a Roslyn analyzer shipped with the contract forbids unseeded randomness, wall-clock time, files, network, threads and mutable static state. The game does not check this when it loads a mod.
 

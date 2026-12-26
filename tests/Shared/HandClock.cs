@@ -1,6 +1,6 @@
-namespace Electronic.App.Tests;
+namespace Electronic.Tests;
 
-/// <summary>The clock of the view tests: it moves only when <see cref="Advance"/> is called.</summary>
+/// <summary>A clock that moves only when <see cref="Advance"/> is called.</summary>
 /// <remarks>Brought over from HandClock.cs in V1 (6502-builder, c25b817).</remarks>
 internal sealed class HandClock : TimeProvider
 {

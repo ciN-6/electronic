@@ -9,7 +9,17 @@ namespace Electronic.App.Workbenches;
 /// <param name="Bounds">The rectangle its body covers.</param>
 internal sealed record LaidPart(
     PlacedPart Part, PartData Data, PaintPoint Origin, IReadOnlyList<PaintPoint> Pins, IReadOnlyList<bool> Planted,
-    PaintRectangle Bounds);
+    PaintRectangle Bounds)
+{
+    /// <summary>Where each control of its data is set, 0 where the build says nothing.</summary>
+    public IReadOnlyList<int> Controls { get; } =
+        [.. Data.Controls.Select((_, i) => i < Part.Controls.Count ? Part.Controls[i] : 0)];
+}
+
+/// <summary>A control of a placed part.</summary>
+/// <param name="Rank">Its rank among the controls of the part.</param>
+/// <param name="Positions">How many values the player chooses among at this grade.</param>
+internal sealed record LaidControl(int PartId, int Rank, ControlKind Kind, int Value, int Positions);
 
 internal sealed record LaidWire(PlacedWire Wire, WireCurve Curve);
 
@@ -118,6 +128,32 @@ internal sealed class WorkbenchLayout
     }
 
     public LaidHole? HoleExactlyAt(PaintPoint point) => _holesAt.GetValueOrDefault(Key(point));
+
+    /// <summary>
+    /// The control under the pointer: none under another part, which is then what the pointer is on, but one under a wire
+    /// still works, or a wire across a button would take it out of use.
+    /// </summary>
+    public LaidControl? ControlAt(PaintPoint point)
+    {
+        for (var i = Parts.Count - 1; i >= 0; i--)
+        {
+            var part = Parts[i];
+            for (var rank = 0; rank < part.Data.Controls.Count; rank++)
+            {
+                var control = part.Data.Controls[rank];
+                if (control.Bounds.Contains(point - part.Origin))
+                {
+                    return new(part.Part.Id, rank, control.Kind, part.Controls[rank],
+                        part.Data.OpenPositions(rank, part.Part.Grade));
+                }
+            }
+
+            if (part.Bounds.Contains(point))
+                return null;
+        }
+
+        return null;
+    }
 
     /// <summary>Where a wire's end plugs in: the nearest hole, else the nearest pin planted nowhere.</summary>
     public (PlugPoint Point, PaintPoint At)? ConnectionAt(PaintPoint point)

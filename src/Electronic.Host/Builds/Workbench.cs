@@ -1,4 +1,5 @@
 using Electronic.Contract;
+using Electronic.Simulation;
 using Electronic.Host.Logic;
 
 namespace Electronic.Host.Builds;
@@ -42,6 +43,7 @@ internal sealed class Workbench
             AddWire wire => Add(wire),
             RemoveItem remove => Remove(remove.Id),
             MovePart move => Move(move),
+            SetControl set => Set(set),
             _ => throw new NotSupportedException($"No command {command.GetType().Name}."),
         };
         if (change.Refusal is { } refusal)
@@ -49,11 +51,18 @@ internal sealed class Workbench
         if (change.Parts is null)
             return new CommandDone(command.Number, null);
 
+        // Operating a control is no change of the build: the mode is neither asked nor told (ADR-0026).
+        if (command is SetControl)
+        {
+            Commit(change.Parts, State.Wires);
+            return new CommandDone(command.Number, null);
+        }
+
         if (change.Exchange is { } exchange && Ask(() => _mode.Exchange(exchange)) is { } denied && exchange.Taken.Count > 0)
             return new CommandRefused(command.Number, denied);
 
         var before = State;
-        State = new(before.Version + 1, change.Parts, change.Wires!);
+        Commit(change.Parts, change.Wires!);
         try
         {
             Available = Ask(() =>
@@ -72,6 +81,33 @@ internal sealed class Workbench
             _lastId = id;
         return new CommandDone(command.Number, change.PlacedId);
     }
+
+    public void PowerChanged(bool on) => Ask(() =>
+    {
+        _mode.PowerChanged(on);
+        return true;
+    });
+
+    /// <summary>Keeps that something of a part burnt out. No mode is told.</summary>
+    /// <param name="rank">Of the one-way element or the supply.</param>
+    public void Burn(int id, SimulationReportKind kind, int rank)
+    {
+        if (Find(id) is not { } part)
+            return;
+
+        // The engine reports each once.
+        var burnt = kind switch
+        {
+            SimulationReportKind.ElementBurnOut => part with { BurntElements = [.. part.BurntElements.Append(rank).Order()] },
+            SimulationReportKind.SupplyBurnOut => part with { BurntSupplies = [.. part.BurntSupplies.Append(rank).Order()] },
+            SimulationReportKind.ChipBurnOut => part with { IsChipBurnt = true },
+            _ => throw new NotSupportedException($"No burn-out {kind}."),
+        };
+        Commit([.. State.Parts.Select(each => each == part ? burnt : each)], State.Wires);
+    }
+
+    private void Commit(IReadOnlyList<PlacedPart> parts, IReadOnlyList<PlacedWire> wires) =>
+        State = new(State.Version + 1, parts, wires);
 
     // So that what a game mode throws is told apart from a fault of the host.
     private static T Ask<T>(Func<T> mode)
@@ -109,7 +145,10 @@ internal sealed class Workbench
             return wrong;
 
         var id = _lastId + 1;
-        var placed = new PlacedPart(id, data.Id, command.Copy.Grade, command.Position, [.. pins]);
+        var placed = new PlacedPart(id, data.Id, command.Copy.Grade, command.Position, [.. pins])
+        {
+            Controls = new int[data.Controls.Count],
+        };
         return new(Parts: [.. State.Parts, placed], Wires: State.Wires, Exchange: new([command.Copy], []), PlacedId: id);
     }
 
@@ -137,7 +176,7 @@ internal sealed class Workbench
     private Change Remove(int id)
     {
         if (State.Wires.FirstOrDefault(wire => wire.Id == id) is { } wire)
-            return new(Parts: State.Parts, Wires: [.. State.Wires.Where(each => each != wire)], Exchange: GiveBack(wire.PartId, wire.Grade));
+            return new(Parts: State.Parts, Wires: [.. State.Wires.Where(each => each != wire)], Exchange: GiveBack(wire.PartId, wire.Grade, CopyCondition.Intact));
 
         if (Find(id) is not { } part)
             return BuildMessages.NoSuchItem(id);
@@ -146,10 +185,29 @@ internal sealed class Workbench
             || State.Wires.Any(each => each.From.PartId == id || each.To.PartId == id))
             return BuildMessages.PartNotFree(_parts[part.PartId].NameKey);
 
-        return new(Parts: [.. State.Parts.Where(each => each != part)], Wires: State.Wires, Exchange: GiveBack(part.PartId, part.Grade));
+        var condition = part.IsBurntOut ? CopyCondition.BurntOut : CopyCondition.Intact;
+        return new(Parts: [.. State.Parts.Where(each => each != part)], Wires: State.Wires, Exchange: GiveBack(part.PartId, part.Grade, condition));
 
-        static CopyExchange GiveBack(string partId, string grade) =>
-            new([], [new(new(partId, grade), CopyCondition.Intact)]);
+        static CopyExchange GiveBack(string partId, string grade, CopyCondition condition) =>
+            new([], [new(new(partId, grade), condition)]);
+    }
+
+    private Change Set(SetControl command)
+    {
+        if (Find(command.Id) is not { } part)
+            return BuildMessages.NoSuchItem(command.Id);
+
+        var data = _parts[part.PartId];
+        if (command.Control < 0 || command.Control >= data.Controls.Count)
+            return BuildMessages.NoSuchControl(data.NameKey, command.Control);
+        if (command.Value < 0 || command.Value >= data.OpenPositions(command.Control, part.Grade))
+            return BuildMessages.ClosedPosition(data.NameKey, command.Value);
+        if (part.Controls[command.Control] == command.Value)
+            return default;
+
+        int[] controls = [.. part.Controls];
+        controls[command.Control] = command.Value;
+        return new(Parts: [.. State.Parts.Select(each => each == part ? part with { Controls = controls } : each)]);
     }
 
     /// <summary>

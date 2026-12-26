@@ -19,7 +19,22 @@ public sealed record PlugPoint(int PartId, string? Hole, int Pin)
 /// <param name="Id">Given by the host; wires share the same numbers.</param>
 /// <param name="Pins">The pins that are in holes.</param>
 public sealed record PlacedPart(
-    int Id, string PartId, string Grade, WorkbenchPoint Position, IReadOnlyList<PlantedPin> Pins);
+    int Id, string PartId, string Grade, WorkbenchPoint Position, IReadOnlyList<PlantedPin> Pins)
+{
+    /// <summary>Where each of its controls is set, in the order of its data.</summary>
+    public IReadOnlyList<int> Controls { get; init; } = [];
+
+    /// <summary>The ranks of its one-way elements that burnt out.</summary>
+    public IReadOnlyList<int> BurntElements { get; init; } = [];
+
+    /// <summary>The ranks of its supplies that burnt out.</summary>
+    public IReadOnlyList<int> BurntSupplies { get; init; } = [];
+
+    public bool IsChipBurnt { get; init; }
+
+    /// <summary>Whether anything of it burnt out: the whole part then counts as burnt out.</summary>
+    public bool IsBurntOut => IsChipBurnt || BurntElements.Count > 0 || BurntSupplies.Count > 0;
+}
 
 public sealed record PlacedWire(int Id, string PartId, string Grade, PlugPoint From, PlugPoint To);
 

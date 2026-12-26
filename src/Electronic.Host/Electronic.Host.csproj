@@ -6,8 +6,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Its tests check that the program has a text for every message of the loader. -->
+    <!-- App.Tests check that the program has a text for every message; Host.Tests read the circuit made of a build. -->
     <InternalsVisibleTo Include="Electronic.App.Tests" />
+    <InternalsVisibleTo Include="Electronic.Host.Tests" />
   </ItemGroup>
 
 </Project>

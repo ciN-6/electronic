@@ -26,7 +26,7 @@ Each rule says why. `tests/Electronic.Architecture.Tests` and `tools/Electronic.
 - **Name a branch `<type>/<issue number>-<subject>`**, where the type is `feature`, `doc` or `fix` and the subject is a few English words joined by hyphens: `fix/42-led-polarity`. With no issue yet, create it first; rename a branch a tool named by itself before pushing it. *Why:* the name alone leads to the ticket.
 - **Implementation is orchestrated.** Asked to implement a ticket, with sub-tickets or not, follow `Docs/agents/implementation.md`: the main session orchestrates on Opus, `sonnet` subagents write the code and the tests, each sub-ticket is one pull request of a stack made with `gh stack`, and the code and the permanent specs are reviewed once, at the end, before the main ticket closes. *Why:* the most expensive model decides and checks, a cheaper one types; and the specs stay true only if each main ticket checks them.
 - **Name the model of every subagent**, the cheapest that fits its task: `haiku` to read, search and summarise; `sonnet` to implement a ticket, merge a branch or fix review findings; `opus` for reviews, design calls and hard debugging. *Why:* a subagent with no model inherits its caller's, usually the most expensive.
-- **Toolchain:** the .NET 10 SDK installed on the machine, version fixed by `global.json`; plain `dotnet` commands. *Why:* one toolchain builds, tests and publishes everything (ADR-0010).
+- **Toolchain:** the .NET 10 SDK installed on the machine, version fixed by `global.json`; plain `dotnet` commands, after `sh tests/fetch-tests.sh` once in each clone or worktree, for the reference tests of the processor. *Why:* one toolchain builds, tests and publishes everything (ADR-0010).
 
 ## Agent skills
 

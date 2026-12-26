@@ -5,7 +5,13 @@ using Electronic.Host.Builds;
 namespace Electronic.Host.Logic;
 
 /// <summary>What the view is shown.</summary>
-public sealed record Snapshot(BuildState Build, AvailableParts Available);
+/// <param name="Run">What the build shows while it runs; null while the power is off.</param>
+public sealed record Snapshot(BuildState Build, AvailableParts Available, RunState? Run = null);
+
+/// <summary>What a running build shows.</summary>
+/// <param name="Time">Simulated time since the workbench was switched on, in nanoseconds.</param>
+/// <param name="Elements">By the id of each placed part that has one-way elements, what they show, averaged since the last snapshot.</param>
+public sealed record RunState(long Time, IReadOnlyDictionary<int, IReadOnlyList<ElementLight>> Elements);
 
 public abstract record LogicEvent;
 
@@ -14,6 +20,12 @@ public sealed record CommandDone(long Number, int? PlacedId) : LogicEvent;
 
 /// <summary>Nothing changed.</summary>
 public sealed record CommandRefused(long Number, Message Reason) : LogicEvent;
+
+/// <summary>Something of a placed part burnt out. The build in the next snapshot says what.</summary>
+public sealed record PartBurntOut(int Id, Message Reason) : LogicEvent;
+
+/// <summary>A part failed, so the workbench switched off. The build is intact, and can be switched on again.</summary>
+public sealed record PowerCut(Message Reason) : LogicEvent;
 
 /// <summary>The logic cannot go on.</summary>
 public sealed record LogicFailed(Message Reason) : LogicEvent;
