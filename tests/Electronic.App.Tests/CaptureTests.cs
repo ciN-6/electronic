@@ -7,6 +7,7 @@ using Avalonia.Media.Imaging;
 using Electronic.Contract;
 using Electronic.Host;
 using Electronic.Host.Mods;
+using Electronic.Host.Saves;
 using Electronic.Tests;
 
 namespace Electronic.App.Tests;
@@ -127,7 +128,11 @@ public sealed class CaptureTests
             Program = new HostRegistration(),
             PanelsContract = typeof(Electronic.Contract.Panels.IPanel).Assembly,
         });
-        return (mods, Playthrough.From(mods));
+        // The Sandbox, chosen as the menu does: the Career comes first.
+        var empty = new PlaythroughSave(
+            "0.0.0", "Capture", default, new("sandbox", "sandbox"), [], [],
+            [new(SavedWorkbench.MainId, null, 1, [], [])], new Dictionary<string, SavedState>());
+        return (mods, Playthrough.Start(mods, empty).Playthrough!);
     }
 
     internal static string ProgramFolder

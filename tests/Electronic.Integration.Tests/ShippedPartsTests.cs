@@ -38,8 +38,8 @@ public sealed class ShippedPartsTests : IDisposable
     {
         var mods = Load();
 
-        var mode = Assert.Single(mods.Items(HostPoints.GameModes));
-        Assert.Equal("sandbox", mode.Id);
+        Assert.Equal(["career", "sandbox"], mods.Items(HostPoints.GameModes).Select(each => each.Id));
+        var mode = mods.Items(HostPoints.GameModes).Single(each => each.Id == "sandbox");
         Assert.Contains(mode.Item.NameKey, mods.Texts["en"].Keys);
         var rules = mode.Item.Class.Create();
         Assert.False(rules.Available.HasLimit);

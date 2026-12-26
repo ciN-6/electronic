@@ -9,5 +9,21 @@
   "part.clock-module": "Clock module",
   "part.clock-module.grade.slow": "10 Hz",
   "part.clock-module.grade.fast": "500 Hz",
-  "part.w65c02s": "W65C02S microprocessor"
+  "part.w65c02s": "W65C02S microprocessor",
+  "mode.career": "Career",
+  "tech.hard-wired-nop": "A hard-wired NOP",
+  "career.unknown-part": "No part is called {part}.",
+  "career.unknown-grade": "{part} has no grade {grade}.",
+  "career.not-on-sale": "{part} is not for sale at this grade.",
+  "career.quantity": "The quantity goes from 1 to {max}.",
+  "career.money-not-positive": "{part}: a better grade of equipment is only bought out of a positive balance.",
+  "career.none-left": "No {part} left in the inventory.",
+  "techs.negative-money": "A tech pays 0 or more.",
+  "techs.bad-count": "A tech has at least one of each part placed.",
+  "techs.bad-sale": "A part goes on sale at \"unlock\" or at \"completion\".",
+  "techs.unknown-part": "There is no part {part}.",
+  "techs.unknown-grade": "{part} has no grade {grade}.",
+  "techs.wire-to-place": "{part} is a wire: the parts to place leave wires out.",
+  "techs.unknown-tech": "There is no tech {tech}.",
+  "techs.circle": "These techs wait for each other in a circle: {techs}."
 }

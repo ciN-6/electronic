@@ -1,0 +1,26 @@
+// The trial tech: the W65C02S reads NOP from resistors and three LEDs count. Its money buys the whole build, some 35
+// wires, and leaves a little to replace a few LEDs.
+{
+  "money": 31,
+  "unlockedParts": {
+    "w65c02s": {},
+    "breadboard": {},
+    "power-module": {},
+    "clock-module": {},
+    "resistor-1k": {},
+    "resistor-220": {},
+    "led": {},
+    "push-button": {},
+    "wire": {}
+  },
+  "partsToPlace": {
+    "w65c02s": 1,
+    "breadboard": 1,
+    "power-module": 1,
+    "clock-module": 1,
+    "resistor-1k": 9,
+    "resistor-220": 3,
+    "led": 3,
+    "push-button": 1
+  }
+}
