@@ -28,3 +28,11 @@ A **panel** comes from a mod, `core` included, and is a real Avalonia control in
 - Taking a part in **hand** and pointing at one on the workbench are asked of the program, which owns the workbench.
 
 Decided in [Le contrat des panneaux](https://github.com/ciN-6/electronic/issues/16).
+
+## Amendment: the panel at fault is found, and a panel may scroll itself
+
+Finding the panel behind an error of the dispatcher has been tried. The program looks at the mods whose assemblies are in the stack trace; among several panels of one mod, at the types of the trace, then at where the input was. When that leaves none or several, the playthrough closes as said above.
+
+The program scrolls a view that is too tall, unless the panel says it scrolls itself, such as a list under a header that stays in sight.
+
+Amended in [Jouer en Career : acheter et poser ses Parts](https://github.com/ciN-6/electronic/issues/70).

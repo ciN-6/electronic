@@ -10,6 +10,8 @@ The layout (each panel's drawer, the active tab, folded or open, sizes) is part 
 
 Added for V2, where a **playthrough** replaces the career of this text. ADR-0027 says what a mod gives and `Docs/Spec/v2.md` gives the form.
 
+- **The layout is in the playthrough's file**, not in `career.json`: the field `layout`, which keeps the place of a panel no mod brings. The Zoom of a panel and panels with several copies are not built yet.
+
 - **The program owns the arrangement and knows no panel.** Drawers, tab groups, sizes, Zoom, the View menu and the save of all this are its own; the panels of the game come from `core`.
 - **A panel says whether the playthrough has it**, from the state of the game: the Editor once its tech is unlocked, the face of an Arduino while one is placed. Nothing of this is saved. A panel that is no longer there loses its tab and keeps its place.
 - **The View menu switches a panel on and off.** Choosing a panel that is open closes it; V1 highlighted its tab.
