@@ -282,7 +282,7 @@ public sealed class PanelTests
         player.Run.Leave();
 
         var left = player.SavedLayout().Drawers.Single(drawer => drawer.Side == DrawerSide.Left);
-        Assert.Equal(340, left.Size, 1.0);
+        Assert.Equal(320, left.Size, 1.0);
     }
 
     [AvaloniaFact]
@@ -377,7 +377,7 @@ public sealed class PanelTests
         Assert.False(player.Sees("tab-fragile"));
         player.Run.Leave();
         var layout = player.SavedLayout();
-        Assert.Equal(340, layout.Drawers.Single(drawer => drawer.Side == DrawerSide.Left).Size, 1.0);
+        Assert.Equal(320, layout.Drawers.Single(drawer => drawer.Side == DrawerSide.Left).Size, 1.0);
         Assert.False(layout.Drawers.Single(drawer => drawer.Side == DrawerSide.Bottom).IsOpen);
         Assert.Equal(["fragile"], layout.ClosedPanels);
     }

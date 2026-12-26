@@ -75,6 +75,29 @@ public sealed class ShippedPartsTests : IDisposable
         }
     }
 
+    [Fact]
+    public void Two_mods_that_override_different_fields_of_a_part_of_core_both_take_effect()
+    {
+        var core = Load().Items(HostPoints.Parts).Single(part => part.Id == "clock-module").Item;
+        foreach (var (mod, data) in new[] { ("dear-clock", """{ "grades": { "slow": { "price": 12 } } }"""), ("no-stock", """{ "equipment": false }""") })
+        {
+            var parts = Directory.CreateDirectory(Path.Combine(_player.Path, mod, "parts"));
+            File.WriteAllText(Path.Combine(_player.Path, mod, "mod.json"), $$"""
+                { "id": "{{mod}}", "name": "{{mod}}", "version": "1.0.0", "host": "0.2.0", "loadAfter": ["core"] }
+                """);
+            File.WriteAllText(Path.Combine(parts.FullName, "clock-module.json"), data);
+        }
+
+        var mods = Load();
+
+        Assert.Empty(mods.Refused);
+        var clock = mods.Items(HostPoints.Parts).Single(part => part.Id == "clock-module").Item;
+        Assert.True(core.IsEquipment);
+        Assert.False(clock.IsEquipment);
+        Assert.Equal(12m, clock.FindGrade("slow")!.Price);
+        Assert.Equal(core.FindGrade("fast")!.Price, clock.FindGrade("fast")!.Price);
+    }
+
     // A grade's open positions are a dictionary, which a record compares by reference.
     private static string Written(GradeData grade) =>
         $"{grade.Id} {grade.Price} {string.Join(',', grade.OpenPositions.Select(open => $"{open.Key}={open.Value}").Order(StringComparer.Ordinal))}";

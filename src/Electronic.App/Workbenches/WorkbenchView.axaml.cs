@@ -1,7 +1,9 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Media;
+using Electronic.App.Explanations;
 using Electronic.App.Workbenches.Gestures;
 using Electronic.Contract;
 using Electronic.Host.Builds;
@@ -19,6 +21,11 @@ internal sealed partial class WorkbenchView : UserControl
     private Placer? _placer;
     private GestureDispatcher? _gestures;
     private bool _spaceHeld;
+    // Whether Alt is held, which turns the Net trace on while the pointer is over the workbench.
+    private bool _altHeld;
+    // The Nets of the layout last traced.
+    private NetTopology? _nets;
+    private TopLevel? _top;
     private TimeProvider _time = TimeProvider.System;
     private RunState? _run;
 
@@ -52,6 +59,28 @@ internal sealed partial class WorkbenchView : UserControl
 
     /// <summary>After what is shown was drawn anew, with the hand as it now is.</summary>
     public event Action<Hand>? Refreshed;
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        // Alt is followed whatever has the focus.
+        _top = TopLevel.GetTopLevel(this)!;
+        _top.AddHandler(KeyDownEvent, OnAltKey, RoutingStrategies.Tunnel, handledEventsToo: true);
+        _top.AddHandler(KeyUpEvent, OnAltKey, RoutingStrategies.Tunnel, handledEventsToo: true);
+        if (_top is Window window)
+            window.Deactivated += OnDeactivated;
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnDetachedFromVisualTree(e);
+        // Kept from the attachment: once detached, the view has no top level to ask for.
+        _top!.RemoveHandler(KeyDownEvent, OnAltKey);
+        _top.RemoveHandler(KeyUpEvent, OnAltKey);
+        if (_top is Window window)
+            window.Deactivated -= OnDeactivated;
+        _top = null;
+    }
 
     public WorkbenchState State => _state ?? throw new InvalidOperationException("The workbench has no state yet.");
 
@@ -168,13 +197,32 @@ internal sealed partial class WorkbenchView : UserControl
     }
 
     /// <summary>Brings a part to the middle and outlines it; nothing for one that is not placed.</summary>
-    public void PointAt(int partId)
+    public void PointAt(int partId) => PointAt(new Pointing([partId]));
+
+    /// <summary>
+    /// Brings the first placed part a link names to the middle and outlines them all, or that pin of each; nothing when
+    /// none is placed.
+    /// </summary>
+    public void Show(ReferenceTarget target) => PointAt(Placed(target));
+
+    /// <summary>Outlines what the link under the pointer names, without moving the view; none when it left.</summary>
+    public void Hover(ReferenceTarget? target)
     {
-        if (State.Layout.Part(partId) is not { } part)
+        State.Hovering = target is null ? null : Placed(target);
+        Refresh();
+    }
+
+    private Pointing Placed(ReferenceTarget target) =>
+        new([.. State.Layout.Parts.Where(part => part.Data.Id == target.PartId).Select(part => part.Part.Id)], target.Pin);
+
+    private void PointAt(Pointing pointing)
+    {
+        if (pointing.Parts.Count == 0 || State.Layout.Part(pointing.Parts[0]) is not { } first)
             return;
 
-        State.PointedAt = partId;
-        State.Camera.CentreOn(part.Bounds.Centre, Viewport.Bounds.Width, Viewport.Bounds.Height);
+        State.PointedAt = pointing;
+        var at = pointing.Pin is { } pin ? first.Pins[pin - 1] : first.Bounds.Centre;
+        State.Camera.CentreOn(at, Viewport.Bounds.Width, Viewport.Bounds.Height);
         Refresh();
     }
 
@@ -205,8 +253,27 @@ internal sealed partial class WorkbenchView : UserControl
         _ => PointerKey.Left,
     };
 
+    private void OnAltKey(object? sender, KeyEventArgs e)
+    {
+        if (e.Key is not (Key.LeftAlt or Key.RightAlt))
+            return;
+
+        // Handled, or releasing Alt would give the next keys to a menu: the window's own on Windows.
+        e.Handled = true;
+        _altHeld = e.RoutedEvent == KeyDownEvent;
+        Refresh();
+    }
+
+    /// <summary>The release of Alt goes to whatever took the focus, as after Alt+Tab.</summary>
+    private void OnDeactivated(object? sender, EventArgs e)
+    {
+        _altHeld = false;
+        Refresh();
+    }
+
     private PointerInput Input(PointerEventArgs e, PointerKey key, PartLine? line)
     {
+        _altHeld = e.KeyModifiers.HasFlag(KeyModifiers.Alt);
         var at = e.GetPosition(Viewport);
         return new(
             key, at.X, at.Y, State.Camera.ToWorkbench(at.X, at.Y), new Rect(Viewport.Bounds.Size).Contains(at),
@@ -225,6 +292,8 @@ internal sealed partial class WorkbenchView : UserControl
         Lights.Show(state.Layout, _run, camera.Zoom);
         PreviewParts.Show(_gestures.Preview ?? _placer.Preview(), camera.Zoom);
 
+        var pointing = state.Hovering ?? state.PointedAt;
+        List<LaidPart> pointed = [.. (pointing?.Parts ?? []).Select(state.Layout.Part).OfType<LaidPart>()];
         PaintPoint? pointer = _pointerAt is { } p ? camera.ToWorkbench(p.X, p.Y) : null;
         Effects.Show(new(
             camera.Zoom,
@@ -236,9 +305,25 @@ internal sealed partial class WorkbenchView : UserControl
             _gestures.WireInProgress,
             pointer is { } named ? state.Layout.PinTagAt(named) : null)
         {
-            Pointed = state.PointedAt is { } pointed && state.Layout.Part(pointed) is { } part ? Outline(part) : null,
+            Pointed = pointed.Count == 0 ? null
+                : [.. pointed.Select(part => pointing!.Pin is { } pin ? Around(part.Pins[pin - 1]) : Outline(part))],
+            PointedPins = pointing?.Pin is { } number
+                ? [.. pointed.Select(part => new PinTag(part.Pins[number - 1], PinLabels.Tag(part.Data, number)))]
+                : [],
+            Trace = TraceAt(state, pointer),
         });
         Refreshed?.Invoke(state.Hand);
+    }
+
+    /// <summary>The Net trace follows Alt and the pointer, and is off with a part in hand or while a gesture changes the build.</summary>
+    private NetTrace TraceAt(WorkbenchState state, PaintPoint? pointer)
+    {
+        if (!_altHeld || pointer is not { } at || state.Hand.Part is not null || _gestures!.IsChanging)
+            return NetTrace.None;
+
+        if (_nets?.Layout != state.Layout)
+            _nets = new(state.Layout);
+        return _nets.TraceAt(at);
     }
 
     private static IReadOnlyList<PaintPoint>? SelectionOutline(WorkbenchState state)
@@ -250,9 +335,12 @@ internal sealed partial class WorkbenchView : UserControl
         return state.Layout.Part(selected.Id) is { } part ? Outline(part) : null;
     }
 
-    private static IReadOnlyList<PaintPoint> Outline(LaidPart part)
+    private static IReadOnlyList<PaintPoint> Outline(LaidPart part) => Corners(part.Bounds.Inflate(20));
+
+    private static IReadOnlyList<PaintPoint> Around(PaintPoint pin) => Corners(new(pin.X - 50, pin.Y - 50, 100, 100));
+
+    private static IReadOnlyList<PaintPoint> Corners(PaintRectangle around)
     {
-        var around = part.Bounds.Inflate(20);
         PaintPoint topLeft = new(around.X, around.Y);
         return [topLeft, new(around.Right, around.Y), new(around.Right, around.Bottom), new(around.X, around.Bottom), topLeft];
     }

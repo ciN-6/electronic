@@ -56,6 +56,26 @@ public sealed class RunViewTests
     private static IReadOnlyList<Smoke> Smokes(Ui ui) => ui.Find<SmokeLayer>("Smokes").Shown;
 
     [AvaloniaFact]
+    public void What_a_mod_announces_shows_for_a_while_apart_from_what_went_wrong()
+    {
+        var ui = Open();
+        var announcement = ui.Find<Border>("Announcement");
+        Assert.False(announcement.IsVisible);
+
+        _logic.Raise(new Announced(new("app.power")));
+        ui.Settle();
+
+        Assert.True(announcement.IsVisible);
+        Assert.Equal("Power", ui.Find<TextBlock>("AnnouncementText").Text);
+        Assert.Contains("announcement", announcement.Classes);
+        Assert.DoesNotContain("notice", announcement.Classes);
+        Assert.Null(Said(ui));
+
+        ui.Wait(MainWindow.AnnouncementTime.TotalSeconds);
+        Assert.False(announcement.IsVisible);
+    }
+
+    [AvaloniaFact]
     public void The_power_switch_asks_the_logic_and_shows_what_the_last_snapshot_says()
     {
         var ui = Open();

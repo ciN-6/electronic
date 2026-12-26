@@ -30,6 +30,9 @@ public sealed record CommandDone(long Number, int? PlacedId) : LogicEvent;
 /// <summary>Nothing changed.</summary>
 public sealed record CommandRefused(long Number, Message Reason) : LogicEvent;
 
+/// <summary>A mod has something good to say, such as a success.</summary>
+public sealed record Announced(Message Announcement) : LogicEvent;
+
 /// <summary>Something of a placed part burnt out. The build in the next snapshot says what.</summary>
 public sealed record PartBurntOut(int Id, Message Reason) : LogicEvent;
 

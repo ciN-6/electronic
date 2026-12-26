@@ -48,9 +48,17 @@ public sealed class InventoryPanel : IPanel
                 ((TextBlock)((Grid)line.Child!).Children[1]).Text =
                     context.Text(new("core.inventory.count", MessageArgument.Number("count", left[copy])));
             Mark();
+            Point();
+        }
+
+        void Point()
+        {
+            foreach (var (copy, line) in list.Lines)
+                line.Classes.Set(PanelLook.Pointed, context.PointedPart == copy.PartId);
         }
 
         context.StateChanged += Show;
+        context.PointedPartChanged += Point;
         context.HandChanged += () =>
         {
             Mark();

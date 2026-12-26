@@ -24,6 +24,10 @@ internal static class LogicMessages
 
     public static Message LayoutRefused() => new("layout.refused");
 
+    public static Message ObserverFailed(string mod, string type, string message) => new(
+        "logic.observer-failed", MessageArgument.Raw("mod", mod), MessageArgument.Raw("type", type),
+        MessageArgument.Raw("message", message));
+
     public static Message PartFailed(string mod, string partKey, string type, string message) => new(
         "logic.part-failed", MessageArgument.Raw("mod", mod), MessageArgument.Key("part", partKey),
         MessageArgument.Raw("type", type), MessageArgument.Raw("message", message));

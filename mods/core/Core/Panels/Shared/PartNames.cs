@@ -21,6 +21,10 @@ internal sealed class PartNames(IPanelContext context)
                 MessageArgument.Key("part", part.NameKey), MessageArgument.Key("grade", part.GradeNameKey(copy.Grade))));
     }
 
+    /// <summary>The name of the part, whatever its grade.</summary>
+    public string Of(string partId) =>
+        _parts.TryGetValue(partId, out var part) ? context.Text(new(part.NameKey)) : partId;
+
     public int Rank(PartCopy copy)
     {
         var grades = _parts.GetValueOrDefault(copy.PartId)?.Grades ?? [];

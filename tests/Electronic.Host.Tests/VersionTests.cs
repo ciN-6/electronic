@@ -12,7 +12,8 @@ public sealed class VersionTests : IDisposable
     [InlineData("0.1.0", true)]
     [InlineData("0.0.9", true)]
     [InlineData("0.1.7-beta+1", true)]
-    [InlineData("0.3.0", false)]
+    [InlineData("0.3.0", true)]
+    [InlineData("0.4.0", false)]
     [InlineData("1.0.0", false)]
     public void The_host_version_a_mod_asks_for_is_checked_against_the_contract(string asked, bool accepted)
     {
@@ -23,14 +24,16 @@ public sealed class VersionTests : IDisposable
         if (accepted)
             Assert.Equal(["alpha"], loaded.Ids());
         else
-            Assert.Equal((asked, "0.2.0"), (loaded.Refusal("alpha", "host-version").Reason.Arg("version"),
+            Assert.Equal((asked, "0.3.0"), (loaded.Refusal("alpha", "host-version").Reason.Arg("version"),
                 loaded.Refused[0].Reason.Arg("installed")));
     }
 
     [Theory]
     [InlineData("0.1.0", true, true)]
     [InlineData("0.2.0", true, true)]
-    [InlineData("0.3.0", true, false)]
+    [InlineData("0.3.0", true, true)]
+    [InlineData("0.4.0", true, true)]
+    [InlineData("0.5.0", true, false)]
     [InlineData("0.1.0", false, false)]
     public void The_panels_version_is_checked_against_the_panels_contract(string asked, bool given, bool accepted)
     {

@@ -13,6 +13,9 @@ internal sealed partial class MainWindow : Window
     /// <summary>How long what happened to a running build stays on screen.</summary>
     public static readonly TimeSpan NoticeTime = TimeSpan.FromSeconds(6);
 
+    /// <summary>How long what a mod announces stays over the workbench.</summary>
+    public static readonly TimeSpan AnnouncementTime = TimeSpan.FromSeconds(8);
+
     private IScreen? _screen;
 
     public MainWindow(MessageFormatter formatter)

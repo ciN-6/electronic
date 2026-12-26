@@ -13,7 +13,7 @@ The measures of speed, in Release.
 
 ## The hard-wired NOP
 
-`Electronic.Benchmarks` runs the build of the first slice, a W65C02S reading `NOP` with three LEDs on A0 to A2, clocked at 1 MHz by a part of its own. From the root of the repository, with nothing heavy running beside it:
+`Electronic.Benchmarks` runs the build of the first slice, a W65C02S reading `NOP` with three LEDs on A0 to A2, clocked at 1 MHz by a part of its own, with the Career's validation judging the count all along: the trial tech's threshold is put out of reach, so that it never succeeds. From the root of the repository, with nothing heavy running beside it:
 
 ```
 dotnet run -c Release --project bench/Electronic.Benchmarks

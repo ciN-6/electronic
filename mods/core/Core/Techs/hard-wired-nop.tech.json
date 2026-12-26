@@ -22,5 +22,9 @@
     "resistor-220": 3,
     "led": 3,
     "push-button": 1
+  },
+  // Three LEDs that count, at any speed.
+  "successConditions": {
+    "nop": { "metric": "work-units-per-second", "threshold": 0 }
   }
 }

@@ -11,6 +11,9 @@ namespace Electronic.Host.Mods;
 /// <remarks>Brought over from ModLoadContext.cs in V1 (6502-builder, c25b817).</remarks>
 internal sealed class ModLoadContext : AssemblyLoadContext
 {
+    /// <summary>What the name of the context of a mod starts with, before the mod's id.</summary>
+    internal const string Prefix = "mod:";
+
     private static readonly Assembly Host = typeof(IModClass).Assembly;
 
     private readonly Assembly? _panels;
@@ -19,7 +22,7 @@ internal sealed class ModLoadContext : AssemblyLoadContext
 
     public ModLoadContext(
         ModCandidate mod, Assembly? panels, IEnumerable<(string Contract, ModLoadContext Owner)> dependencies)
-        : base($"mod:{mod.Id}", isCollectible: false)
+        : base(Prefix + mod.Id, isCollectible: false)
     {
         _panels = panels;
         _own = mod.Assemblies.ToDictionary(a => a.Name, a => a.Path, StringComparer.OrdinalIgnoreCase);

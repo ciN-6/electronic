@@ -246,13 +246,14 @@ internal sealed class DrawersModel
         ClosedPanels = [.. _closed],
     };
 
-    // The sizes of V1, its top drawer folded.
+    // Narrower than in V1, so that the Inventory and an explanation leave the workbench half of a window 1280 wide; the
+    // top drawer folded.
     private static Drawer Default(DrawerSide side)
     {
         var drawer = side switch
         {
-            DrawerSide.Left => new Drawer(side, true, 280),
-            DrawerSide.Right => new Drawer(side, true, 400),
+            DrawerSide.Left => new Drawer(side, true, 260),
+            DrawerSide.Right => new Drawer(side, true, 360),
             DrawerSide.Top => new Drawer(side, false, 220),
             _ => new Drawer(side, true, 180),
         };

@@ -59,6 +59,8 @@ public sealed class LogicLoop : ILogicChannels
         _modeMod = playthrough.ModeMod;
         _partMods = playthrough.PartMods;
         _parts = playthrough.Parts.ToDictionary(part => part.Id, StringComparer.Ordinal);
+        _hub.Watches.IsInCircuit = id =>
+            _workbench.State.Parts.Any(part => part.Id == id && part.Ghost is null && _parts[part.PartId].Pins.Count > 0);
         _time = time ?? TimeProvider.System;
         _seeds = seeds ?? (() => (ulong)Random.Shared.NextInt64(long.MinValue, long.MaxValue));
         _seed = playthrough.Seed;
@@ -120,6 +122,9 @@ public sealed class LogicLoop : ILogicChannels
                 wait = until;
         }
 
+        while (_hub.Announcements.TryDequeue(out var announcement))
+            _events.Enqueue(new Announced(announcement));
+
         if (Interlocked.Exchange(ref _snapshotRequested, 0) == 1)
         {
             // A mode that never said what is left has nothing to hand out.
@@ -166,7 +171,7 @@ public sealed class LogicLoop : ILogicChannels
     {
         if (_run is not null)
         {
-            _run = null;
+            EndRun();
             _workbench.PowerChanged(false);
         }
 
@@ -198,6 +203,10 @@ public sealed class LogicLoop : ILogicChannels
 
     private void Apply(Command command)
     {
+        // What was raised since the last slice is heard before a command can drop its watch.
+        if (_run is not null)
+            Settle();
+
         if (command is SwitchPower power)
         {
             Switch(power);
@@ -228,9 +237,15 @@ public sealed class LogicLoop : ILogicChannels
             return;
 
         if (command is SetControl set)
+        {
             _run.SetControl(set.Id, set.Control, set.Value);
+        }
         else
+        {
             _run.Load(_workbench.State);
+            _hub.Watches.Start();
+        }
+
         Settle();
     }
 
@@ -246,7 +261,7 @@ public sealed class LogicLoop : ILogicChannels
         Message? refusal;
         try
         {
-            refusal = handle(command.Payload);
+            refusal = _hub.Watches.During(WatchTiming.AtOnce, () => handle(command.Payload));
         }
         catch (Exception error)
         {
@@ -256,12 +271,17 @@ public sealed class LogicLoop : ILogicChannels
         if (refusal is not null)
         {
             _events.Enqueue(new CommandRefused(command.Number, refusal));
-            return;
+        }
+        else
+        {
+            // What it did may have changed the copies left.
+            _workbench.AskAvailable();
+            _events.Enqueue(new CommandDone(command.Number, null));
         }
 
-        // What it did may have changed the copies left.
-        _workbench.AskAvailable();
-        _events.Enqueue(new CommandDone(command.Number, null));
+        // For a watch it started.
+        if (_run is not null)
+            Settle();
     }
 
     private void Keep(KeepLayout command)
@@ -291,17 +311,34 @@ public sealed class LogicLoop : ILogicChannels
             return;
         }
 
+        var run = command.On ? new PoweredRun(_parts, (_seed = _seeds()).Value, _time) : null;
+        if (run is null)
+            EndRun();
+        else
+            _hub.Watches.Run = run;
+
         _workbench.PowerChanged(command.On);
         _events.Enqueue(new CommandDone(command.Number, null));
-        _run = command.On ? new(_parts, (_seed = _seeds()).Value, _time) : null;
+        _run = run;
         if (_run is null)
             return;
 
         _run.Load(_workbench.State);
+        _hub.Watches.Start();
         Settle();
     }
 
-    /// <summary>Keeps what the run burnt, and cuts the power when a part failed.</summary>
+    private void EndRun()
+    {
+        _run = null;
+        _hub.Watches.DropAll();
+        _hub.Watches.Run = null;
+    }
+
+    /// <summary>
+    /// Keeps what the run burnt, lets the observers that asked to be heard, and cuts the power when a part or an observer
+    /// failed.
+    /// </summary>
     private void Settle()
     {
         var run = _run!;
@@ -320,23 +357,37 @@ public sealed class LogicLoop : ILogicChannels
             _events.Enqueue(new PartBurntOut(part.Id, reason));
         }
 
-        if (run.Failure is not { } failure)
-            return;
+        // What a mode does when it is heard may change the copies left. Only then: asking allocates.
+        if (_hub.Watches.Deliver(out var raised))
+            _workbench.AskAvailable();
 
+        if (run.Failure is { } failed)
+            Cut(PartFailed(failed));
+        else if ((raised ?? (run.ObserverFault is { } fault ? RunWatches.Blame(fault) : null)) is { } observer)
+            Cut(LogicMessages.ObserverFailed(observer.Mod, observer.Error.GetType().Name, observer.Error.Message));
+    }
+
+    private Message PartFailed(PartFailure failure)
+    {
         var error = failure.Error;
         var name = _parts[failure.PartId].NameKey;
         var (type, message) = (error.GetType().Name, error.Message);
-        _run = null;
-        _events.Enqueue(new PowerCut(_partMods.TryGetValue(failure.PartId, out var mod)
+        return _partMods.TryGetValue(failure.PartId, out var mod)
             ? LogicMessages.PartFailed(mod, name, type, message)
-            : LogicMessages.PartFailedUnknown(name, type, message)));
+            : LogicMessages.PartFailedUnknown(name, type, message);
+    }
+
+    private void Cut(Message reason)
+    {
+        EndRun();
+        _events.Enqueue(new PowerCut(reason));
         _workbench.PowerChanged(false);
     }
 
     private void Fail(Message reason)
     {
         _over = true;
-        _run = null;
+        EndRun();
         _events.Enqueue(new LogicFailed(reason));
     }
 

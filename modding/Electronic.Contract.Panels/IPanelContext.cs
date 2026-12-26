@@ -28,6 +28,15 @@ public interface IPanelContext
     /// <summary>The program's drawing of a part, scaled to fit the control; empty for a part nobody brings.</summary>
     Control DrawPart(string partId);
 
+    /// <summary>
+    /// An explanation laid out for the player: a Markdown document of the mods, <c>lang/&lt;language&gt;/**/*.md</c>, asked
+    /// for by its path without language and suffix, such as <c>techs/blink</c>. It holds headings, paragraphs, lists,
+    /// tables, code, bold and italic, and links to a part (<c>part:&lt;id&gt;</c>) or one of its pins
+    /// (<c>pin:&lt;id&gt;/&lt;number&gt;</c>), which point at it on the workbench. What it cannot show is said where it is
+    /// written. A new control at each call.
+    /// </summary>
+    Control Explanation(string document);
+
     /// <summary>The copy the player holds, to place on the workbench.</summary>
     PartCopy? InHand { get; }
 
@@ -40,6 +49,15 @@ public interface IPanelContext
     /// or puts it back if it already was. Without a press it is only taken.
     /// </summary>
     void TakeInHand(PartCopy copy, PointerPressedEventArgs? pressed = null);
+
+    /// <summary>
+    /// The id of the part a link of an explanation under the pointer names, placed or not; null while the pointer is on
+    /// none. A panel that lists parts marks it, so that the player finds one still to place.
+    /// </summary>
+    string? PointedPart { get; }
+
+    /// <summary><see cref="PointedPart"/> changed, raised as <see cref="StateChanged"/> is.</summary>
+    event Action? PointedPartChanged;
 
     /// <summary>Brings a placed part to the middle of the workbench and outlines it until the player presses there.</summary>
     /// <param name="partId">The <see cref="BuiltPart.Id"/> of the part.</param>

@@ -1,3 +1,4 @@
+using Electronic.Contract;
 using Electronic.Simulation.Compilation;
 using Electronic.Simulation.Nets;
 using Electronic.Simulation.Parts;
@@ -10,13 +11,17 @@ namespace Electronic.Simulation;
 /// Simulates a circuit over simulated time: digital nets as levels in an event queue, analog ones solved in volts and amperes
 /// (ADR-0028). The same seed and circuit give the same run, however time is cut into <see cref="Advance"/> calls.
 /// </summary>
-/// <remarks>Everything the loop needs is made in <see cref="Load"/>: <see cref="Advance"/> and <see cref="SetControl"/> allocate nothing.</remarks>
+/// <remarks>
+/// Everything the loop needs is made in <see cref="Load"/> and <see cref="Watch"/>: <see cref="Advance"/> and
+/// <see cref="SetControl"/> allocate nothing.
+/// </remarks>
 public sealed class SimulationEngine
 {
     private readonly ulong _seed;
     private readonly EngineOptions _options;
     private readonly Timeline _time;
     private readonly Reports _reports = new();
+    private readonly Watches _watches = new();
     private CompiledCircuit? _circuit;
     private Stepper? _stepper;
 
@@ -33,10 +38,12 @@ public sealed class SimulationEngine
     /// <summary>Simulated time, in nanoseconds.</summary>
     public long Now => _time.Now;
 
-    /// <summary>Whether a chip threw, which ends the run: nothing moves any more.</summary>
-    public bool IsStopped => Fault is not null;
+    /// <summary>Whether a chip or an observer threw, which ends the run: nothing moves any more.</summary>
+    public bool IsStopped => Fault is not null || ObserverFault is not null;
 
     public PartFault? Fault => _stepper?.Fault;
+
+    public ObserverFault? ObserverFault => _watches.Fault;
 
     /// <summary>How many times the next burn-out was looked for since the last <see cref="Load"/>: for the tests.</summary>
     internal long BurnScans => _stepper?.BurnScans ?? 0;
@@ -48,14 +55,15 @@ public sealed class SimulationEngine
 
     /// <summary>
     /// Takes a circuit and runs its first instant, at <see cref="Now"/>. Called again while running, the parts left in place
-    /// keep their state.
+    /// keep their state, and every watch is dropped: whoever wants one on the new circuit starts it after.
     /// </summary>
-    /// <exception cref="InvalidOperationException">A chip threw: that run is over, and a new engine is needed.</exception>
+    /// <exception cref="InvalidOperationException">A chip or an observer threw: that run is over, and a new engine is needed.</exception>
     /// <exception cref="ArgumentException">The circuit or a part's data is wrong: nothing changes.</exception>
     public void Load(Circuit circuit)
     {
-        if (IsStopped) throw new InvalidOperationException("A chip threw and the run is over: a new engine is needed.");
+        if (IsStopped) throw new InvalidOperationException("A chip or an observer threw and the run is over: a new engine is needed.");
         CircuitCheck.Check(circuit);
+        _watches.DropAll();
 
         var former = new Dictionary<PartState, Net?[]>();
         if (_circuit is not null)
@@ -86,7 +94,7 @@ public sealed class SimulationEngine
         _circuit = Compiler.Compile(circuit, parts, _options);
         Recompiler.CarryFloating(former, parts);
         _reports.Reserve(_circuit.Elements.Length + _circuit.Supplies.Length + _circuit.Chips.Length + 1);
-        _stepper = new Stepper(_circuit, _time, _reports, _options);
+        _stepper = new Stepper(_circuit, _time, _reports, _watches, _options);
         foreach (var (chip, exception) in failed)
             _stepper.Fail(chip, exception);
         foreach (var part in moved)
@@ -101,7 +109,7 @@ public sealed class SimulationEngine
         ArgumentOutOfRangeException.ThrowIfNegative(nanoseconds);
         var stepper = Running();
         var target = Math.Min(Timeline.After(_time.Now, nanoseconds), Timeline.Never - 1);
-        while (stepper.Fault is null)
+        while (stepper.Fault is null && _watches.Fault is null)
         {
             var next = Math.Min(_time.Events.NextTime, stepper.NextBurn);
             if (next > target)
@@ -121,7 +129,7 @@ public sealed class SimulationEngine
         var stepper = Running();
         var part = Part(partId);
         if ((uint)control >= (uint)part.Controls.Length) throw new ArgumentException($"Part {partId} has no control {control}.", nameof(control));
-        if (stepper.Fault is not null || part.Controls[control] == value) return;
+        if (IsStopped || part.Controls[control] == value) return;
 
         var contacts = part.Contacts;
         for (var i = 0; i < contacts.Length; i++)
@@ -134,6 +142,28 @@ public sealed class SimulationEngine
         part.Controls[control] = value;
         if (part.Chip is { IsOn: true } chip) stepper.List(chip);
         stepper.Run();
+    }
+
+    /// <summary>
+    /// Watches parts of the circuit, given to the observer by their rank in <paramref name="partIds"/>, and calls its
+    /// <see cref="IRunObserver.Begin"/> at once. From then on it is observed at the end of each instant that changed something
+    /// of them. On a stopped engine the watch comes back dropped and nothing is called.
+    /// </summary>
+    /// <exception cref="ArgumentException">There is no such part: nothing is watched.</exception>
+    /// <exception cref="InvalidOperationException">No circuit is loaded, or an observer is being called.</exception>
+    public RunWatch Watch(IRunObserver observer, IReadOnlyList<int> partIds)
+    {
+        ArgumentNullException.ThrowIfNull(observer);
+        Running();
+        if (_watches.IsCalling) throw new InvalidOperationException("A watch cannot start while an observer is called.");
+        var parts = new PartState[partIds.Count];
+        for (var i = 0; i < parts.Length; i++)
+            parts[i] = Part(partIds[i]);
+
+        var watch = new RunWatch(observer, parts, _time, _circuit!.Bits, _seed);
+        if (IsStopped) watch.Drop();
+        else _watches.Start(watch, _time.Now);
+        return watch;
     }
 
     /// <summary>A net as the host sees it.</summary>

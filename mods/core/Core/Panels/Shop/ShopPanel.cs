@@ -38,7 +38,7 @@ public sealed class ShopPanel : IPanel
             if (context.State.Find<CareerState>() is not { } career)
                 return;
 
-            money.Text = Money(context, career.Money);
+            money.Text = Money.Format(context, career.Money);
             PanelLook.Paint(money, career.Money < 0 ? PaletteRoles.TroubleText : PaletteRoles.Accent);
             var offers = career.Offers.ToDictionary(offer => offer.Copy);
             list.Show([.. career.Offers.Select(offer => offer.Copy)], copy => (Line(context, offers[copy], names.Of(copy)), names.Of(copy)));
@@ -49,16 +49,6 @@ public sealed class ShopPanel : IPanel
         return list;
     }
 
-    /// <summary>An amount of money, written as the text of the language says; exact to the cent.</summary>
-    private static string Money(IPanelContext context, decimal amount)
-    {
-        var cents = (long)decimal.Round(Math.Abs(amount) * 100);
-        return context.Text(new("core.money",
-            MessageArgument.Raw("sign", amount < 0 ? "-" : ""),
-            MessageArgument.Number("units", cents / 100),
-            MessageArgument.Raw("cents", (cents % 100).ToString("00", CultureInfo.InvariantCulture))));
-    }
-
     private static Border Line(IPanelContext context, ShopOffer offer, string name)
     {
         var id = $"{offer.Copy.PartId}-{offer.Copy.Grade}";
@@ -66,7 +56,7 @@ public sealed class ShopPanel : IPanel
 
         var price = PanelLook.Text(PaletteRoles.Accent);
         price.Name = $"price-{id}";
-        price.Text = Money(context, offer.Price);
+        price.Text = Money.Format(context, offer.Price);
         price.VerticalAlignment = VerticalAlignment.Center;
 
         // A better grade of equipment is bought one at a time.

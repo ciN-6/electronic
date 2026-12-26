@@ -20,7 +20,7 @@
 
   <ItemGroup>
     <!-- The build of the first slice, as the tests have it. -->
-    <Compile Include="../../tests/Electronic.Integration.Tests/NopBuild.cs;../../tests/Electronic.Integration.Tests/NopRun.cs;../../tests/Electronic.Integration.Tests/ProgramOutput.cs" LinkBase="Shared" />
+    <Compile Include="../../tests/Electronic.Integration.Tests/JudgedCareer.cs;../../tests/Electronic.Integration.Tests/NopBuild.cs;../../tests/Electronic.Integration.Tests/NopRun.cs;../../tests/Electronic.Integration.Tests/ProgramOutput.cs" LinkBase="Shared" />
     <Compile Include="../../tests/Shared/RepositoryRoot.cs;../../tests/Shared/HandClock.cs" LinkBase="Shared" />
   </ItemGroup>
 

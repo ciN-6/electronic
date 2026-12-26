@@ -18,6 +18,8 @@ public sealed class PlaythroughContextTests
     {
         public IPlaythroughContext Context { get; private set; } = null!;
 
+        public bool Greets { get; set; }
+
         public int Begun { get; private set; }
 
         public int Total { get; private set; }
@@ -37,6 +39,8 @@ public sealed class PlaythroughContextTests
             context.Publish(new Total(0));
             context.Publish<Unknown>(null);
             context.Handle<Add>(Handle);
+            if (Greets)
+                context.Announce(new("test.begun"));
         }
 
         private Message? Handle(Add add)
@@ -49,6 +53,8 @@ public sealed class PlaythroughContextTests
                 Context.Handle<string>(_ => null);
             if (add.Amount == 98)
                 Context.Publish("late");
+            if (add.Amount == 7)
+                Context.Announce(new("test.seven"));
             Total += add.Amount;
             Stock += add.Amount;
             Context.Publish(new Total(Total));
@@ -72,6 +78,20 @@ public sealed class PlaythroughContextTests
     private readonly LogicDriver _driver;
 
     public PlaythroughContextTests() => _driver = new(_mode);
+
+    [Fact]
+    public void What_a_mod_announces_reaches_the_view_said_as_it_starts_or_later()
+    {
+        var driver = new LogicDriver(new Counter { Greets = true });
+        driver.Slice();
+        Assert.Equal([new Announced(new("test.begun"))], driver.Events().OfType<Announced>());
+        _driver.Slice();
+
+        _driver.Send(n => new ModCommand(n, new Add(7)));
+        _driver.Slice();
+
+        Assert.Equal([new Announced(new("test.seven"))], _driver.Events().OfType<Announced>());
+    }
 
     [Fact]
     public void A_mode_begins_once_before_the_logic()

@@ -52,6 +52,12 @@ internal sealed class PoweredRun
     /// <summary>The part that failed; the run is then over.</summary>
     public PartFailure? Failure { get; private set; }
 
+    /// <summary>The observer that threw in the engine; the run is then over.</summary>
+    public ObserverFault? ObserverFault => _engine.ObserverFault;
+
+    /// <summary>Starts a watch on parts of the loaded circuit.</summary>
+    public RunWatch Watch(IRunObserver observer, IReadOnlyList<int> partIds) => _engine.Watch(observer, partIds);
+
     /// <summary>Compiles the build. The parts that stay keep their chip and their state; a new one gets its chip.</summary>
     public void Load(BuildState build)
     {

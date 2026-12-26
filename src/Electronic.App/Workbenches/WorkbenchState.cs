@@ -37,8 +37,11 @@ internal sealed class WorkbenchState
 
     public Camera Camera { get; } = new();
 
-    /// <summary>The part a panel points at, until the player presses on the workbench.</summary>
-    public int? PointedAt { get; set; }
+    /// <summary>What a panel points at, until the player presses on the workbench.</summary>
+    public Pointing? PointedAt { get; set; }
+
+    /// <summary>What the link under the pointer names, which is shown instead while it is.</summary>
+    public Pointing? Hovering { get; set; }
 
     /// <summary>The id the next part would likely take, which gives a wire in preview its colour.</summary>
     public int NextId => _lastId + 1;

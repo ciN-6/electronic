@@ -181,10 +181,16 @@ internal sealed record Effects(
     PinTag? HoveredPin)
 {
     /// <summary>The outline of the part a panel points at.</summary>
-    public IReadOnlyList<PaintPoint>? Pointed { get; init; }
+    public IReadOnlyList<IReadOnlyList<PaintPoint>>? Pointed { get; init; }
+
+    /// <summary>The names of the pins pointed at.</summary>
+    public IReadOnlyList<PinTag> PointedPins { get; init; } = [];
+
+    /// <summary>The Net under the pointer while Alt is held.</summary>
+    public NetTrace Trace { get; init; } = NetTrace.None;
 }
 
-/// <summary>The hole under the pointer, the wire being drawn, the selection, the name of the pin under the pointer.</summary>
+/// <summary>The hole under the pointer, the wire being drawn, the selection, the Net trace, the name of the pin under the pointer.</summary>
 internal sealed class EffectsLayer : WorkbenchLayer
 {
     private static readonly PaintColor Highlight = new(0x1E, 0x78, 0xE0);
@@ -215,7 +221,7 @@ internal sealed class EffectsLayer : WorkbenchLayer
             painter.Path(builder.Build(), null, new(Highlight, 14, RoundCaps: true));
         }
 
-        if (Shown.Pointed is { Count: > 2 } pointed)
+        foreach (var pointed in Shown.Pointed ?? [])
         {
             var builder = new PaintPathBuilder(pointed[0]);
             for (var i = 1; i < pointed.Count; i++)
@@ -233,7 +239,38 @@ internal sealed class EffectsLayer : WorkbenchLayer
 
         if (Shown.Hovered is { } hovered)
             painter.Ellipse(hovered, 30, 30, null, new(Highlight, 8));
+        DrawNetTrace(painter, Shown.Trace);
+        foreach (var named in Shown.PointedPins)
+            PinLabels.DrawTag(painter, named, Shown.Zoom);
         if (Shown.HoveredPin is { } pin)
             PinLabels.DrawTag(painter, pin, Shown.Zoom);
+    }
+
+    private static void DrawNetTrace(IPainter painter, NetTrace trace)
+    {
+        foreach (var wire in trace.Wires)
+        {
+            var builder = new PaintPathBuilder(wire[0]);
+            for (var i = 1; i < wire.Count; i++)
+                builder.LineTo(wire[i]);
+            painter.Path(builder.Build(), null, new(Highlight.WithAlpha(0xB0), 30, RoundCaps: true));
+        }
+
+        foreach (var hole in trace.Holes)
+            painter.Ellipse(hole, 32, 32, Highlight.WithAlpha(0x60), new(Highlight, 8));
+
+        foreach (var pin in trace.Pins)
+        {
+            // The pin's ring, then its name on a plate, at a size that reads on a part drawn small.
+            painter.Ellipse(pin.At, 44, 44, null, new(Highlight, 12));
+            if (pin.Name.Length == 0)
+                continue;
+            var width = 40 + 46 * pin.Name.Length;
+            var plate = new PaintRectangle(pin.At.X - width / 2.0, pin.At.Y - 190, width, 110);
+            painter.Rectangle(plate, new(0x10, 0x20, 0x40), new(Highlight, 8), cornerRadius: 20);
+            painter.Text(
+                PaintText.Raw(pin.Name), new(pin.At.X, plate.Y + plate.Height / 2), 80, new(0xFF, 0xFF, 0xFF),
+                Electronic.Contract.TextAlignment.Centre);
+        }
     }
 }

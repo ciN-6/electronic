@@ -1,3 +1,4 @@
+using Electronic.Contract;
 using Electronic.Contract.Chips;
 using Electronic.Simulation;
 using Electronic.Simulation.Tests;
@@ -39,6 +40,50 @@ public sealed class SimulationEngineAllocationTests
                 for (var i = 0; i < 100; i++)
                     engine.Advance(30 * Microsecond);
                 Assert.True(processor.Cycles.Count > 2900);
+            };
+        });
+
+        Assert.Equal(0, allocated);
+    }
+
+    [Theory]
+    [InlineData(Wiring.Right)]
+    [InlineData(Wiring.InTheAir)]
+    [InlineData(Wiring.WithLeds)]
+    public void A_bus_watched_by_an_observer_that_reads_everything_and_raises(Wiring wiring)
+    {
+        var allocated = Allocated(() =>
+        {
+            var (rig, processor, _, _) = BusRig.Build(wiring, room: 5000);
+            var engine = rig.Load();
+            var observer = new TestObserver((in ObservedParts parts) =>
+            {
+                for (var part = 0; part < parts.Count; part++)
+                {
+                    var data = rig.Parts[part].Data;
+                    for (var i = 0; i < data.Pins.Count; i++)
+                    {
+                        parts.IsHigh(part, data.Pins[i].Number);
+                        parts.Volts(part, data.Pins[i].Number);
+                    }
+                    for (var i = 0; i < data.OneWayElements.Count; i++)
+                    {
+                        parts.Amperes(part, i);
+                        parts.Brightness(part, i);
+                        parts.IsLit(part, i);
+                    }
+                }
+                parts.Raise();
+            });
+            var watch = engine.Watch(observer, [.. rig.Parts.Select(part => part.Id)]);
+            return () =>
+            {
+                for (var i = 0; i < 100; i++)
+                {
+                    engine.Advance(30 * Microsecond);
+                    Assert.True(watch.TakeRaised());
+                }
+                Assert.True(processor.Cycles.Count > 2900 && !engine.IsStopped);
             };
         });
 

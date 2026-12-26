@@ -19,8 +19,14 @@ internal sealed class PlaythroughHub(IGameMode mode, LoadedMods? mods)
 
     public BuildSummary Build { get; set; } = BuildSummary.Empty;
 
+    /// <summary>Refuses every watch until the logic runs and says when one may be asked.</summary>
+    public RunWatches Watches { get; } = new();
+
     /// <summary>Another instance at each publication only.</summary>
     public ModStates States { get; private set; } = ModStates.None;
+
+    /// <summary>What the mods announced and the view was not told yet.</summary>
+    public Queue<Message> Announcements { get; } = [];
 
     /// <summary>Whether a save was asked for since the last one.</summary>
     public bool Asked { get; set; }
@@ -99,6 +105,14 @@ internal sealed class PlaythroughHub(IGameMode mode, LoadedMods? mods)
 
         public void Publish<TState>(TState? state)
             where TState : class => hub.Publish(mod, state);
+
+        public IRunWatch Watch(IRunObserver observer, IReadOnlyList<int> partIds) => hub.Watches.Ask(mod, observer, partIds);
+
+        public void Announce(Message message)
+        {
+            ArgumentNullException.ThrowIfNull(message);
+            hub.Announcements.Enqueue(message);
+        }
 
         public void AskToSave() => hub.Asked = true;
     }

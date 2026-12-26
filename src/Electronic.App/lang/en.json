@@ -7,6 +7,15 @@
   "app.panel-close": "Close the panel",
   "app.panel-failed": "The panel of the mod {mod} failed: {type}: {message}",
   "app.panel-again": "Make it again",
+  "app.explanation-missing": "No mod brings the text {document}.",
+  "app.explanation-heading": "[Line {line}: only # and ## headings are shown.]",
+  "app.explanation-block": "[Line {line}: this cannot be shown.]",
+  "app.explanation-figure": "[Line {line}: figures and code with a language are not shown: {name}.]",
+  "app.explanation-html": "[Line {line}: HTML is not shown.]",
+  "app.explanation-image": "[Line {line}: images are not shown.]",
+  "app.explanation-link": "[Line {line}: a link leads to a part or a pin only.]",
+  "app.explanation-part": "[Line {line}: there is no part {part}.]",
+  "app.explanation-pin": "[Line {line}: there is no such pin: {link}.]",
   "app.ok": "OK",
   "app.cancel": "Cancel",
   "app.open-anyway": "Open anyway",
@@ -178,6 +187,7 @@
   "logic.state-failed": "The game is closed: the mod {mod} failed to save with {type}: {message} The last save is kept. Report it to its author.",
   "logic.failed": "The game is closed: the logic stopped on {type}: {message} The last save is kept.",
   "logic.mode-failed": "The game is closed: the game mode of the mod {mod} failed with {type}: {message} The last save is kept. Report it to its author.",
+  "logic.observer-failed": "The power is cut: a watch of the mod {mod} failed with {type}: {message} Report it to its author.",
   "logic.part-failed": "The power is cut: {part}, of the mod {mod}, failed with {type}: {message} Report it to its author.",
   "logic.part-failed-unknown": "The power is cut: {part} failed with {type}: {message}"
 }
