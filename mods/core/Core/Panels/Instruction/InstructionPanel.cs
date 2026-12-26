@@ -3,7 +3,7 @@ using Electronic.Contract;
 using Electronic.Contract.Panels;
 using Avalonia.Controls;
 
-namespace Core.Panels;
+namespace Core.Panels.Instruction;
 
 /// <summary>
 /// The Instruction panel: the explanation of the tech the player chose among those unlocked, and above it, always in

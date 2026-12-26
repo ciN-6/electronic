@@ -1,5 +1,7 @@
 using Core.Contract;
-using Core.Panels;
+using Core.Panels.Instruction;
+using Core.Panels.Inventory;
+using Core.Panels.Shop;
 using Core.Rules;
 using Core.Techs;
 using Core.Validations;

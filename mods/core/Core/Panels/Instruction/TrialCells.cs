@@ -4,7 +4,7 @@ using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.Media;
 using Electronic.Contract.Panels;
 
-namespace Core.Panels;
+namespace Core.Panels.Instruction;
 
 /// <summary>
 /// A trial, drawn as a row of cells, one per work unit, full up to its progress; as one continuous bar when the trial is

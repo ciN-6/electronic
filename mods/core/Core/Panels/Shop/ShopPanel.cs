@@ -3,10 +3,11 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Core.Contract;
+using Core.Panels.Shared;
 using Electronic.Contract;
 using Electronic.Contract.Panels;
 
-namespace Core.Panels;
+namespace Core.Panels.Shop;
 
 /// <summary>
 /// Where the player buys with money: one line for each offer the Career publishes, with its price, a quantity for copies
