@@ -240,6 +240,52 @@ public sealed class PanelTests
     }
 
     [AvaloniaFact]
+    public void What_a_shared_class_throws_on_the_wheel_is_blamed_on_the_panel_under_the_pointer()
+    {
+        using var player = new PanelPlayer();
+        var at = player.Middle("faulty-wheel");
+
+        player.Ui.Input(window => window.MouseWheel(at, new(0, -1)));
+        player.Ui.Settle();
+
+        Assert.True(player.Run.Playing);
+        Assert.EndsWith("wheel failed", player.Text("error-faulty"));
+    }
+
+    [AvaloniaFact]
+    public void What_a_shared_class_throws_on_a_pointer_move_is_blamed_on_the_panel_under_the_pointer()
+    {
+        using var player = new PanelPlayer();
+        var at = player.Middle("faulty-move");
+
+        player.Ui.Input(window => window.MouseMove(at));
+        player.Ui.Settle();
+
+        Assert.True(player.Run.Playing);
+        Assert.EndsWith("move failed", player.Text("error-faulty"));
+    }
+
+    [AvaloniaFact]
+    public void A_size_dragged_is_kept_when_the_pointer_is_taken_away()
+    {
+        using var player = new PanelPlayer();
+        var grip = player.Middle("grip-left");
+        Avalonia.Input.IPointer? pointer = null;
+        player.Run.Window.AddHandler(
+            InputElement.PointerMovedEvent, (_, e) => pointer = e.Pointer, handledEventsToo: true);
+
+        player.Ui.DragTo(grip, grip + new Vector(60, 0));
+        player.Ui.Input(_ => pointer!.Capture(null));
+        player.Ui.Up(grip + new Vector(60, 0));
+        player.Ui.Settle();
+        player.Reopen();
+        player.Run.Leave();
+
+        var left = player.SavedLayout().Drawers.Single(drawer => drawer.Side == DrawerSide.Left);
+        Assert.Equal(340, left.Size, 1.0);
+    }
+
+    [AvaloniaFact]
     public void When_the_panel_cannot_be_told_the_playthrough_closes_without_saving()
     {
         using var player = new PanelPlayer();

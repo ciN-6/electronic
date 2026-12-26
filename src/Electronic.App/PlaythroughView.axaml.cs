@@ -40,6 +40,8 @@ internal sealed partial class PlaythroughView : UserControl, IScreen, IPanelWork
 
     // Where the input being handled was, which tells apart the panels of a mod when one throws.
     private object? _inputSource;
+    private bool _forgetting;
+    private readonly Action _forget;
 
     // The one about the ghosts, which stays as long as one does; null when there is none.
     private string? _ghostNotice;
@@ -54,6 +56,7 @@ internal sealed partial class PlaythroughView : UserControl, IScreen, IPanelWork
         Action menu, Action<LogicEvent> heard, LoadedMods? mods = null)
     {
         _heard = heard;
+        _forget = () => (_inputSource, _forgetting) = (null, false);
         InitializeComponent();
         _logic = logic;
         _formatter = formatter;
@@ -87,6 +90,8 @@ internal sealed partial class PlaythroughView : UserControl, IScreen, IPanelWork
             AddHandler(PointerReleasedEvent, Follow, RoutingStrategies.Tunnel, handledEventsToo: true);
             AddHandler(KeyDownEvent, Follow, RoutingStrategies.Tunnel, handledEventsToo: true);
             AddHandler(TextInputEvent, Follow, RoutingStrategies.Tunnel, handledEventsToo: true);
+            AddHandler(PointerMovedEvent, Follow, RoutingStrategies.Tunnel, handledEventsToo: true);
+            AddHandler(PointerWheelChangedEvent, Follow, RoutingStrategies.Tunnel, handledEventsToo: true);
             Workbench.Refreshed += _ => desk.ShowHand();
             Desktop.Attach(desk);
             Desktop.Kept += () => Workbench.State.Send(number => new KeepLayout(number, desk.Model.ToLayout()));
@@ -178,7 +183,12 @@ internal sealed partial class PlaythroughView : UserControl, IScreen, IPanelWork
     private void Follow(object? sender, RoutedEventArgs e)
     {
         _inputSource = e.Source;
-        Dispatcher.UIThread.Post(() => _inputSource = null, DispatcherPriority.Background);
+        // One post for all that comes before it runs: the pointer moves many times a frame.
+        if (_forgetting)
+            return;
+
+        _forgetting = true;
+        Dispatcher.UIThread.Post(_forget, DispatcherPriority.Background);
     }
 
     private void ShowViewMenu()

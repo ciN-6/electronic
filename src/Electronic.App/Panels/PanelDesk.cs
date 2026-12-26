@@ -134,7 +134,7 @@ internal sealed class PanelDesk
     /// <returns>False when it cannot tell which panel it was.</returns>
     public bool Blame(Exception error, object? source)
     {
-        if (PanelBlame.Find(error, _hosts, source) is not { } host)
+        if (PanelBlame.Find(error, _hosts, source, _mods.Mods) is not { } host)
             return false;
 
         // Already showing an error: this one is only logged.

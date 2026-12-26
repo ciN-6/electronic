@@ -59,6 +59,39 @@ public sealed class CareerViewTests
     }
 
     [AvaloniaFact]
+    public void A_quantity_typed_is_what_is_bought_and_the_Career_refuses_one_too_large()
+    {
+        using var player = new CareerPlayer();
+
+        player.TypeQuantity("led-standard", "3");
+        player.Press("buy-led-standard");
+        Assert.Equal("$30.40", player.Text("money"));
+
+        player.TypeQuantity("led-standard", "500");
+        player.Press("buy-led-standard");
+
+        Assert.Equal("$30.40", player.Text("money"));
+        Assert.Equal("The quantity goes from 1 to 100.", player.Text("RefusalText"));
+    }
+
+    [AvaloniaTheory]
+    [InlineData("2.5")]
+    [InlineData("12x")]
+    [InlineData("")]
+    public void What_is_typed_and_is_no_whole_number_buys_nothing_and_the_field_is_put_right(string typed)
+    {
+        using var player = new CareerPlayer();
+
+        player.TypeQuantity("led-standard", typed);
+        player.Press("buy-led-standard");
+
+        Assert.Equal("$31.00", player.Text("money"));
+        var field = player.Look<NumericUpDown>("quantity-led-standard")!;
+        Assert.True(int.TryParse(field.Text, out var shown), $"'{field.Text}' left in the field");
+        Assert.Equal(shown, field.Value);
+    }
+
+    [AvaloniaFact]
     public void Money_goes_below_zero_and_a_better_grade_of_equipment_then_says_why_it_is_not_sold()
     {
         using var player = new CareerPlayer(data => data.FasterClock());
@@ -430,6 +463,20 @@ public sealed class CareerViewTests
         {
             Press(field);
             Ui.Input(window => window.KeyTextInput(text));
+            Ui.Settle();
+        }
+
+        public void TypeQuantity(string offer, string text)
+        {
+            Show("shop");
+            var box = Look<NumericUpDown>($"quantity-{offer}")!;
+            var field = box.GetVisualDescendants().OfType<TextBox>().Single();
+            Ui.Click(Middle(box.Name!) - new Vector(box.Bounds.Width / 4, 0));
+            field.SelectAll();
+            if (text.Length == 0)
+                Ui.Key(PhysicalKey.Delete);
+            else
+                Ui.Input(window => window.KeyTextInput(text));
             Ui.Settle();
         }
 
