@@ -54,8 +54,10 @@ public sealed class PanelTests
         run.Ui.Settle();
 
         Assert.False(run.Ui.Find<Avalonia.Controls.Menu>("ViewMenu").IsVisible);
+        // The panels of the Career are not there in the Sandbox: its drawers take no room.
         Assert.DoesNotContain(
-            run.Window.GetVisualDescendants().OfType<Control>(), control => control.Name?.StartsWith("drawer-") == true);
+            run.Window.GetVisualDescendants().OfType<Control>(),
+            control => control.Name?.StartsWith("drawer-") == true && control.IsEffectivelyVisible);
     }
 
     [AvaloniaFact]

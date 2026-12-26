@@ -4,7 +4,7 @@ Every panel.
 
 **Goes here**
 
-- The view and the view model of a panel, and its texts: Inventory, Shop, Instruction, Editor, Console, Datasheet, Tech tree and the others.
+- The view of a panel: Inventory, Shop, Instruction, Editor, Console, Datasheet, Tech tree and the others. Its texts are in `../../lang/`.
 
 **Does not go here**
 

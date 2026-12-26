@@ -21,8 +21,14 @@ public interface IPanel
     bool IsAvailable(IPlaythroughState state);
 
     /// <summary>
+    /// Whether its view scrolls what needs to by itself, such as a list under a header that stays in sight. The program
+    /// then gives it the height of the drawer and does not scroll it.
+    /// </summary>
+    bool ScrollsItself => false;
+
+    /// <summary>
     /// Makes its control, the first time it is shown. The program keeps it until the playthrough closes, closed or not,
-    /// and scrolls it from top to bottom when the drawer is too short.
+    /// and, unless it <see cref="ScrollsItself"/>, scrolls it from top to bottom when the drawer is too short.
     /// </summary>
     Control CreateView(IPanelContext context);
 }

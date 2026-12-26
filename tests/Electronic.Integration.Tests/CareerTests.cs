@@ -1,3 +1,4 @@
+using Electronic.App;
 using Electronic.Contract;
 using Electronic.Contract.Panels;
 using Electronic.Host;
@@ -240,7 +241,7 @@ public sealed class CareerTests : IDisposable
     private static ModLoaderOptions Options(string player) =>
         new(Path.Combine(ProgramOutput.Folder, "mods"), player)
         {
-            Program = new HostRegistration(),
+            Program = new AppRegistration(),
             PanelsContract = typeof(IPanel).Assembly,
         };
 }

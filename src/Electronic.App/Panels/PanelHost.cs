@@ -47,12 +47,13 @@ internal sealed class PanelHost : Decorator
             try
             {
                 var view = Panel.CreateView(context);
+                var scrolls = Panel.ScrollsItself;
                 // It may have failed while it was made.
                 if (HasFailed)
                     return;
 
                 View = view;
-                Child = new ScrollViewer
+                Child = scrolls ? view : new ScrollViewer
                 {
                     HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled,
                     Content = view,
