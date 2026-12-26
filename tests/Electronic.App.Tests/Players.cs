@@ -89,6 +89,13 @@ internal sealed class PlayerData : IDisposable
 
     public void Remove(string mod) => Directory.Delete(Path.Combine(Folders.PlayerMods, mod), recursive: true);
 
+    /// <summary>Copies a saved playthrough of another player.</summary>
+    public void TakeSave(PlayerData from, string id)
+    {
+        Directory.CreateDirectory(Folders.Saves);
+        System.IO.File.WriteAllBytes(Path.Combine(Folders.Saves, id + ".json"), from.File(id));
+    }
+
     public byte[] File(string id) => System.IO.File.ReadAllBytes(Path.Combine(Folders.Saves, id + ".json"));
 
     public string Log => System.IO.File.ReadAllText(Folders.LogFile);

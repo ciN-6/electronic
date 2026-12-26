@@ -331,14 +331,17 @@ public sealed class NavigatorTests : IDisposable
             run.Leave();
         }
 
-        _player.Remove("rules");
-        using var again = Start();
+        // On another computer: Windows does not delete an assembly this process has loaded.
+        using var other = new PlayerData();
+        other.TakeSave(_player, First);
+        using var again = new Run(other);
         again.OpenSaved(First);
 
         Assert.Contains("needs the mod Rules for its game mode", again.Message);
         Assert.False(again.Ui.Find<Button>("OtherChoice").IsVisible);
         Assert.True(again.InMenu);
-        Assert.True(CanOpen(First));
+        Assert.Null(other.Saves.Open(First, out var open));
+        open!.Dispose();
     }
 
     [AvaloniaFact]
