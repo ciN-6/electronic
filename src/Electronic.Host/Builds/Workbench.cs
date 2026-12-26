@@ -1,6 +1,6 @@
 using Electronic.Contract;
-using Electronic.Simulation;
 using Electronic.Host.Logic;
+using Electronic.Simulation;
 
 namespace Electronic.Host.Builds;
 
@@ -74,13 +74,16 @@ internal sealed class Workbench
 
         var (before, summary) = (State, _hub.Build);
         Commit(change.Parts, change.Wires!);
+        // The mode watches the new circuit anew.
+        _hub.Watches.DropAll();
         try
         {
-            Available = Ask(() =>
+            Ask(() => _hub.Watches.During(WatchTiming.OnceLoaded, () =>
             {
                 _mode.BuildChanged();
-                return _mode.Available;
-            });
+                return true;
+            }));
+            Available = Ask(() => _mode.Available);
         }
         catch
         {
@@ -93,11 +96,11 @@ internal sealed class Workbench
         return new CommandDone(command.Number, change.PlacedId);
     }
 
-    public void PowerChanged(bool on) => Ask(() =>
+    public void PowerChanged(bool on) => Ask(() => _hub.Watches.During(on ? WatchTiming.OnceLoaded : WatchTiming.Refused, () =>
     {
         _mode.PowerChanged(on);
         return true;
-    });
+    }));
 
     /// <summary>Keeps that something of a part burnt out. No mode is told.</summary>
     /// <param name="rank">Of the one-way element or the supply.</param>

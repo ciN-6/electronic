@@ -37,6 +37,21 @@ internal sealed class NopRun
 
     public Playthrough Playthrough { get; }
 
+    /// <summary>The build placed on the parts the program ships, ruled by a mode of the test's.</summary>
+    /// <param name="processor">What gives the processor its code in place of the part's own, for a test that listens to it.</param>
+    public static NopRun Ruled(IGameMode mode, PartCopy clock, Func<IPart, IPart>? processor = null)
+    {
+        var shipped = Playthrough.From(LoadShipped());
+        var parts = shipped.Parts.Select(part => processor is null || part.Id != "w65c02s" ? part : With(part, processor(part.Part!)));
+        var run = new NopRun(new Playthrough([.. parts, FastClock.Data], mode, partMods: shipped.PartMods), clock);
+        run.Place(clock);
+        return run;
+
+        static PartData With(PartData data, IPart part) => new(
+            data.Id, data.Package, [.. data.Pins.Select(pin => pin.Name)], data.Grades, data.Holes, part, data.Electrical,
+            data.Controls, data.Joined, data.ElementIds, data.SupplyIds);
+    }
+
     /// <summary>One that is saved, its workbench empty: the disk is not touched.</summary>
     public static NopRun Saved()
     {
@@ -121,6 +136,60 @@ internal sealed class NopRun
         while (_loop.TryTakeEvent(out var logicEvent))
             events.Add(logicEvent);
         return events;
+    }
+}
+
+/// <summary>
+/// A mode with no limit that watches the three LEDs of the build from each power-on, and counts what its observer sees.
+/// It reads all it can of them, and never asks to be heard.
+/// </summary>
+internal sealed class LedWatch(bool watches = true) : IGameMode, IRunObserver
+{
+    private static readonly int[] Leds =
+        [.. NopBuild.Leds.Select(name => NopBuild.IdOf(NopBuild.Parts(NopBuild.ClockModule), name))];
+
+    private IPlaythroughContext _context = null!;
+
+    public int Observed { get; private set; }
+
+    public int Lit { get; private set; }
+
+    public AvailableParts Available => AvailableParts.NoLimit;
+
+    public void Begin(IPlaythroughContext context) => _context = context;
+
+    public Message? Exchange(CopyExchange exchange) => null;
+
+    public void BuildChanged()
+    {
+    }
+
+    public void PowerChanged(bool on)
+    {
+        if (on && watches)
+            _context.Watch(this, Leds);
+    }
+
+    void IRunObserver.Begin(in ObservedParts parts)
+    {
+    }
+
+    void IRunObserver.Observe(in ObservedParts parts)
+    {
+        Observed++;
+        for (var led = 0; led < parts.Count; led++)
+        {
+            parts.IsHigh(led, 1);
+            parts.Volts(led, 2);
+            parts.Amperes(led, 0);
+            parts.Brightness(led, 0);
+            if (parts.IsLit(led, 0))
+                Lit++;
+        }
+    }
+
+    public void Raised()
+    {
     }
 }
 

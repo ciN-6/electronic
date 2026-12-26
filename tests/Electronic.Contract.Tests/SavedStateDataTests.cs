@@ -59,6 +59,8 @@ public sealed class SavedStateDataTests
         {
         }
 
+        public IRunWatch Watch(IRunObserver observer, IReadOnlyList<int> partIds) => null!;
+
         public void AskToSave()
         {
         }
