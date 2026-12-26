@@ -35,7 +35,7 @@
     <Compile Include="../Electronic.Simulation.Tests/TestObserver.cs" Link="Shared/TestObserver.cs" />
     <Compile Include="../Electronic.Simulation.Tests/TestParts.cs" Link="Shared/TestParts.cs" />
     <!-- The build of the first slice. -->
-    <Compile Include="../Electronic.Integration.Tests/NopBuild.cs;../Electronic.Integration.Tests/NopRun.cs;../Electronic.Integration.Tests/ProgramOutput.cs" LinkBase="Shared" />
+    <Compile Include="../Electronic.Integration.Tests/JudgedCareer.cs;../Electronic.Integration.Tests/NopBuild.cs;../Electronic.Integration.Tests/NopRun.cs;../Electronic.Integration.Tests/ProgramOutput.cs" LinkBase="Shared" />
     <Compile Include="../Shared/RepositoryRoot.cs;../Shared/HandClock.cs" LinkBase="Shared" />
   </ItemGroup>
 

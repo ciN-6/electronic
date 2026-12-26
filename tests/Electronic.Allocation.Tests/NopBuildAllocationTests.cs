@@ -41,4 +41,32 @@ public sealed class NopBuildAllocationTests
             return allocated;
         }
     }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void The_loop_allocates_nothing_with_the_validation_running(bool at1MHz)
+    {
+        Allocated();
+
+        Assert.Equal(0, Allocated());
+
+        long Allocated()
+        {
+            var run = NopRun.Judged(at1MHz ? FastClock.Copy : NopBuild.ClockModule, out var career);
+            if (!at1MHz)
+                run.Set("clock", 0, 8);
+            run.Switch(on: true);
+            run.Advance(TimeSpan.FromMilliseconds(20));
+            run.Look();
+            var (observed, raised, heard) = (career.Observed, career.Raised, career.AllocatedWhenHeard);
+            var before = GC.GetAllocatedBytesForCurrentThread();
+            run.Advance(at1MHz ? TimeSpan.FromMilliseconds(100) : TimeSpan.FromSeconds(4));
+            var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+            // The judge did see the count, and the rules heard of it.
+            Assert.True(career.Observed > observed && career.Raised > raised);
+            // Publishing the trial, between two slices, is what allocates.
+            return allocated - (career.AllocatedWhenHeard - heard);
+        }
+    }
 }

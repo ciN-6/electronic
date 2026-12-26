@@ -16,7 +16,7 @@ internal sealed class NopRun
 {
     private readonly HandClock _clock = new();
     private readonly LogicLoop _loop;
-    private readonly IReadOnlyList<PartStep> _parts;
+    private IReadOnlyList<PartStep> _parts;
     private long _number = 1000;
 
     /// <param name="clock">What gives the clock, <see cref="NopBuild.ClockModule"/> or <see cref="FastClock.Copy"/>.</param>
@@ -53,6 +53,17 @@ internal sealed class NopRun
             data.Controls, data.Joined, data.ElementIds, data.SupplyIds);
     }
 
+    /// <summary>The build ruled by <see cref="JudgedCareer"/>: the trial tech's validation judges it for as long as it runs.</summary>
+    public static NopRun Judged(PartCopy clock, out JudgedCareer career)
+    {
+        var mods = JudgedCareer.Load();
+        var shipped = Playthrough.From(mods);
+        career = new JudgedCareer(mods);
+        var run = new NopRun(new Playthrough([.. shipped.Parts, FastClock.Data], career, "core", shipped.PartMods), clock);
+        run.Place(clock);
+        return run;
+    }
+
     /// <summary>One that is saved, its workbench empty: the disk is not touched.</summary>
     public static NopRun Saved()
     {
@@ -65,9 +76,14 @@ internal sealed class NopRun
         return run;
     }
 
-    public void Place(PartCopy clock, bool bareA0 = false)
+    public void Place(PartCopy clock, bool bareA0 = false) =>
+        Place(NopBuild.Parts(clock, bareA0), NopBuild.Wires(bareA0));
+
+    /// <summary>Places a variant of the build.</summary>
+    public void Place(IReadOnlyList<PartStep> parts, IReadOnlyList<WireStep> wires)
     {
-        foreach (var command in NopBuild.Commands(Playthrough.Parts, clock, bareA0))
+        _parts = parts;
+        foreach (var command in NopBuild.Commands(Playthrough.Parts, parts, wires))
             _loop.Send(command);
         _loop.RunSlice();
         foreach (var logicEvent in Events())
@@ -84,8 +100,9 @@ internal sealed class NopRun
         return new([.. shipped.Parts, FastClock.Data], sandbox, "sandbox", shipped.PartMods);
     }
 
-    public static LoadedMods LoadShipped() => ModLoader.Load(
-        new(Path.Combine(ProgramOutput.Folder, "mods"), Path.Combine(ProgramOutput.Folder, "no-mods"))
+    /// <param name="player">The player's folder of mods; one with none unless given.</param>
+    public static LoadedMods LoadShipped(string? player = null) => ModLoader.Load(
+        new(Path.Combine(ProgramOutput.Folder, "mods"), player ?? Path.Combine(ProgramOutput.Folder, "no-mods"))
         {
             Program = new AppRegistration(),
             PanelsContract = typeof(IPanel).Assembly,

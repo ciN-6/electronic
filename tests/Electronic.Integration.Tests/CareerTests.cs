@@ -137,6 +137,8 @@ public sealed class CareerTests : IDisposable
     [InlineData("""{ "unlockConditions": { "nothing": {} } }""")]
     [InlineData("""{ "unlockConditions": { "faulty": {} } }""")]
     [InlineData("""{ "money": -1 }""")]
+    [InlineData("""{ "successConditions": { "nothing": { "metric": "work-units-per-second", "threshold": 0 } } }""")]
+    [InlineData("""{ "successConditions": { "nop": { "metric": "nothing", "threshold": 0 } } }""")]
     public void A_tech_that_names_what_is_not_there_or_waits_for_itself_refuses_its_mod(string tech)
     {
         Mod("more-techs", """, "dependencies": { "core": "0.2.0" }""", "techs/faulty.json", tech);

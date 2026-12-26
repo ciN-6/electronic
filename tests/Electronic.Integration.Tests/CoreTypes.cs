@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Runtime.Loader;
+using System.Text.Json;
 using Electronic.Contract;
 using Electronic.Host;
 using Electronic.Host.Logic;
@@ -30,6 +31,20 @@ internal static class CoreTypes
                 ((PartCopy)Get(offer, "Copy"), (decimal)Get(offer, "Price")))],
             [.. ((IEnumerable)Get(state, "Inventory")).Cast<object>().Select(stock =>
                 ((PartCopy)Get(stock, "Copy"), (int)Get(stock, "Count")))]);
+    }
+
+    /// <summary>A command of the contract that takes one id, such as <c>BuyMissingParts</c>.</summary>
+    public static object Command(Playthrough playthrough, string name, string id) =>
+        Activator.CreateInstance(Of(playthrough.Mode.GetType(), name), id)!;
+
+    /// <summary>The whole published <c>CareerState</c> as JSON; null when nobody publishes it.</summary>
+    public static JsonElement? State(Snapshot snapshot, Playthrough playthrough)
+    {
+        var core = playthrough.Parts.First(part => part.Id == "led").Part!.GetType();
+        var state = typeof(IPlaythroughState).GetMethod(nameof(IPlaythroughState.Find))!
+            .MakeGenericMethod(Of(core, "CareerState"))
+            .Invoke(snapshot.ToState(), null);
+        return state is null ? null : JsonSerializer.SerializeToElement(state, state.GetType());
     }
 
     private static Type Of(Type mode, string name) => AssemblyLoadContext.GetLoadContext(mode.Assembly)!

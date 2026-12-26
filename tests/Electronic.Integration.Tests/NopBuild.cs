@@ -92,9 +92,13 @@ internal static class NopBuild
     public static int IdOf(IReadOnlyList<PartStep> parts, string name) => parts.Select(part => part.Name).ToList().IndexOf(name) + 1;
 
     /// <summary>The commands that place the whole build on an empty workbench.</summary>
-    public static IEnumerable<Command> Commands(IReadOnlyCollection<PartData> known, PartCopy clock, bool bareA0 = false)
+    public static IEnumerable<Command> Commands(IReadOnlyCollection<PartData> known, PartCopy clock, bool bareA0 = false) =>
+        Commands(known, Parts(clock, bareA0), Wires(bareA0));
+
+    /// <summary>The same for a variant of the build, its breadboard first.</summary>
+    public static IEnumerable<Command> Commands(
+        IReadOnlyCollection<PartData> known, IReadOnlyList<PartStep> parts, IReadOnlyList<WireStep> wires)
     {
-        var parts = Parts(clock, bareA0);
         var board = known.Single(part => part.Id == parts[0].Copy.PartId);
         var number = 0L;
         foreach (var part in parts)
@@ -103,7 +107,7 @@ internal static class NopBuild
             yield return new PlacePart(++number, part.Copy, position, pins);
         }
 
-        foreach (var wire in Wires(bareA0))
+        foreach (var wire in wires)
             yield return new AddWire(++number, new("wire", PartData.StandardGradeId), End(wire.From), End(wire.To));
 
         PlugPoint End(string end) => end.Split('.') is [var part, var pin]
