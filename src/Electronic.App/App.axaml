@@ -19,6 +19,10 @@
     <Style Selector="Border.list-row:pointerover">
       <Setter Property="Background" Value="{DynamicResource SubtleBorderBrush}" />
     </Style>
+    <!-- The part a link of an explanation points at. -->
+    <Style Selector="Border.list-row.pointed">
+      <Setter Property="Background" Value="{DynamicResource SubtleBorderBrush}" />
+    </Style>
     <Style Selector="Border.list-row.in-hand">
       <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
     </Style>

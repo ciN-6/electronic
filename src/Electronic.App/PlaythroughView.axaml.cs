@@ -2,7 +2,9 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using Avalonia.Threading;
+using Electronic.App.Explanations;
 using Electronic.App.Look;
 using Electronic.App.Panels;
 using Electronic.Contract.Panels;
@@ -115,6 +117,27 @@ internal sealed partial class PlaythroughView : UserControl, IScreen, IPanelWork
 
     Control IPanelWorkbench.DrawPart(string partId) =>
         _parts.TryGetValue(partId, out var part) ? new PartView(part, _formatter, _log) : new Panel();
+
+    Control IPanelWorkbench.Explanation(string document, string? markdown) => markdown is null
+        ? new TextBlock
+        {
+            Text = _formatter.Format(new("app.explanation-missing", MessageArgument.Raw("document", document))),
+            TextWrapping = TextWrapping.Wrap,
+            Margin = new(12, 10),
+        }
+        : new ExplanationView(
+            ExplanationReader.Read(markdown, id => _parts.TryGetValue(id, out var part) ? part.Pins.Count : null),
+            _formatter.Format, Hover, Follow);
+
+    // A link under the pointer lights what it names, on the workbench and in the Parts list.
+    private void Hover(ReferenceTarget? target)
+    {
+        Workbench.Hover(target);
+        foreach (var line in _lines)
+            line.IsPointed = line.Choice.Part.Id == target?.PartId;
+    }
+
+    private void Follow(ReferenceTarget target) => Workbench.Show(target);
 
     void IPanelWorkbench.TakeInHand(PartCopy copy, PointerPressedEventArgs? pressed)
     {

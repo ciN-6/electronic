@@ -25,6 +25,21 @@ internal sealed class PartLine(PartAtGrade choice, string name) : INotifyPropert
         }
     }
 
+    private bool _pointed;
+
+    /// <summary>A link under the pointer names its part.</summary>
+    public bool IsPointed
+    {
+        get => _pointed;
+        set
+        {
+            if (_pointed == value)
+                return;
+            _pointed = value;
+            PropertyChanged?.Invoke(this, new(nameof(IsPointed)));
+        }
+    }
+
     public event PropertyChangedEventHandler? PropertyChanged;
 
     /// <summary>Every part at every grade, by name; the grade is named only when there are several.</summary>

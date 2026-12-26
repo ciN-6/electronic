@@ -67,6 +67,9 @@ internal sealed class PanelDesk
 
     public string Text(Message message) => _formatter.Format(message);
 
+    /// <summary>The text of a document of the mods, in the program's language; null when none brings it.</summary>
+    public string? Document(string document) => _mods.Documents.GetValueOrDefault("en")?.GetValueOrDefault(document);
+
     public IReadOnlyList<ModItem<T>> Items<T>(ExtensionPoint<T> point) => _mods.Items(point);
 
     public PanelContext NewContext(PanelHost host) => new(this, host);

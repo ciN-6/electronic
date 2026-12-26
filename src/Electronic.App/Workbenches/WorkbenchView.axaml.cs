@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using Electronic.App.Explanations;
 using Electronic.App.Workbenches.Gestures;
 using Electronic.Contract;
 using Electronic.Host.Builds;
@@ -196,13 +197,32 @@ internal sealed partial class WorkbenchView : UserControl
     }
 
     /// <summary>Brings a part to the middle and outlines it; nothing for one that is not placed.</summary>
-    public void PointAt(int partId)
+    public void PointAt(int partId) => PointAt(new Pointing([partId]));
+
+    /// <summary>
+    /// Brings the first placed part a link names to the middle and outlines them all, or that pin of each; nothing when
+    /// none is placed.
+    /// </summary>
+    public void Show(ReferenceTarget target) => PointAt(Placed(target));
+
+    /// <summary>Outlines what the link under the pointer names, without moving the view; none when it left.</summary>
+    public void Hover(ReferenceTarget? target)
     {
-        if (State.Layout.Part(partId) is not { } part)
+        State.Hovering = target is null ? null : Placed(target);
+        Refresh();
+    }
+
+    private Pointing Placed(ReferenceTarget target) =>
+        new([.. State.Layout.Parts.Where(part => part.Data.Id == target.PartId).Select(part => part.Part.Id)], target.Pin);
+
+    private void PointAt(Pointing pointing)
+    {
+        if (pointing.Parts.Count == 0 || State.Layout.Part(pointing.Parts[0]) is not { } first)
             return;
 
-        State.PointedAt = partId;
-        State.Camera.CentreOn(part.Bounds.Centre, Viewport.Bounds.Width, Viewport.Bounds.Height);
+        State.PointedAt = pointing;
+        var at = pointing.Pin is { } pin ? first.Pins[pin - 1] : first.Bounds.Centre;
+        State.Camera.CentreOn(at, Viewport.Bounds.Width, Viewport.Bounds.Height);
         Refresh();
     }
 
@@ -272,6 +292,8 @@ internal sealed partial class WorkbenchView : UserControl
         Lights.Show(state.Layout, _run, camera.Zoom);
         PreviewParts.Show(_gestures.Preview ?? _placer.Preview(), camera.Zoom);
 
+        var pointing = state.Hovering ?? state.PointedAt;
+        List<LaidPart> pointed = [.. (pointing?.Parts ?? []).Select(state.Layout.Part).OfType<LaidPart>()];
         PaintPoint? pointer = _pointerAt is { } p ? camera.ToWorkbench(p.X, p.Y) : null;
         Effects.Show(new(
             camera.Zoom,
@@ -283,7 +305,11 @@ internal sealed partial class WorkbenchView : UserControl
             _gestures.WireInProgress,
             pointer is { } named ? state.Layout.PinTagAt(named) : null)
         {
-            Pointed = state.PointedAt is { } pointed && state.Layout.Part(pointed) is { } part ? Outline(part) : null,
+            Pointed = pointed.Count == 0 ? null
+                : [.. pointed.Select(part => pointing!.Pin is { } pin ? Around(part.Pins[pin - 1]) : Outline(part))],
+            PointedPins = pointing?.Pin is { } number
+                ? [.. pointed.Select(part => new PinTag(part.Pins[number - 1], PinLabels.Tag(part.Data, number)))]
+                : [],
             Trace = TraceAt(state, pointer),
         });
         Refreshed?.Invoke(state.Hand);
@@ -309,9 +335,12 @@ internal sealed partial class WorkbenchView : UserControl
         return state.Layout.Part(selected.Id) is { } part ? Outline(part) : null;
     }
 
-    private static IReadOnlyList<PaintPoint> Outline(LaidPart part)
+    private static IReadOnlyList<PaintPoint> Outline(LaidPart part) => Corners(part.Bounds.Inflate(20));
+
+    private static IReadOnlyList<PaintPoint> Around(PaintPoint pin) => Corners(new(pin.X - 50, pin.Y - 50, 100, 100));
+
+    private static IReadOnlyList<PaintPoint> Corners(PaintRectangle around)
     {
-        var around = part.Bounds.Inflate(20);
         PaintPoint topLeft = new(around.X, around.Y);
         return [topLeft, new(around.Right, around.Y), new(around.Right, around.Bottom), new(around.X, around.Bottom), topLeft];
     }
