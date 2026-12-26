@@ -94,6 +94,42 @@ internal sealed class PlayerData : IDisposable
         }
         """);
 
+    /// <summary>A mod, <c>reader</c>, whose panel shows one explanation in the right drawer, and nothing else.</summary>
+    /// <param name="markdown">The text the mod brings as that document, if it brings it.</param>
+    public void Reader(string document, string? markdown = null)
+    {
+        const string id = "reader";
+        Mod(id, "Reader", $", \"panels\": \"0.3.0\", {TestMods.Code(id)}");
+        _mods.Compile(id, id, $$"""
+            namespace Test
+            {
+                using Avalonia.Controls;
+                using Electronic.Contract.Panels;
+
+                public sealed class Mod : IModClass
+                {
+                    public void Register(IModRegistry registry) => registry.Add(PanelPoints.Panels, "reader", new Panel());
+                    public void Check(IModItems items) { }
+                }
+
+                public sealed class Panel : IPanel
+                {
+                    public string TitleKey => "reader.title";
+                    public DrawerSide DefaultDrawer => DrawerSide.Right;
+                    public bool IsAvailable(IPlaythroughState state) => true;
+                    public Control CreateView(IPanelContext context) => context.Explanation("{{document}}");
+                }
+            }
+            """,
+            typeof(Electronic.Contract.Panels.IPanel).Assembly.Location,
+            typeof(Avalonia.Controls.Control).Assembly.Location, typeof(Avalonia.AvaloniaObject).Assembly.Location);
+        System.IO.File.Move(Path.Combine(_mods.Folder(id), id + ".dll"), Path.Combine(Folders.PlayerMods, id, id + ".dll"));
+        Directory.Delete(_mods.Folder(id), recursive: true);
+        Write($"{id}/lang/en.json", """{ "reader.title": "Reader" }""");
+        if (markdown is not null)
+            Write($"{id}/lang/en/{document}.md", markdown);
+    }
+
     public void Remove(string mod) => Directory.Delete(Path.Combine(Folders.PlayerMods, mod), recursive: true);
 
     /// <summary>Copies a saved playthrough of another player.</summary>

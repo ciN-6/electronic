@@ -18,6 +18,12 @@ internal sealed class PanelContext(PanelDesk desk, PanelHost host) : IPanelConte
 
     public event Action? HandChanged;
 
+    public Control Explanation(string document)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        return desk.Workbench.Explanation(document, desk.Document(document));
+    }
+
     public PartCopy? InHand => desk.Workbench.InHand;
 
     public void Send(object command)

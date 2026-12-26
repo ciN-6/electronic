@@ -181,7 +181,10 @@ internal sealed record Effects(
     PinTag? HoveredPin)
 {
     /// <summary>The outline of the part a panel points at.</summary>
-    public IReadOnlyList<PaintPoint>? Pointed { get; init; }
+    public IReadOnlyList<IReadOnlyList<PaintPoint>>? Pointed { get; init; }
+
+    /// <summary>The names of the pins pointed at.</summary>
+    public IReadOnlyList<PinTag> PointedPins { get; init; } = [];
 
     /// <summary>The Net under the pointer while Alt is held.</summary>
     public NetTrace Trace { get; init; } = NetTrace.None;
@@ -218,7 +221,7 @@ internal sealed class EffectsLayer : WorkbenchLayer
             painter.Path(builder.Build(), null, new(Highlight, 14, RoundCaps: true));
         }
 
-        if (Shown.Pointed is { Count: > 2 } pointed)
+        foreach (var pointed in Shown.Pointed ?? [])
         {
             var builder = new PaintPathBuilder(pointed[0]);
             for (var i = 1; i < pointed.Count; i++)
@@ -237,6 +240,8 @@ internal sealed class EffectsLayer : WorkbenchLayer
         if (Shown.Hovered is { } hovered)
             painter.Ellipse(hovered, 30, 30, null, new(Highlight, 8));
         DrawNetTrace(painter, Shown.Trace);
+        foreach (var named in Shown.PointedPins)
+            PinLabels.DrawTag(painter, named, Shown.Zoom);
         if (Shown.HoveredPin is { } pin)
             PinLabels.DrawTag(painter, pin, Shown.Zoom);
     }

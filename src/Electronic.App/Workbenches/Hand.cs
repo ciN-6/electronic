@@ -6,6 +6,9 @@ namespace Electronic.App.Workbenches;
 /// <summary>A hole or a pin, and where it is.</summary>
 internal readonly record struct LaidPlug(PlugPoint Point, PaintPoint At);
 
+/// <summary>Placed parts pointed at, or one pin of each.</summary>
+internal sealed record Pointing(IReadOnlyList<int> Parts, int? Pin = null);
+
 /// <summary>What holds the part taken from the Parts list until it is placed or put back.</summary>
 internal sealed class Hand
 {

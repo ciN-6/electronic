@@ -17,7 +17,7 @@
           <ItemsControl x:Name="PartsList" Margin="4,0">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="app:PartLine">
-                <Border Classes="list-row" Classes.in-hand="{Binding IsInHand}">
+                <Border Classes="list-row" Classes.in-hand="{Binding IsInHand}" Classes.pointed="{Binding IsPointed}">
                   <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
                 </Border>
               </DataTemplate>

@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Electronic.App;
 using Electronic.Contract;
 using Electronic.Contract.Panels;
 using Electronic.Host;
@@ -249,7 +250,7 @@ public sealed class NopValidationTests : IDisposable
     private ModLoaderOptions Options() =>
         new(Path.Combine(ProgramOutput.Folder, "mods"), Path.Combine(_player.Path, "mods"))
         {
-            Program = new HostRegistration(),
+            Program = new AppRegistration(),
             PanelsContract = typeof(IPanel).Assembly,
         };
 }

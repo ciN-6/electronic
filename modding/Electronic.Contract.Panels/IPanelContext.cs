@@ -28,6 +28,15 @@ public interface IPanelContext
     /// <summary>The program's drawing of a part, scaled to fit the control; empty for a part nobody brings.</summary>
     Control DrawPart(string partId);
 
+    /// <summary>
+    /// An explanation laid out for the player: a Markdown document of the mods, <c>lang/&lt;language&gt;/**/*.md</c>, asked
+    /// for by its path without language and suffix, such as <c>techs/blink</c>. It holds headings, paragraphs, lists,
+    /// tables, code, bold and italic, and links to a part (<c>part:&lt;id&gt;</c>) or one of its pins
+    /// (<c>pin:&lt;id&gt;/&lt;number&gt;</c>), which point at it on the workbench. What it cannot show is said where it is
+    /// written. A new control at each call.
+    /// </summary>
+    Control Explanation(string document);
+
     /// <summary>The copy the player holds, to place on the workbench.</summary>
     PartCopy? InHand { get; }
 

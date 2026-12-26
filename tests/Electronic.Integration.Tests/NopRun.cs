@@ -76,6 +76,9 @@ internal sealed class NopRun
         return run;
     }
 
+    /// <summary>In the Sandbox, its workbench empty.</summary>
+    public static NopRun Empty() => new(WithFastClock(), NopBuild.ClockModule, false);
+
     public void Place(PartCopy clock, bool bareA0 = false) =>
         Place(NopBuild.Parts(clock, bareA0), NopBuild.Wires(bareA0));
 
