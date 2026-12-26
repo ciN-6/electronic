@@ -29,7 +29,8 @@ public sealed class VersionTests : IDisposable
 
     [Theory]
     [InlineData("0.1.0", true, true)]
-    [InlineData("0.2.0", true, false)]
+    [InlineData("0.2.0", true, true)]
+    [InlineData("0.3.0", true, false)]
     [InlineData("0.1.0", false, false)]
     public void The_panels_version_is_checked_against_the_panels_contract(string asked, bool given, bool accepted)
     {

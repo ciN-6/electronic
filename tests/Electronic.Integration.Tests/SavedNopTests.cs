@@ -1,3 +1,4 @@
+using Electronic.App;
 using Electronic.Contract.Panels;
 using Electronic.Host;
 using Electronic.Host.Logic;
@@ -22,7 +23,7 @@ public sealed class SavedNopTests : IDisposable
         var opener = new PlaythroughOpener(
             new(Path.Combine(ProgramOutput.Folder, "mods"), Path.Combine(_player.Path, "mods"))
             {
-                Program = new HostRegistration(),
+                Program = new AppRegistration(),
                 PanelsContract = typeof(IPanel).Assembly,
             },
             saves);

@@ -4,8 +4,8 @@ The host's contract for panels, apart so that a mod with only parts never refere
 
 **Goes here**
 
-- What a panel is: its id, title key, default drawer, when it is there and its view.
-- What the program gives it: the state, the commands, the texts, the look.
+- What a panel is: title key, default drawer, when it is there and its view; its id is that of its item at `PanelPoints.Panels`.
+- What the program gives it: `IPanelContext` (state, commands, texts, drawing of a part, hand, workbench) and the roles of the palette.
 
 **Does not go here**
 

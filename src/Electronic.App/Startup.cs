@@ -17,7 +17,7 @@ internal static class Startup
 {
     public static ModLoaderOptions Options(AppFolders folders) => new(folders.ShippedMods, folders.PlayerMods)
     {
-        Program = new HostRegistration(),
+        Program = new AppRegistration(),
         PanelsContract = typeof(IPanel).Assembly,
     };
 

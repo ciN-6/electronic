@@ -40,6 +40,14 @@ internal sealed class Camera
         Changed?.Invoke();
     }
 
+    /// <summary>Brings a point to the middle of a viewport.</summary>
+    public void CentreOn(PaintPoint point, double width, double height)
+    {
+        PanX = width / 2 - point.X * Zoom * PixelsPerMil;
+        PanY = height / 2 - point.Y * Zoom * PixelsPerMil;
+        Changed?.Invoke();
+    }
+
     public void PanBy(double dx, double dy)
     {
         PanX += dx;

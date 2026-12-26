@@ -162,7 +162,7 @@ public sealed class AssemblyTests : IDisposable
     public void The_panels_contract_is_used_only_with_panels_in_the_manifest(bool declared, bool accepted)
     {
         var panels = typeof(Contract.Panels.IPanel).Assembly.Location;
-        Child("public class P : Electronic.Contract.Panels.IPanel;", [panels], declared ? ["\"panels\": \"0.1.0\""] : []);
+        Child("public static class P { public static Type T => typeof(Electronic.Contract.Panels.IPanel); }", [panels], declared ? ["\"panels\": \"0.1.0\""] : []);
 
         var loaded = _mods.Load(panels: true);
 

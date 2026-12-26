@@ -85,7 +85,7 @@ public sealed class CaptureTests
         folders.Write("data/saves/playthrough-8.json", "{");
         var catalog = ModCatalog.Read(new(Path.Combine(ProgramFolder, "mods"), folders.Folders.PlayerMods)
         {
-            Program = new HostRegistration(),
+            Program = new AppRegistration(),
             PanelsContract = typeof(Electronic.Contract.Panels.IPanel).Assembly,
         });
         var menu = new Menu(folders, catalog: catalog);
@@ -124,7 +124,7 @@ public sealed class CaptureTests
     {
         var mods = ModLoader.Load(new(Path.Combine(ProgramFolder, "mods"), Path.Combine(ProgramFolder, "no-mods"))
         {
-            Program = new HostRegistration(),
+            Program = new AppRegistration(),
             PanelsContract = typeof(Electronic.Contract.Panels.IPanel).Assembly,
         });
         return (mods, Playthrough.From(mods));
