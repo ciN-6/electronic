@@ -23,6 +23,7 @@ internal sealed class Stepper
     private readonly Solver _solver;
     private readonly JoinedNets _joined;
     private readonly Reports _reports;
+    private readonly Watches _watches;
     private readonly bool _reverseTies;
 
     // The events of the instant being run.
@@ -33,8 +34,9 @@ internal sealed class Stepper
     /// <summary>A burn-out, a supply or a chip may have moved: the solver says so of the elements.</summary>
     private bool _burnsMoved;
 
-    public Stepper(CompiledCircuit circuit, Timeline time, Reports reports, EngineOptions options)
+    public Stepper(CompiledCircuit circuit, Timeline time, Reports reports, Watches watches, EngineOptions options)
     {
+        _watches = watches;
         _circuit = circuit;
         _time = time;
         _reports = reports;
@@ -77,6 +79,8 @@ internal sealed class Stepper
         Wake();
         ReportFault();
         if (_burnsMoved || _solver.BurnsMoved) FindNextBurn();
+        // Last, so that an observer sees what the instant left (ADR-0030).
+        if (!_watches.IsEmpty && Fault is null) _watches.Observe(_time.Now);
     }
 
     private void Burn()

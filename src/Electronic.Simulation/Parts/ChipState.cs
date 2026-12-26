@@ -134,12 +134,7 @@ internal sealed class ChipState : IPinDeclarations, IPinAccess
         var level = pin.View.LevelAt(_time.Now, thresholds.LowVolts, thresholds.HighVolts);
         if (level != View.Undefined) return level;
 
-        // Noise: from the seed, the net and the instant, so that every chip sees the same, on every net joined to this one.
-        net = net.Merged;
-        var noise = net.PrivatePin == 0
-            ? Noise.Hash(_seed, (ulong)net.Index, (ulong)_time.Now)
-            : Noise.Hash(_seed, (ulong)net.PrivatePart, (ulong)net.PrivatePin, (ulong)_time.Now);
-        return (int)(noise & 1);
+        return Noise.Level(_seed, net, _time.Now);
     }
 
     public bool Rose(int group) => EdgeGroup(group).RoseAt == _time.Pass;
