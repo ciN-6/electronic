@@ -22,6 +22,12 @@ internal sealed class GestureDispatcher(WorkbenchState state, IReadOnlyList<IGes
 
     public bool IsActive => _active is not null;
 
+    /// <summary>
+    /// Whether a gesture that changes the build or the selection is under way: a push button held and the view panned do
+    /// neither, and the Net trace shows through them.
+    /// </summary>
+    public bool IsChanging => _active is not (null or ControlGesture or PanGesture);
+
     public PlacementPreview? Preview => _active?.Preview;
 
     public (Electronic.Contract.PaintPoint From, Electronic.Contract.PaintPoint To)? WireInProgress => _active?.WireInProgress;

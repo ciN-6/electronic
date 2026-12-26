@@ -74,6 +74,45 @@ public sealed class CaptureTests
     }
 
     [AvaloniaFact]
+    public void The_Net_trace_lights_a_Net_of_the_shipped_parts_and_names_its_pins()
+    {
+        var (mods, playthrough) = Shipped();
+        var ui = new Ui(playthrough, mods.Texts["en"]);
+        var board = playthrough.Parts.Single(part => part.Id == "breadboard");
+        PaintPoint Hole(string name)
+        {
+            var hole = board.FindHole(name)!;
+            return new(100 + hole.X, 1500 + hole.Y);
+        }
+
+        ui.Take("breadboard");
+        ui.Click(new PaintPoint(3200, 1500 + 850));
+        ui.Settle();
+        ui.Take("w65c02s");
+        ui.Click(Hole("f10") + new PaintPoint(950, -300));
+        ui.Settle();
+        // The first address line to an LED through its resistor, and on to the minus rail.
+        ui.Drag(Hole("j18"), Hole("a35"));
+        ui.Take("resistor-220");
+        ui.Drag(Hole("c35"), Hole("c40"));
+        ui.Take("led");
+        ui.Drag(Hole("d40"), Hole("d42"));
+        ui.Drag(Hole("a42"), Hole("tn42"));
+        ui.Input(window => window.MouseWheel(ui.OnScreen(Hole("f20")), new(0, 4)));
+
+        ui.Move(ui.OnScreen(Hole("h18")), RawInputModifiers.Alt);
+        ui.Settle();
+
+        var trace = ui.Effects.Trace;
+        Assert.Equal(["", "A0"], trace.Pins.Select(pin => pin.Name).Order(StringComparer.Ordinal));
+        Assert.Single(trace.Wires);
+        Assert.Equal(10, trace.Holes.Count);
+        Assert.Empty(ui.Log);
+
+        Capture(ui.Window, "net-trace.png");
+    }
+
+    [AvaloniaFact]
     public void The_main_menu_and_its_pages_show_the_mods_and_the_saved_games()
     {
         using var folders = new MenuFolders();
