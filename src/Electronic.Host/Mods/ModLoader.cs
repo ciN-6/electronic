@@ -42,5 +42,6 @@ public static class ModLoader
                 pair.Key.Id, pair.Key.Name, pair.Key.Version, pair.Key.Folder, pair.Value.File, pair.Value.Reason))],
         attempt.Log,
         attempt.Store,
-        attempt.Texts);
+        attempt.Texts,
+        attempt.Documents);
 }

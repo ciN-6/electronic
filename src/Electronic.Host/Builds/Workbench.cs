@@ -13,6 +13,7 @@ internal sealed class Workbench
 {
     private readonly Dictionary<string, PartData> _parts;
     private readonly IGameMode _mode;
+    private readonly PlaythroughHub _hub;
 
     // Parts and wires share the numbers, and none is given twice: an undo will give one back its own.
     private int _lastId;
@@ -21,7 +22,9 @@ internal sealed class Workbench
     {
         _parts = playthrough.Parts.ToDictionary(part => part.Id, StringComparer.Ordinal);
         _mode = playthrough.Mode;
+        _hub = playthrough.Hub;
         State = playthrough.Build;
+        _hub.Build = BuildSummaries.Of(State);
         _lastId = playthrough.NextId - 1;
     }
 
@@ -33,10 +36,10 @@ internal sealed class Workbench
 
     public bool HasGhosts => State.HasGhosts;
 
-    /// <summary>What the mode had left after the last change; null until <see cref="Open"/>.</summary>
+    /// <summary>What the mode had left after the last change; null until first asked.</summary>
     public AvailableParts? Available { get; private set; }
 
-    public void Open() => Available = Ask(() => _mode.Available);
+    public void AskAvailable() => Available = Ask(() => _mode.Available);
 
     /// <summary>
     /// Applies a command, whole or not at all. A game mode that throws lets a <see cref="GameModeFailure"/> out, and the
@@ -61,14 +64,15 @@ internal sealed class Workbench
         // Operating a control is no change of the build: the mode is neither asked nor told (ADR-0026).
         if (command is SetControl)
         {
-            Commit(change.Parts, State.Wires);
+            // Nor is the summary of the build made again.
+            State = new(State.Version + 1, change.Parts, State.Wires);
             return new CommandDone(command.Number, null);
         }
 
         if (change.Exchange is { } exchange && Ask(() => _mode.Exchange(exchange)) is { } denied && exchange.Taken.Count > 0)
             return new CommandRefused(command.Number, denied);
 
-        var before = State;
+        var (before, summary) = (State, _hub.Build);
         Commit(change.Parts, change.Wires!);
         try
         {
@@ -80,7 +84,7 @@ internal sealed class Workbench
         }
         catch
         {
-            State = before;
+            (State, _hub.Build) = (before, summary);
             throw;
         }
 
@@ -113,8 +117,11 @@ internal sealed class Workbench
         Commit([.. State.Parts.Select(each => each == part ? burnt : each)], State.Wires);
     }
 
-    private void Commit(IReadOnlyList<PlacedPart> parts, IReadOnlyList<PlacedWire> wires) =>
+    private void Commit(IReadOnlyList<PlacedPart> parts, IReadOnlyList<PlacedWire> wires)
+    {
         State = new(State.Version + 1, parts, wires);
+        _hub.Build = BuildSummaries.Of(State);
+    }
 
     // So that what a game mode throws is told apart from a fault of the host.
     private static T Ask<T>(Func<T> mode)

@@ -6,7 +6,16 @@ namespace Electronic.Host.Logic;
 
 /// <summary>What the view is shown.</summary>
 /// <param name="Run">What the build shows while it runs; null while the power is off.</param>
-public sealed record Snapshot(BuildState Build, AvailableParts Available, RunState? Run = null);
+public sealed record Snapshot(BuildState Build, AvailableParts Available, RunState? Run = null)
+{
+    /// <summary>The build as mods read it: the same instance while nothing of it changed, controls aside.</summary>
+    public BuildSummary Summary { get; init; } = BuildSummary.Empty;
+
+    /// <summary>What the mods publish: the same instance while nothing was published.</summary>
+    public ModStates States { get; init; } = ModStates.None;
+
+    public IPlaythroughState ToState() => new PlaythroughState(Summary, Available, Run is not null, States);
+}
 
 /// <summary>What a running build shows.</summary>
 /// <param name="Time">Simulated time since the workbench was switched on, in nanoseconds.</param>

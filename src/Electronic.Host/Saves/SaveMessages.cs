@@ -39,5 +39,14 @@ internal static class SaveMessages
     public static Message StateUnread(string type, string message) =>
         Refused("state-unread", MessageArgument.Raw("type", type), MessageArgument.Raw("message", message));
 
+    public static Message CommandTaken(string first, string second, string type) =>
+        Claimed("command-taken", first, second, type);
+
+    public static Message StateTypeTaken(string first, string second, string type) =>
+        Claimed("state-type-taken", first, second, type);
+
+    private static Message Claimed(string why, string first, string second, string type) => Refused(
+        why, MessageArgument.Raw("first", first), MessageArgument.Raw("second", second), MessageArgument.Raw("type", type));
+
     private static Message Refused(string why, params MessageArgument[] arguments) => new("saves." + why, arguments);
 }

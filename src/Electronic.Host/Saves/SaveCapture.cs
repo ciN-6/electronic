@@ -9,12 +9,12 @@ namespace Electronic.Host.Saves;
 internal sealed class SaveCapture(
     PlaythroughSave read, LoadedMods mods, IReadOnlyDictionary<string, PartData> parts,
     IReadOnlyDictionary<string, IReadOnlyList<string>> partGivers,
-    IReadOnlyList<(string Mod, ISavedState State)> states, PlaythroughContext context)
+    IReadOnlyList<(string Mod, ISavedState State)> states, PlaythroughHub hub)
 {
-    public PlaythroughContext Context { get; } = context;
+    public PlaythroughHub Hub { get; } = hub;
 
     /// <summary>A state that throws lets a <see cref="SavedStateFailure"/> out.</summary>
-    public PlaythroughSave Capture(BuildState build, int nextId, ulong? seed)
+    public PlaythroughSave Capture(BuildState build, int nextId, ulong? seed, DesktopLayout? layout)
     {
         List<SavedModel> models = [];
         List<SavedPart> saved = [.. build.Parts.Select(part =>
@@ -41,6 +41,7 @@ internal sealed class SaveCapture(
             Models = models,
             Workbenches = [new(SavedWorkbench.MainId, seed, nextId, saved, wires)],
             States = StatesNow(),
+            Layout = layout,
         };
 
         int Rank(SavedModel model)
@@ -98,15 +99,4 @@ internal sealed class SaveCapture(
 internal sealed class SavedStateFailure(string mod, Exception error) : Exception(error.Message, error)
 {
     public string Mod { get; } = mod;
-}
-
-/// <summary>What the saved states are given of the playthrough.</summary>
-internal sealed class PlaythroughContext(IGameMode mode) : IPlaythroughContext
-{
-    public IGameMode Mode { get; } = mode;
-
-    /// <summary>Whether a save was asked for since the last one.</summary>
-    public bool Asked { get; set; }
-
-    public void AskToSave() => Asked = true;
 }

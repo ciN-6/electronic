@@ -1,5 +1,6 @@
 using Electronic.Contract;
 using Electronic.Host.Builds;
+using Electronic.Host.Saves;
 
 namespace Electronic.Host.Logic;
 
@@ -27,3 +28,10 @@ public sealed record SwitchPower(long Number, bool On) : Command(Number);
 /// <summary>Closes the playthrough: the power is cut, then it is saved.</summary>
 /// <param name="Save">False to leave the file as it is.</param>
 public sealed record Leave(long Number, bool Save = true) : Command(Number);
+
+/// <summary>A command of a mod, routed by the exact type of <paramref name="Payload"/> to the one that handles it.</summary>
+/// <param name="Payload">An immutable record.</param>
+public sealed record ModCommand(long Number, object Payload) : Command(Number);
+
+/// <summary>Replaces where the panels sit, from the next save on. It changes nothing else.</summary>
+public sealed record KeepLayout(long Number, DesktopLayout Layout) : Command(Number);

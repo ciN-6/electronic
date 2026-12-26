@@ -18,6 +18,9 @@ public sealed record PlaythroughSave(
     IReadOnlyList<SavedWorkbench> Workbenches,
     IReadOnlyDictionary<string, SavedState> States)
 {
+    /// <summary>Where the panels sit; null before the view first kept one.</summary>
+    public DesktopLayout? Layout { get; init; }
+
     /// <summary>The version of the host's part of the file.</summary>
     public const int Format = 1;
 

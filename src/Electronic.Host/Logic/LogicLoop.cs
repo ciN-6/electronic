@@ -20,6 +20,7 @@ public sealed class LogicLoop : ILogicChannels
     private readonly ConcurrentQueue<Command> _commands = new();
     private readonly ConcurrentQueue<LogicEvent> _events = new();
     private readonly Workbench _workbench;
+    private readonly PlaythroughHub _hub;
     private readonly string? _modeMod;
     private readonly IReadOnlyDictionary<string, string> _partMods;
     private readonly Dictionary<string, PartData> _parts;
@@ -28,6 +29,8 @@ public sealed class LogicLoop : ILogicChannels
 
     // Null for a playthrough that is saved nowhere.
     private readonly Saving? _saving;
+
+    private DesktopLayout? _layout;
 
     // Null while the power is off.
     private PoweredRun? _run;
@@ -51,6 +54,8 @@ public sealed class LogicLoop : ILogicChannels
     {
         ArgumentNullException.ThrowIfNull(playthrough);
         _workbench = new(playthrough);
+        _hub = playthrough.Hub;
+        _layout = playthrough.Layout;
         _modeMod = playthrough.ModeMod;
         _partMods = playthrough.PartMods;
         _parts = playthrough.Parts.ToDictionary(part => part.Id, StringComparer.Ordinal);
@@ -99,7 +104,7 @@ public sealed class LogicLoop : ILogicChannels
     public TimeSpan RunSlice()
     {
         if (_workbench.Available is null)
-            Guard(_workbench.Open);
+            Guard(_workbench.AskAvailable);
 
         while (_commands.TryDequeue(out var command))
             Handle(command);
@@ -121,7 +126,11 @@ public sealed class LogicLoop : ILogicChannels
             var available = _workbench.Available ?? AvailableParts.Counted([]);
             // Taken back first, so that whether the view took the last one is known for sure.
             var taken = Interlocked.Exchange(ref _published, null) is null;
-            Volatile.Write(ref _published, new(_workbench.State, available, _run?.Read(taken)));
+            Volatile.Write(ref _published, new(_workbench.State, available, _run?.Read(taken))
+            {
+                Summary = _hub.Build,
+                States = _hub.States,
+            });
         }
 
         return wait;
@@ -137,7 +146,7 @@ public sealed class LogicLoop : ILogicChannels
             Guard(() => Apply(command));
     }
 
-    private Message? Save() => _saving?.Save(_workbench.State, _workbench.NextId, _seed);
+    private Message? Save() => _saving?.Save(_workbench.State, _workbench.NextId, _seed, _layout);
 
     // Not through Guard, for the same reason as Simulate.
     private void SaveNow()
@@ -201,6 +210,18 @@ public sealed class LogicLoop : ILogicChannels
             return;
         }
 
+        if (command is ModCommand mod)
+        {
+            Route(mod);
+            return;
+        }
+
+        if (command is KeepLayout keep)
+        {
+            Keep(keep);
+            return;
+        }
+
         var before = _workbench.State;
         _events.Enqueue(_workbench.Apply(command));
         if (_run is null || ReferenceEquals(before, _workbench.State))
@@ -211,6 +232,49 @@ public sealed class LogicLoop : ILogicChannels
         else
             _run.Load(_workbench.State);
         Settle();
+    }
+
+    private void Route(ModCommand command)
+    {
+        var type = command.Payload.GetType();
+        if (!_hub.TryFindHandler(type, out var mod, out var handle))
+        {
+            _events.Enqueue(new CommandRefused(command.Number, LogicMessages.NoHandler(type.Name)));
+            return;
+        }
+
+        Message? refusal;
+        try
+        {
+            refusal = handle(command.Payload);
+        }
+        catch (Exception error)
+        {
+            throw new HandlerFailure(mod, error);
+        }
+
+        if (refusal is not null)
+        {
+            _events.Enqueue(new CommandRefused(command.Number, refusal));
+            return;
+        }
+
+        // What it did may have changed the copies left.
+        _workbench.AskAvailable();
+        _events.Enqueue(new CommandDone(command.Number, null));
+    }
+
+    private void Keep(KeepLayout command)
+    {
+        var layout = command.Layout.Clamped();
+        if (!layout.IsValid())
+        {
+            _events.Enqueue(new CommandRefused(command.Number, LogicMessages.LayoutRefused()));
+            return;
+        }
+
+        _layout = layout;
+        _events.Enqueue(new CommandDone(command.Number, null));
     }
 
     private void Switch(SwitchPower command)
@@ -306,7 +370,20 @@ public sealed class LogicLoop : ILogicChannels
             return;
         }
 
-        var error = thrown is GameModeFailure ? thrown.InnerException! : thrown;
+        if (thrown is HandlerFailure { Mod: { } guilty, InnerException: { } cause })
+        {
+            Fail(LogicMessages.HandlerFailed(guilty, cause.GetType().Name, cause.Message));
+            return;
+        }
+
+        var error = thrown is GameModeFailure or HandlerFailure ? thrown.InnerException! : thrown;
         Fail(LogicMessages.Failed(error.GetType().Name, error.Message));
     }
+}
+
+/// <summary>The handler of a command threw.</summary>
+/// <param name="mod">Null for the program's mode.</param>
+internal sealed class HandlerFailure(string? mod, Exception error) : Exception(error.Message, error)
+{
+    public string? Mod { get; } = mod;
 }

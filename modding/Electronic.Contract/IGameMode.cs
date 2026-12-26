@@ -3,6 +3,14 @@ namespace Electronic.Contract;
 /// <summary>What sets the rules of a playthrough (ADR-0026). It is called on the logic thread only.</summary>
 public interface IGameMode
 {
+    /// <summary>
+    /// Called once for each playthrough, on a new instance, before any saved state is made or read: here a mode takes the
+    /// commands it answers and publishes its states. A mode that throws here does not open its playthrough.
+    /// </summary>
+    void Begin(IPlaythroughContext context)
+    {
+    }
+
     /// <summary>How many copies are left, as of now.</summary>
     AvailableParts Available { get; }
 

@@ -8,6 +8,7 @@ The host's contract: the public types that a mod is written against.
 - The readers that turn the data of an item into the item, and what they read it through.
 - Messages: a key and typed arguments.
 - What a part, a game mode and a run observer are.
+- The context through which a mod takes part in a playthrough, what panels read of one, and the build as mods read it.
 - `Chips/`: how a chip declares, reads and drives its pins.
 - `Electrical/`: what a part is to the circuit, in data.
 - Extension points, commands, saved state, figure kinds, named values, palettes.

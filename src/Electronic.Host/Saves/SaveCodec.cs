@@ -51,6 +51,8 @@ public static class SaveCodec
                 json.WriteNull("mode");
             }
 
+            if (save.Layout is { } layout)
+                WriteLayout(json, layout);
             Array(json, "mods", save.Mods, WriteMod);
             Array(json, "models", save.Models, WriteModel);
             Array(json, "workbenches", save.Workbenches, WriteWorkbench);
@@ -134,6 +136,73 @@ public static class SaveCodec
         foreach (var item in items)
             write(json, item);
         json.WriteEndArray();
+    }
+
+    private static void WriteLayout(Utf8JsonWriter json, DesktopLayout layout)
+    {
+        json.WriteStartObject("layout");
+        Array(json, "drawers", layout.Drawers, (writer, drawer) =>
+        {
+            writer.WriteStartObject();
+            writer.WriteString("side", SideName(drawer.Side));
+            writer.WriteBoolean("open", drawer.IsOpen);
+            writer.WriteNumber("size", drawer.Size);
+            Array(writer, "groups", drawer.Groups, (writer, group) =>
+            {
+                writer.WriteStartObject();
+                Array(writer, "panels", group.Panels, (writer, panel) => writer.WriteStringValue(panel));
+                if (group.ActivePanel is { } active)
+                    writer.WriteString("active", active);
+                writer.WriteNumber("share", group.Share);
+                writer.WriteEndObject();
+            });
+            writer.WriteEndObject();
+        });
+        if (layout.ClosedPanels.Count > 0)
+            Array(json, "closed", layout.ClosedPanels, (writer, panel) => writer.WriteStringValue(panel));
+        json.WriteEndObject();
+    }
+
+    private static string SideName(DrawerSide side) => side switch
+    {
+        DrawerSide.Left => "left",
+        DrawerSide.Right => "right",
+        DrawerSide.Top => "top",
+        DrawerSide.Bottom => "bottom",
+        _ => throw new NotSupportedException($"No side {side}."),
+    };
+
+    private static DesktopLayout ReadLayout(JsonElement element)
+    {
+        var fields = Fields(element, "drawers", "closed");
+        var layout = new DesktopLayout(List(fields["drawers"], ReadDrawer))
+        {
+            ClosedPanels = fields.TryGetValue("closed", out var closed) ? List(closed, Text) : [],
+        };
+        Require(layout.IsValid());
+        return layout;
+    }
+
+    private static DrawerState ReadDrawer(JsonElement element)
+    {
+        var fields = Fields(element, "side", "open", "size", "groups");
+        var side = Text(fields["side"]) switch
+        {
+            "left" => DrawerSide.Left,
+            "right" => DrawerSide.Right,
+            "top" => DrawerSide.Top,
+            "bottom" => DrawerSide.Bottom,
+            _ => throw new FormatException(),
+        };
+        var groups = List(fields["groups"], each =>
+        {
+            var group = Fields(each, "panels", "active", "share");
+            return new TabGroupState(
+                List(group["panels"], Text),
+                group.TryGetValue("active", out var active) ? Text(active) : null,
+                group["share"].GetDouble());
+        });
+        return new(side, groups, fields["open"].GetBoolean(), fields["size"].GetDouble());
     }
 
     private static void WriteMod(Utf8JsonWriter json, SavedMod mod)
@@ -283,7 +352,7 @@ public static class SaveCodec
 
     private static PlaythroughSave ReadSave(JsonElement root)
     {
-        var fields = Fields(root, "format", "program", "name", "savedAt", "mode", "mods", "models", "workbenches", "state");
+        var fields = Fields(root, "format", "program", "name", "savedAt", "mode", "layout", "mods", "models", "workbenches", "state");
         Require(fields["format"].GetInt32() == PlaythroughSave.Format);
 
         SavedMode? mode = null;
@@ -312,7 +381,10 @@ public static class SaveCodec
 
         return new(
             Text(fields["program"]), Text(fields["name"]), fields["savedAt"].GetDateTimeOffset(), mode, mods,
-            [.. models.Select(model => model.Saved)], benches, states);
+            [.. models.Select(model => model.Saved)], benches, states)
+        {
+            Layout = fields.TryGetValue("layout", out var layout) ? ReadLayout(layout) : null,
+        };
     }
 
     private static SavedMod ReadMod(JsonElement element)

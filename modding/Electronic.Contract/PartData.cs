@@ -98,6 +98,12 @@ public sealed class PartData
 
     public string Id { get; }
 
+    /// <summary>
+    /// Whether it is equipment, which serves on the workbench and is never put into a product. The program only carries
+    /// it, as it carries the price.
+    /// </summary>
+    public bool IsEquipment { get; init; }
+
     public Package Package { get; }
 
     /// <summary>Pin <c>n</c> at index <c>n − 1</c>.</summary>
