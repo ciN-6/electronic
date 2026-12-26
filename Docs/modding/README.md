@@ -29,9 +29,9 @@ better-leds/
 
 **One folder for each part, with its classes and its data.** Everything that makes the part is then in one place.
 
-- **Name the folder after the part**, and let the namespace follow it: `BetterLeds.Parts.LedGreen`.
+- **Name the folder after the part**, or after what its parts have in common when it holds several, and let the namespace follow it: `BetterLeds.Parts.LedGreen`.
 - **Name the data `<id>.part.json`.** The id is what comes before the first dot: lowercase letters, digits and hyphens.
-- **Variants of one part share a folder.** Two resistors that differ by their value are one `Resistor/` folder, with one class file and a data file for each.
+- **Parts that differ only by a value or a colour share a folder.** Two resistors are one `Resistor/` folder, with one class file and a data file for each.
 - **A part may have no class.** The program draws its package by itself; a class is for drawing over it, giving light or having a chip.
 - **Texts stay in `lang/`**, for all parts together, so that a translator has one file to open.
 
@@ -97,11 +97,22 @@ public sealed class LedGreen : IPart
 {
     private static readonly PaintColor Dome = new(0x14, 0x6A, 0x2A);
 
-    public void Draw(IPainter painter)
+    private static readonly PaintColor Glow = new(0x40, 0xF0, 0x60);
+
+    public void Draw(IPainter painter) =>
+        painter.Ellipse(Centre(painter), 100, 100, Dome);
+
+    // Called while the power is on; the brightness comes from "light" in the data.
+    public void DrawLight(IPainter painter)
+    {
+        var brightness = Math.Clamp(painter.Elements[0].Brightness, 0, 1);
+        painter.Ellipse(Centre(painter), 180, 180, Glow.WithAlpha((byte)(0xC0 * brightness)));
+    }
+
+    private static PaintPoint Centre(IPainter painter)
     {
         var (anode, cathode) = (painter.Pins[0], painter.Pins[1]);
-        var centre = new PaintPoint((anode.X + cathode.X) / 2, (anode.Y + cathode.Y) / 2);
-        painter.Ellipse(centre, 100, 100, Dome);
+        return new((anode.X + cathode.X) / 2, (anode.Y + cathode.Y) / 2);
     }
 }
 ```
@@ -128,9 +139,8 @@ better-leds/
 
 **Every data file of a part goes directly in `parts/`.** The program reads the files of that folder and does not look into folders below it: a part left in `parts/LedGreen/` is not loaded, and the log only says that `parts/LedGreen` was ignored. The folders of the sources are for you; the build flattens them.
 
-- **Two files with the same id refuse the mod**, even when they came from two folders of the sources.
-- **What follows the first dot does not count**: `led-green.part.json` and `led-green.json` are the same part, so keep the name or shorten it.
-- **A file with the id of a part of another mod changes that part** instead of adding one.
+- **What follows the first dot does not count**: `led-green.part.json` and `led-green.json` give the same id. Install the file under either name, but not both: two files with the same id refuse the mod.
+- **A file with the id of a part of another mod changes that part** instead of adding one. For yours to win, load after that mod: `"loadAfter": ["core"]` in the manifest.
 
 ### Let the build do it
 
@@ -181,4 +191,4 @@ Copy `installed/better-leds/` into the `mods/` folder of the player:
 
 Do not put it in the `mods/` folder beside the program: that one belongs to the mods shipped with it, and an update replaces it.
 
-Then start a new game and tick the mod. If it is refused, `log.txt`, beside the `mods/` folder of the player, names the file and the reason.
+Then start a new game and tick the mod. In the Sandbox every part is there from the start; in the Career, a part is on sale only once a tech unlocks it. If it is refused, `log.txt`, beside the `mods/` folder of the player, names the file and the reason.

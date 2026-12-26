@@ -15,7 +15,7 @@ Every part, breadboards and wires included, each in its own folder with its clas
 
 **Goes here**
 
-- One folder for each part, and nothing beside them but this file. Variants of one part, such as two values of a resistor, share a folder.
+- One folder for each part, and nothing beside them but this file. Parts that differ only by a value or a colour, such as the resistors, share a folder.
 - In the folder of a part: its data, `<id>.part.json`, and its classes, in the namespace of the folder. A part has a class where it draws over its package or has a chip; a wire has none.
 - The face of an instrument.
 - With a processor's part: its opcode table and its assembler.
