@@ -308,8 +308,7 @@ public sealed class CareerViewTests
     {
         using var player = new CareerPlayer();
         var ui = player.Ui;
-        var clock = new PartCopy("clock-module", "slow");
-        var steps = NopBuild.Parts(clock);
+        var steps = NopBuild.Parts(NopBuild.SlowClock);
         foreach (var bought in steps.GroupBy(step => step.Copy))
             player.Buy($"{bought.Key.PartId}-{bought.Key.Grade}", bought.Count() + (bought.Key.PartId == "led-red" ? 2 : 0));
         player.Buy("wire-standard", NopBuild.Wires().Count + 5);

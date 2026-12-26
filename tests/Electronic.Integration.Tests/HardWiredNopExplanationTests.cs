@@ -5,15 +5,13 @@ using Electronic.App.Explanations;
 using Electronic.Contract;
 using Electronic.Host;
 using Electronic.Host.Builds;
-using Electronic.Host.Logic;
 using Electronic.Tests;
 
 namespace Electronic.Integration.Tests;
 
 /// <summary>
-/// The explanation of the trial tech, read as the program reads it: what it links to exists, and a build made from its
-/// tables alone does what it says. Its tables are <c>Part | Pin 1</c>, <c>Part | Leg 1 | Leg 2</c> and
-/// <c>From | To</c>; a place is a hole such as <c>i17</c>, a rail such as <c>top + rail</c>, or a pin of a module.
+/// The explanation of the trial tech, read as the program reads it: what it links to exists, it has the parts bought and
+/// the data bus wired as <see cref="NopBuild"/> does without naming a hole, and that build does what it says.
 /// </summary>
 public sealed partial class HardWiredNopExplanationTests
 {
@@ -46,39 +44,92 @@ public sealed partial class HardWiredNopExplanationTests
         Markdown);
 
     [Fact]
-    public void Its_tables_place_the_parts_to_place_and_the_wires_it_says_to_buy_are_enough_and_affordable()
+    public void Its_parts_table_lists_the_parts_to_place_which_the_build_places()
     {
-        var build = new TextBuild();
-
-        using var tech = JsonDocument.Parse(
-            File.ReadAllText(Path.Combine(RepositoryRoot.Path, "mods", "core", "Core", "Techs", "hard-wired-nop.tech.json")),
-            new() { CommentHandling = JsonCommentHandling.Skip });
+        using var tech = Tech();
         var toPlace = tech.RootElement.GetProperty("partsToPlace").EnumerateObject()
             .ToDictionary(each => each.Name, each => each.Value.GetInt32());
+
+        var table = Assert.Single(
+            Blocks(Document.Blocks).OfType<Table>(), table => Say(table.Rows[0].Cells[0]) == "How many");
+        Assert.Equal("Of what", Say(table.Rows[0].Cells[1]));
+        var listed = table.Rows.Skip(1).ToDictionary(
+            row => Link(row.Cells[1])!.PartId, row => int.Parse(Say(row.Cells[0]), CultureInfo.InvariantCulture));
+
+        Assert.Equal(toPlace.OrderBy(each => each.Key), listed.OrderBy(each => each.Key));
         Assert.Equal(
             toPlace.OrderBy(each => each.Key),
-            build.Placed.GroupBy(each => each.PartId).ToDictionary(each => each.Key, each => each.Count()).OrderBy(each => each.Key));
-
-        var bought = int.Parse(BuyWires().Match(Markdown).Groups[1].Value, CultureInfo.InvariantCulture);
-        Assert.InRange(bought, build.Wires + 3, build.Wires + 15);
-        Assert.True(
-            toPlace.Sum(each => each.Value * Parts[each.Key].Grades[0].Price) + bought * Parts["wire"].Grades[0].Price
-                <= tech.RootElement.GetProperty("money").GetDecimal());
+            NopBuild.Parts(NopBuild.SlowClock).GroupBy(each => each.Copy.PartId)
+                .ToDictionary(each => each.Key, each => each.Count()).OrderBy(each => each.Key));
     }
 
     [Fact]
-    public void Built_from_its_tables_and_switched_on_the_three_LEDs_count_from_0_to_7_again_and_again()
+    public void The_wires_it_says_to_buy_are_enough_and_affordable()
     {
-        var build = new TextBuild();
-        // The knob at its highest, as the text says: one click a step.
-        build.Set("clock-module", Frequency, Parts["clock-module"].OpenPositions(Frequency, "slow") - 1);
-        build.Run.Switch(on: true);
+        using var tech = Tech();
+        var bought = NopBuild.WiresToBuy(Markdown);
+
+        Assert.True(bought >= NopBuild.Wires().Count + 3, $"{bought} wires for {NopBuild.Wires().Count}");
+        var cost = NopBuild.Parts(NopBuild.SlowClock)
+                .Sum(step => Parts[step.Copy.PartId].FindGrade(step.Copy.Grade)!.Price)
+            + bought * Parts["wire"].Grades[0].Price;
+        Assert.InRange(cost, 0, tech.RootElement.GetProperty("money").GetDecimal());
+    }
+
+    [Fact]
+    public void It_names_no_hole_of_the_breadboard()
+    {
+        var holes = Parts["breadboard"].Holes.Select(hole => hole.Name).ToHashSet(StringComparer.Ordinal);
+        Assert.Superset(new HashSet<string> { "a1", "j63", "tp1", "bn50" }, holes);
+
+        // The source, so that tables, lists, code and links are all read.
+        Assert.DoesNotContain(Regex.Matches(Markdown, @"\w+"), word => holes.Contains(word.Value));
+        // Nor a place given by its column or its row.
+        Assert.DoesNotMatch(new Regex(@"\b(columns?\s+`?\d+|rows?\s+`?[a-j])\b", RegexOptions.IgnoreCase), Markdown);
+    }
+
+    [Fact]
+    public void Its_binary_pattern_for_EA_is_the_one_the_build_wires_from_D7_to_D0()
+    {
+        var written = DataPattern().Match(Markdown).Groups[1].Value;
+        var (board, processor) = (Parts["breadboard"], Parts["w65c02s"]);
+        var build = NopBuild.Parts(NopBuild.SlowClock);
+        var origin = board.FindHole(build.Single(step => step.Copy.PartId == processor.Id).Holes[0])!;
+        var offsets = PinLayout.Offsets(processor.Package);
+        var pins = processor.Pins.Select(pin => pin.Name).ToList();
+
+        var wired = string.Concat(Enumerable.Range(0, 8).Select(i =>
+        {
+            // The hole of the data pin, then the resistor that starts on its strip, and the rail it ends on.
+            var offset = offsets[pins.IndexOf($"D{7 - i}")];
+            var pin = board.Holes.Single(hole => hole.X == origin.X + offset.X && hole.Y == origin.Y + offset.Y);
+            var resistor = build.Single(
+                step => step.Copy.PartId == "resistor-1k" && board.FindHole(step.Holes[0])!.Group == pin.Group);
+            return resistor.Holes[1][..2] switch
+            {
+                "tp" or "bp" => "1",
+                "tn" or "bn" => "0",
+                _ => throw new InvalidOperationException($"{resistor.Holes[1]} is on no rail."),
+            };
+        }));
+
+        Assert.Equal(written, wired);
+        Assert.Equal(0xEA, Convert.ToInt32(written, 2));
+    }
+
+    [Fact]
+    public void Built_and_switched_on_the_three_LEDs_count_from_0_to_7_again_and_again()
+    {
+        var run = new NopRun(NopBuild.SlowClock);
+        // The knob at its fastest, the last position open on the module as sold.
+        run.Set("clock", Frequency, Parts["clock-module"].OpenPositions(Frequency, "slow") - 1);
+        run.Switch(on: true);
 
         var shown = new List<int>();
         for (var look = 0; look < 270; look++)
         {
-            build.Run.Advance(TimeSpan.FromMilliseconds(20));
-            var count = build.Count();
+            run.Advance(TimeSpan.FromMilliseconds(20));
+            var count = run.Count();
             if (shown.Count == 0 || shown[^1] != count)
                 shown.Add(count);
         }
@@ -90,18 +141,18 @@ public sealed partial class HardWiredNopExplanationTests
     [Fact]
     public void After_a_reset_at_one_tick_a_second_the_LEDs_show_4_then_5_then_2_and_count_from_there()
     {
-        var build = new TextBuild();
-        build.Run.Switch(on: true);
-        build.Set("push-button", Press, 1);
-        build.Run.Advance(TimeSpan.FromSeconds(2.5));
-        build.Set("push-button", Press, 0);
+        var run = new NopRun(NopBuild.SlowClock);
+        run.Switch(on: true);
+        run.Set("reset", Press, 1);
+        run.Advance(TimeSpan.FromSeconds(2.5));
+        run.Set("reset", Press, 0);
 
         // Ten looks a second, for the twenty ticks that follow.
         var looks = new List<int>();
         for (var look = 0; look < 200; look++)
         {
-            build.Run.Advance(TimeSpan.FromMilliseconds(100));
-            looks.Add(build.Count());
+            run.Advance(TimeSpan.FromMilliseconds(100));
+            looks.Add(run.Count());
         }
 
         var shown = looks.Where((count, i) => i == 0 || looks[i - 1] != count).ToList();
@@ -115,10 +166,10 @@ public sealed partial class HardWiredNopExplanationTests
     [Fact]
     public void In_step_mode_the_count_moves_by_one_every_two_presses()
     {
-        var build = new TextBuild();
-        build.Set("clock-module", StepMode, 1);
-        build.Run.Switch(on: true);
-        build.Run.Advance(TimeSpan.FromMilliseconds(100));
+        var run = new NopRun(NopBuild.SlowClock);
+        run.Set("clock", StepMode, 1);
+        run.Switch(on: true);
+        run.Advance(TimeSpan.FromMilliseconds(100));
         Tick();
         var before = Tick();
         for (var pair = 1; pair <= 8; pair++)
@@ -129,47 +180,34 @@ public sealed partial class HardWiredNopExplanationTests
 
         int Tick()
         {
-            build.Set("clock-module", Step, 1);
-            build.Run.Advance(TimeSpan.FromMilliseconds(40));
-            build.Set("clock-module", Step, 0);
-            build.Run.Advance(TimeSpan.FromMilliseconds(40));
-            build.Run.Look();
-            build.Run.Advance(TimeSpan.FromMilliseconds(8));
-            return build.Count();
+            run.Set("clock", Step, 1);
+            run.Advance(TimeSpan.FromMilliseconds(40));
+            run.Set("clock", Step, 0);
+            run.Advance(TimeSpan.FromMilliseconds(40));
+            run.Look();
+            run.Advance(TimeSpan.FromMilliseconds(8));
+            return run.Count();
         }
     }
 
-    /// <summary>What the tables say, placed by commands on an empty workbench in the Sandbox.</summary>
-    private sealed class TextBuild
+    private static JsonDocument Tech() => JsonDocument.Parse(
+        File.ReadAllText(Path.Combine(RepositoryRoot.Path, "mods", "core", "Core", "Techs", "hard-wired-nop.tech.json")),
+        new() { CommentHandling = JsonCommentHandling.Skip });
+
+    private static ReferenceTarget? Link(IReadOnlyList<ExplanationInline> cell) =>
+        cell.OfType<Reference>().FirstOrDefault()?.Target;
+
+    private static string Say(IReadOnlyList<ExplanationInline> inlines) => string.Concat(inlines.Select(inline => inline switch
     {
-        private readonly ExplanationTables _tables = new(Parts, Document);
-        private long _number;
+        PlainText plain => plain.Text,
+        InlineCode code => code.Code,
+        Emphasis emphasis => Say(emphasis.Inlines),
+        Reference reference => Say(reference.Inlines),
+        _ => "",
+    }));
 
-        public TextBuild() => Run.Place(_tables.Parts, _tables.Wires);
-
-        public NopRun Run { get; } = NopRun.Empty();
-
-        public int Wires => _tables.Wires.Count;
-
-        public IEnumerable<(string PartId, int Id, IReadOnlyList<string> Holes)> Placed =>
-            _tables.Parts.Select((step, i) => (step.Copy.PartId, i + 1, step.Holes));
-
-        public void Set(string partId, int control, int value) =>
-            Run.Do(new SetControl(++_number, Placed.Single(each => each.PartId == partId).Id, control, value));
-
-        public int Count()
-        {
-            var elements = Run.Look().Run!.Elements;
-            return _tables.Leds.Select((led, bit) =>
-                elements[NopBuild.IdOf(_tables.Parts, led)][0].Brightness > 0.5 ? 1 << bit : 0).Sum();
-        }
-    }
-
-    private static ReferenceTarget? Link(IReadOnlyList<ExplanationInline> cell) => ExplanationTables.Link(cell);
-
-    private static string Say(IReadOnlyList<ExplanationInline> inlines) => ExplanationTables.Say(inlines);
-
-    private static IEnumerable<ExplanationBlock> Blocks(IEnumerable<ExplanationBlock> blocks) => ExplanationTables.Blocks(blocks);
+    private static IEnumerable<ExplanationBlock> Blocks(IEnumerable<ExplanationBlock> blocks) => blocks.SelectMany(block =>
+        block is ExplanationList list ? list.Items.SelectMany(Blocks).Prepend(block) : [block]);
 
     private static IEnumerable<ExplanationInline> Inlines(IEnumerable<ExplanationBlock> blocks) =>
         Blocks(blocks).SelectMany(block => block switch
@@ -187,6 +225,6 @@ public sealed partial class HardWiredNopExplanationTests
         _ => [inline],
     };
 
-    [GeneratedRegex(@"(\d+) \[jumper wires\]")]
-    private static partial Regex BuyWires();
+    [GeneratedRegex(@"`\$EA` is `([01]{8})`")]
+    private static partial Regex DataPattern();
 }

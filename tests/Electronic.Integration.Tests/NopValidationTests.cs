@@ -18,9 +18,6 @@ public sealed class NopValidationTests : IDisposable
     private const int Frequency = 0, TenHertz = 3;
     private const string Tech = "hard-wired-nop";
 
-    // The grade of the clock module the trial tech sells.
-    private static readonly PartCopy SlowClock = new("clock-module", "slow");
-
     // Where the wires of A0, A1 and A2 start and, led-a0 first, end.
     private static readonly string[] Lines = ["i18", "i19", "i20"], Columns = ["i49", "i42", "i35"];
 
@@ -145,8 +142,8 @@ public sealed class NopValidationTests : IDisposable
     {
         var mods = Load();
         var playthrough = Playthrough.Start(mods, Empty("sandbox")).Playthrough!;
-        var run = new NopRun(playthrough, SlowClock);
-        run.Place(SlowClock);
+        var run = new NopRun(playthrough, NopBuild.SlowClock);
+        run.Place(NopBuild.SlowClock);
         run.Set("clock", Frequency, TenHertz);
         run.Switch(on: true);
 
@@ -166,7 +163,7 @@ public sealed class NopValidationTests : IDisposable
         using (var first = Assert.IsType<PlaythroughOpened>(opener.Open(id!)).File)
         {
             var playthrough = Playthrough.Start(opener.Loaded!, first.Save).Playthrough!;
-            var run = new NopRun(playthrough, SlowClock, save: first.Write);
+            var run = new NopRun(playthrough, NopBuild.SlowClock, save: first.Write);
             Build(playthrough, run, Parts(), NopBuild.Wires());
             run.Advance(TimeSpan.FromSeconds(8));
             left = State(playthrough, run);
@@ -176,7 +173,7 @@ public sealed class NopValidationTests : IDisposable
 
         var again = Assert.IsType<PlaythroughOpened>(opener.Open(id!));
         using var file = again.File;
-        var reopened = new NopRun(again.Playthrough, SlowClock, save: file.Write);
+        var reopened = new NopRun(again.Playthrough, NopBuild.SlowClock, save: file.Write);
         var state = State(again.Playthrough, reopened);
         Assert.Equal([Tech], Ids(state, "SucceededTechs"));
         Assert.Equal(left.GetProperty("Records").GetRawText(), state.GetProperty("Records").GetRawText());
@@ -192,20 +189,20 @@ public sealed class NopValidationTests : IDisposable
     {
         var mods = Load();
         var playthrough = Playthrough.Start(mods, Empty("career")).Playthrough!;
-        var run = new NopRun(playthrough, SlowClock);
+        var run = new NopRun(playthrough, NopBuild.SlowClock);
         var asked = State(playthrough, run).GetProperty("PartsToPlace")[0];
 
         run.Do(new ModCommand(1, CoreTypes.Command(playthrough, "BuyMissingParts", Tech)));
 
         var state = State(playthrough, run);
-        var expected = NopBuild.Parts(SlowClock).GroupBy(part => part.Copy)
+        var expected = NopBuild.Parts(NopBuild.SlowClock).GroupBy(part => part.Copy)
             .Select(group => (group.Key, group.Count())).OrderBy(each => each.Key.PartId, StringComparer.Ordinal);
         Assert.Equal(expected, CoreTypes.Career(run.Look(), playthrough).Inventory);
         Assert.Equal(31m - asked.GetProperty("Total").GetDecimal(), state.GetProperty("Money").GetDecimal());
         Assert.Equal(0m, state.GetProperty("PartsToPlace")[0].GetProperty("Total").GetDecimal());
     }
 
-    private static IReadOnlyList<PartStep> Parts() => NopBuild.Parts(SlowClock);
+    private static IReadOnlyList<PartStep> Parts() => NopBuild.Parts(NopBuild.SlowClock);
 
     /// <summary>The wires of the build, those to the LEDs replaced.</summary>
     private static List<WireStep> Wired(params (string From, string To)[] toLeds) =>
@@ -219,7 +216,7 @@ public sealed class NopValidationTests : IDisposable
         IReadOnlyList<PartStep> parts, IReadOnlyList<WireStep> wires, int spareWires = 0)
     {
         var playthrough = Playthrough.Start(Load(), Empty("career")).Playthrough!;
-        var run = new NopRun(playthrough, SlowClock);
+        var run = new NopRun(playthrough, NopBuild.SlowClock);
         Build(playthrough, run, parts, wires, spareWires);
         return (playthrough, run);
     }

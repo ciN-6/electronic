@@ -14,9 +14,6 @@ public sealed class CareerTests : IDisposable
 {
     private const int Frequency = 0, TenHertz = 3;
 
-    // The grade of the clock module the trial tech sells.
-    private static readonly PartCopy SlowClock = new("clock-module", "slow");
-
     private readonly TemporaryFolder _player = new("integration-");
 
     public void Dispose() => _player.Dispose();
@@ -26,7 +23,7 @@ public sealed class CareerTests : IDisposable
     {
         var mods = Load();
         var prices = mods.Items(HostPoints.Parts).ToDictionary(part => part.Id, part => part.Item);
-        var build = NopBuild.Parts(SlowClock).Sum(step => prices[step.Copy.PartId].FindGrade(step.Copy.Grade)!.Price)
+        var build = NopBuild.Parts(NopBuild.SlowClock).Sum(step => prices[step.Copy.PartId].FindGrade(step.Copy.Grade)!.Price)
             + 35 * prices["wire"].Grades[0].Price;
 
         var (_, career) = Started(mods, "career");
@@ -35,7 +32,7 @@ public sealed class CareerTests : IDisposable
         Assert.Equal(["hard-wired-nop"], career.UnlockedTechs);
         Assert.InRange(career.Money - build, 3 * prices["led-red"].Grades[0].Price, 1m);
         Assert.Equal(
-            NopBuild.Parts(SlowClock).Select(step => step.Copy).Append(new("wire", "standard")).Distinct()
+            NopBuild.Parts(NopBuild.SlowClock).Select(step => step.Copy).Append(new("wire", "standard")).Distinct()
                 .OrderBy(copy => copy.PartId, StringComparer.Ordinal),
             career.Offers.Select(offer => offer.Copy));
     }
@@ -49,16 +46,16 @@ public sealed class CareerTests : IDisposable
     {
         var mods = Load(Path.Combine(AppContext.BaseDirectory, "mods"));
         var (playthrough, _) = Started(mods, mode);
-        var run = new NopRun(playthrough, SlowClock);
+        var run = new NopRun(playthrough, NopBuild.SlowClock);
         if (mode == "career")
         {
-            var copies = NopBuild.Parts(SlowClock).Select(step => step.Copy)
+            var copies = NopBuild.Parts(NopBuild.SlowClock).Select(step => step.Copy)
                 .Concat(NopBuild.Wires().Select(_ => new PartCopy("wire", "standard")));
             foreach (var bought in copies.GroupBy(copy => copy))
                 run.Do(new ModCommand(1, CoreTypes.BuyPart(playthrough, bought.Key.PartId, bought.Key.Grade, bought.Count())));
         }
 
-        run.Place(SlowClock);
+        run.Place(NopBuild.SlowClock);
         run.Set("clock", Frequency, TenHertz);
         run.Switch(on: true);
         var shown = new List<int>();
@@ -80,7 +77,7 @@ public sealed class CareerTests : IDisposable
     public void A_copy_the_inventory_lacks_is_refused_and_the_build_and_the_inventory_stay()
     {
         var (playthrough, _) = Started(Load(), "career");
-        var run = new NopRun(playthrough, SlowClock);
+        var run = new NopRun(playthrough, NopBuild.SlowClock);
         run.Do(new ModCommand(1, CoreTypes.BuyPart(playthrough, "breadboard", "standard", 1)));
         run.Do(new PlacePart(2, new("breadboard", "standard"), NopBuild.BoardAt, []));
         var before = run.Look();
@@ -175,7 +172,7 @@ public sealed class CareerTests : IDisposable
         using (var first = Assert.IsType<PlaythroughOpened>(opener.Open(id!)).File)
         {
             var playthrough = Playthrough.Start(opener.Loaded!, first.Save).Playthrough!;
-            var run = new NopRun(playthrough, SlowClock, save: first.Write);
+            var run = new NopRun(playthrough, NopBuild.SlowClock, save: first.Write);
             run.Do(new ModCommand(1, CoreTypes.BuyPart(playthrough, "led-red", "standard", 3)));
             run.Do(new ModCommand(2, CoreTypes.BuyPart(playthrough, "breadboard", "standard", 1)));
             run.Do(new PlacePart(3, new("breadboard", "standard"), NopBuild.BoardAt, []));
@@ -194,7 +191,7 @@ public sealed class CareerTests : IDisposable
         var again = Assert.IsType<PlaythroughOpened>(opener.Open(id!));
         using (again.File)
         {
-            var run = new NopRun(again.Playthrough, SlowClock, save: again.File.Write);
+            var run = new NopRun(again.Playthrough, NopBuild.SlowClock, save: again.File.Write);
             var career = CoreTypes.Career(run.Look(), again.Playthrough);
             Assert.Equal(left.Money, career.Money);
             Assert.Equal(left.Inventory, career.Inventory);
