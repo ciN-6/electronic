@@ -114,7 +114,7 @@ public sealed class ExplanationViewTests
         .Where(line => line.IsPointed).Select(line => line.Choice.Part.Id);
 
     /// <summary>A new Sandbox playthrough whose right drawer, 340 pixels wide, shows one explanation.</summary>
-    private sealed class Reading : IDisposable
+    internal sealed class Reading : IDisposable
     {
         private readonly PlayerData _data = new();
         private readonly Run _run;

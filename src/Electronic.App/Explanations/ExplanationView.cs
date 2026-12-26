@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Controls.Primitives;
@@ -12,9 +13,9 @@ namespace Electronic.App.Explanations;
 
 /// <summary>
 /// An explanation document turned into controls, as narrow as a drawer can be: text wraps, a table shares the width out
-/// and a long line of code scrolls by itself.
+/// and a long line of code scrolls by itself. Each level-2 heading folds what follows it into a Section.
 /// </summary>
-/// <remarks>Brought over from ExplanationView.cs in V1 (6502-builder, c25b817).</remarks>
+/// <remarks>Brought over from ExplanationView.cs in V1 (6502-builder, c25b817), its Sections in d64d345.</remarks>
 internal sealed class ExplanationView : UserControl
 {
     private static readonly FontFamily Monospace = new("Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace");
@@ -26,12 +27,13 @@ internal sealed class ExplanationView : UserControl
     /// <param name="text">Says why something cannot be shown.</param>
     /// <param name="hovered">Told of the link under the pointer each time it changes, or of none.</param>
     /// <param name="clicked">Told of a link clicked.</param>
+    /// <param name="sections">The Sections to show open and whom to tell; with none, the first is open.</param>
     public ExplanationView(
         ExplanationDocument document, Func<Message, string> text,
-        Action<ReferenceTarget?> hovered, Action<ReferenceTarget> clicked)
+        Action<ReferenceTarget?> hovered, Action<ReferenceTarget> clicked, ExplanationSections? sections = null)
     {
         (_text, _hovered, _clicked) = (text, hovered, clicked);
-        var blocks = Stack(document.Blocks, spacing: 10);
+        var blocks = Sections(document.Blocks, sections);
         blocks.Margin = new(12, 10);
         Content = blocks;
     }
@@ -49,6 +51,68 @@ internal sealed class ExplanationView : UserControl
         stack.Children.AddRange(blocks.Select(Block));
         return stack;
     }
+
+    // What precedes the first level-2 heading is always shown; each of those headings toggles what follows it.
+    private StackPanel Sections(IReadOnlyList<ExplanationBlock> blocks, ExplanationSections? sections)
+    {
+        var stack = new StackPanel { Spacing = 10 };
+        var toggles = new List<ToggleButton>();
+        StackPanel? body = null;
+        foreach (var block in blocks)
+        {
+            if (block is not Heading { Level: 2 } heading)
+            {
+                (body ?? stack).Children.Add(Block(block));
+                continue;
+            }
+
+            var rank = toggles.Count;
+            var open = sections?.Open?.Contains(rank) ?? rank == 0;
+            body = new() { Spacing = 10, IsVisible = open, Classes = { "section-body" } };
+            var toggle = SectionHeader(heading, open, body);
+            toggle.IsCheckedChanged += (_, _) => sections?.Toggled(
+                [.. Enumerable.Range(0, toggles.Count).Where(each => toggles[each].IsChecked == true)]);
+            toggles.Add(toggle);
+            stack.Children.Add(toggle);
+            stack.Children.Add(body);
+        }
+
+        return stack;
+    }
+
+    // A button, so that a click, Enter and Space toggle the Section, and one that says whether it is open.
+    private ToggleButton SectionHeader(Heading heading, bool open, StackPanel body)
+    {
+        var mark = new TextBlock { Text = Mark(open), FontSize = 15, Width = 14, Classes = { "mark" } };
+        var title = Title(heading, "heading2", 15, 0);
+        // Its links alone answer the pointer: a press anywhere else is the button's.
+        title.LinksOnly = true;
+        title.Focusable = false;
+        Avalonia.Controls.Grid.SetColumn(title, 1);
+        var toggle = new ToggleButton
+        {
+            IsChecked = open,
+            Content = new Grid { ColumnDefinitions = new("Auto,*"), ColumnSpacing = 4, Children = { mark, title } },
+            Margin = new(0, 8, 0, 0),
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            HorizontalContentAlignment = HorizontalAlignment.Stretch,
+            Classes = { "section-toggle" },
+        };
+        AutomationProperties.SetName(toggle, title.Inlines!.Text);
+        // Ahead of whoever is told of it: the view shows it at once.
+        toggle.IsCheckedChanged += (_, _) =>
+        {
+            body.IsVisible = toggle.IsChecked == true;
+            mark.Text = Mark(body.IsVisible);
+        };
+        // A click gives the keys back to the workbench, so that Space pans it. Reached by Tab, the heading keeps them.
+        toggle.AddHandler(
+            PointerReleasedEvent, (_, _) => TopLevel.GetTopLevel(toggle)?.FocusManager?.Focus(null),
+            handledEventsToo: true);
+        return toggle;
+    }
+
+    private static string Mark(bool open) => open ? "▾" : "▸";
 
     private Control Block(ExplanationBlock block) => block switch
     {

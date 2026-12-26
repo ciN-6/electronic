@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
+using Avalonia.Rendering;
 
 namespace Electronic.App.Explanations;
 
@@ -10,7 +11,7 @@ namespace Electronic.App.Explanations;
 /// place in the text is kept, and the pointer is looked up in the layout.
 /// </summary>
 /// <remarks>Brought over from ExplanationTextBlock.cs in V1 (6502-builder, c25b817).</remarks>
-internal sealed class ExplanationTextBlock : SelectableTextBlock
+internal sealed class ExplanationTextBlock : SelectableTextBlock, ICustomHitTest
 {
     private readonly Action<ReferenceTarget?> _hovered;
     private readonly Action<ReferenceTarget> _clicked;
@@ -33,6 +34,11 @@ internal sealed class ExplanationTextBlock : SelectableTextBlock
     }
 
     public IReadOnlyList<(int Start, int End, ReferenceTarget Target)> References { get; }
+
+    /// <summary>Whether the pointer goes through the text, except on its links, to what holds it.</summary>
+    public bool LinksOnly { get; set; }
+
+    public bool HitTest(Point point) => !LinksOnly || ReferenceAt(point) is not null;
 
     protected override Type StyleKeyOverride => typeof(SelectableTextBlock);
 

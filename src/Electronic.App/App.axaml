@@ -19,6 +19,22 @@
     <Style Selector="Border.list-row:pointerover">
       <Setter Property="Background" Value="{DynamicResource SubtleBorderBrush}" />
     </Style>
+    <!-- The heading of a Section of an explanation: a button that looks like a heading. -->
+    <Style Selector="ToggleButton.section-toggle">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <ContentPresenter Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}"
+                            Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}"
+                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}" />
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="ToggleButton.section-toggle:pointerover">
+      <Setter Property="Background" Value="{DynamicResource SubtleBorderBrush}" />
+    </Style>
     <!-- The part a link of an explanation points at. -->
     <Style Selector="Border.list-row.pointed">
       <Setter Property="Background" Value="{DynamicResource SubtleBorderBrush}" />

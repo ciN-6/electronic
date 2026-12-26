@@ -4,8 +4,8 @@ using Electronic.Contract;
 namespace Core.Rules;
 
 /// <summary>
-/// What the Career keeps and saves: money, inventory, techs, records and the tech shown. It holds the ids no mod knows today too, which are
-/// hidden but never lost.
+/// What the Career keeps and saves: money, inventory, techs, records, the tech shown and what the player opened or closed
+/// in its panel. It holds the ids no mod knows today too, which are hidden but never lost.
 /// </summary>
 internal sealed class Wallet
 {
@@ -32,6 +32,12 @@ internal sealed class Wallet
 
     /// <summary>Unlocked while the player played, and not shown to them yet.</summary>
     public SortedSet<string> New { get; } = new(StringComparer.Ordinal);
+
+    /// <summary>By tech id, the ranks of the open Sections; a tech the player never touched has no entry.</summary>
+    public SortedDictionary<string, SortedSet<int>> OpenSections { get; } = new(StringComparer.Ordinal);
+
+    /// <summary>The techs whose list of parts to place the player closed.</summary>
+    public SortedSet<string> ClosedPartsToPlace { get; } = new(StringComparer.Ordinal);
 
     /// <summary>By tech id, then validation id, then metric id: written once, one entry for each condition met.</summary>
     public SortedDictionary<string, SortedDictionary<string, SortedDictionary<string, double>>> Records { get; } =
@@ -73,6 +79,9 @@ internal sealed class Wallet
         wallet.Succeeded.UnionWith(saved.SucceededTechs);
         wallet.ShownTech = saved.ShownTech;
         wallet.New.UnionWith(saved.NewTechs ?? []);
+        foreach (var (tech, ranks) in saved.OpenSections ?? [])
+            wallet.OpenSections.Add(tech, [.. ranks]);
+        wallet.ClosedPartsToPlace.UnionWith(saved.ClosedPartsToPlace ?? []);
         foreach (var (tech, met) in saved.Records ?? [])
         {
             foreach (var (validation, values) in met)
@@ -93,7 +102,9 @@ internal sealed class Wallet
                 tech => tech.Value.ToDictionary(
                     validation => validation.Key, validation => new Dictionary<string, double>(validation.Value))),
             ShownTech,
-            [.. New]),
+            [.. New],
+            OpenSections.ToDictionary(tech => tech.Key, tech => tech.Value.ToArray()),
+            [.. ClosedPartsToPlace]),
         Options);
 
     private sealed record Saved(
@@ -101,7 +112,9 @@ internal sealed class Wallet
         IReadOnlyList<string> SucceededTechs,
         Dictionary<string, Dictionary<string, Dictionary<string, double>>>? Records = null,
         string? ShownTech = null,
-        IReadOnlyList<string>? NewTechs = null);
+        IReadOnlyList<string>? NewTechs = null,
+        Dictionary<string, int[]>? OpenSections = null,
+        IReadOnlyList<string>? ClosedPartsToPlace = null);
 
     private sealed record Stock(string Part, string Grade, int Count);
 }

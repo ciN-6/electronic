@@ -13,8 +13,10 @@ namespace Core.Panels.Instruction;
 /// <summary>
 /// The view of the Instruction panel. Under the choice of the tech, its trials, records and parts to place take at most
 /// half of the height and scroll by themselves past that; the explanation scrolls under them. An explanation is laid out
-/// once for each tech shown, and keeps where the player was in it.
+/// once for each tech shown, and keeps where the player was in it. The player closes the parts to place, and Sections of
+/// the explanation; the Career keeps both for each tech.
 /// </summary>
+/// <remarks>The list the player closes and the Sections kept are brought over from InstructionPanelState.cs in V1 (6502-builder, d64d345).</remarks>
 internal sealed class InstructionView : DockPanel
 {
     private readonly IPanelContext _context;
@@ -98,7 +100,7 @@ internal sealed class InstructionView : DockPanel
         {
             _listed = shown.Id;
             List(shown);
-            _explanation.Child = Explanation(shown.Id);
+            _explanation.Child = Explanation(career, shown.Id);
         }
 
         foreach (var follow in _follow)
@@ -203,10 +205,9 @@ internal sealed class InstructionView : DockPanel
 
     private void PartsToPlace(TechData tech)
     {
-        var title = PanelLook.Text();
-        title.Text = Say("core.tech.parts-to-place");
-        title.FontWeight = FontWeight.Bold;
-        _progress.Children.Add(title);
+        var list = new StackPanel { Spacing = 6 };
+        _progress.Children.Add(PartsToPlaceTitle(tech, list));
+        _progress.Children.Add(list);
 
         // One line each, the counts in a column the eye can run down.
         var parts = new StackPanel { Spacing = 2 };
@@ -231,15 +232,15 @@ internal sealed class InstructionView : DockPanel
             });
         }
 
-        _progress.Children.Add(parts);
+        list.Children.Add(parts);
 
         // Not focusable: the keys stay the workbench's.
         var buy = new Button { Name = "buy-missing", Focusable = false, BorderThickness = new(2) };
         buy.Click += (_, _) => _context.Send(new BuyMissingParts(tech.Id));
         var refusal = PanelLook.Text(PaletteRoles.TroubleText);
         refusal.Name = "buy-refusal";
-        _progress.Children.Add(buy);
-        _progress.Children.Add(refusal);
+        list.Children.Add(buy);
+        list.Children.Add(refusal);
         _follow.Add(career =>
         {
             var shopping = Parts(career, tech);
@@ -253,10 +254,55 @@ internal sealed class InstructionView : DockPanel
         });
     }
 
+    // The title opens and closes the list under it, and says how far along the player is while it is closed.
+    private Button PartsToPlaceTitle(TechData tech, StackPanel list)
+    {
+        var mark = PanelLook.Text();
+        mark.Width = 14;
+        var title = PanelLook.Text();
+        title.Text = Say("core.tech.parts-to-place");
+        title.FontWeight = FontWeight.Bold;
+        Grid.SetColumn(title, 1);
+        var total = PanelLook.Text();
+        total.Name = "parts-to-place-total";
+        Grid.SetColumn(total, 2);
+        var toggle = new Button
+        {
+            Name = "parts-to-place-toggle",
+            Content = new Grid { ColumnDefinitions = new("Auto,*,Auto"), ColumnSpacing = 4, Children = { mark, title, total } },
+            Background = Brushes.Transparent,
+            BorderThickness = default,
+            Padding = default,
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            HorizontalContentAlignment = HorizontalAlignment.Stretch,
+        };
+        var closed = false;
+        toggle.Click += (_, _) => _context.Send(new SetPartsToPlaceOpen(tech.Id, closed));
+        // A click gives the keys back to the workbench, so that Space pans it. Reached by Tab, the title keeps them.
+        toggle.AddHandler(
+            PointerReleasedEvent, (_, _) => TopLevel.GetTopLevel(toggle)?.FocusManager?.Focus(null),
+            handledEventsToo: true);
+        _follow.Add(career =>
+        {
+            closed = career.ClosedPartsToPlace.Contains(tech.Id);
+            list.IsVisible = !closed;
+            total.IsVisible = closed;
+            mark.Text = closed ? "▸" : "▾";
+            // A part placed in excess does not make up for one missing.
+            if (Parts(career, tech) is { } shopping)
+            {
+                total.Text = Say("core.tech.part-count",
+                    MessageArgument.Number("placed", shopping.Parts.Sum(part => Math.Min(part.Placed, part.Wanted))),
+                    MessageArgument.Number("wanted", shopping.Parts.Sum(part => part.Wanted)));
+            }
+        });
+        return toggle;
+    }
+
     private static TechParts? Parts(CareerState career, TechData tech) =>
         career.PartsToPlace.FirstOrDefault(each => each.TechId == tech.Id);
 
-    private ScrollViewer Explanation(string tech)
+    private ScrollViewer Explanation(CareerState career, string tech)
     {
         if (!_explanations.TryGetValue(tech, out var view))
         {
@@ -264,7 +310,10 @@ internal sealed class InstructionView : DockPanel
             {
                 Name = "explanation",
                 HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
-                Content = _context.Explanation($"techs/{tech}"),
+                // With no Sections kept for the tech, it was never touched: the first one is open.
+                Content = _context.Explanation($"techs/{tech}", new(
+                    career.OpenSections.FirstOrDefault(each => each.TechId == tech)?.Open,
+                    open => _context.Send(new SetOpenSections(tech, open)))),
             });
         }
 

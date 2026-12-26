@@ -31,6 +31,8 @@ public sealed class Career : IGameMode, ISavedState
         context.Handle<BuyPart>(Buy);
         context.Handle<BuyMissingParts>(BuyMissing);
         context.Handle<ShowTech>(Show);
+        context.Handle<SetOpenSections>(Keep);
+        context.Handle<SetPartsToPlaceOpen>(Keep);
         // What a new playthrough starts with is no news.
         Progress(announce: false);
     }
@@ -228,6 +230,29 @@ public sealed class Career : IGameMode, ISavedState
         return null;
     }
 
+    private Message? Keep(SetOpenSections command)
+    {
+        if (Unlocked(command.TechId) is null)
+            return NoSuchTech(command.TechId);
+
+        _wallet.OpenSections[command.TechId] = [.. command.Open];
+        Publish();
+        return null;
+    }
+
+    private Message? Keep(SetPartsToPlaceOpen command)
+    {
+        if (Unlocked(command.TechId) is null)
+            return NoSuchTech(command.TechId);
+
+        if (command.IsOpen)
+            _wallet.ClosedPartsToPlace.Remove(command.TechId);
+        else
+            _wallet.ClosedPartsToPlace.Add(command.TechId);
+        Publish();
+        return null;
+    }
+
     private TechData? Unlocked(string id) => _wallet.Unlocked.Contains(id) ? _techs.Find(tech => tech.Id == id) : null;
 
     private static Message NoSuchTech(string id) => new("career.no-such-tech", MessageArgument.Raw("tech", id));
@@ -281,6 +306,12 @@ public sealed class Career : IGameMode, ISavedState
             // A tech no mod knows today stays kept, and the first one is shown meanwhile.
             NewTechs = [.. _wallet.New.Where(Knows)],
             ShownTech = Unlocked(_wallet.ShownTech ?? "")?.Id ?? _techs.Find(tech => _wallet.Unlocked.Contains(tech.Id))?.Id,
+            OpenSections =
+            [
+                .. _wallet.OpenSections.Where(tech => Knows(tech.Key))
+                    .Select(tech => new TechSections(tech.Key, [.. tech.Value])),
+            ],
+            ClosedPartsToPlace = [.. _wallet.ClosedPartsToPlace.Where(Knows)],
             PartsToPlace =
             [
                 .. _techs.Where(tech => tech.PartsToPlace.Count > 0 && _wallet.Unlocked.Contains(tech.Id))

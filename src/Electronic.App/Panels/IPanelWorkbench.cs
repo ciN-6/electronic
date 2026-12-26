@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Input;
 using Electronic.Contract;
+using Electronic.Contract.Panels;
 
 namespace Electronic.App.Panels;
 
@@ -18,7 +19,8 @@ internal interface IPanelWorkbench
 
     /// <summary>An explanation laid out, whose links point at the workbench.</summary>
     /// <param name="markdown">Its text; null when no mod brings it.</param>
-    Control Explanation(string document, string? markdown);
+    /// <param name="sections">Those the panel keeps, if it keeps any.</param>
+    Control Explanation(string document, string? markdown, ExplanationSections? sections);
 
     void TakeInHand(PartCopy copy, PointerPressedEventArgs? pressed);
 

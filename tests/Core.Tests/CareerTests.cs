@@ -177,6 +177,87 @@ public sealed class CareerTests
     }
 
     [Fact]
+    public void The_open_Sections_of_a_tech_are_kept_sorted_without_twice_the_same()
+    {
+        var (_, context) = New();
+        Assert.Empty(context.State.OpenSections);
+
+        Assert.Null(context.Send(new SetOpenSections("start", [3, 1, 3])));
+
+        var kept = Assert.Single(context.State.OpenSections);
+        Assert.Equal("start", kept.TechId);
+        Assert.Equal([1, 3], kept.Open);
+
+        // All closed is not the same as never touched.
+        Assert.Null(context.Send(new SetOpenSections("start", [])));
+
+        Assert.Empty(Assert.Single(context.State.OpenSections).Open);
+    }
+
+    [Fact]
+    public void The_player_closes_and_opens_the_parts_to_place_of_a_tech()
+    {
+        var (_, context) = New();
+        Assert.Empty(context.State.ClosedPartsToPlace);
+
+        Assert.Null(context.Send(new SetPartsToPlaceOpen("start", false)));
+        Assert.Equal(["start"], context.State.ClosedPartsToPlace);
+
+        Assert.Null(context.Send(new SetPartsToPlaceOpen("start", true)));
+        Assert.Empty(context.State.ClosedPartsToPlace);
+    }
+
+    [Theory]
+    [InlineData("next")]
+    [InlineData("gone")]
+    public void The_panel_of_a_tech_not_unlocked_is_left_alone(string tech)
+    {
+        var (_, context) = New();
+        var before = context.State;
+
+        Assert.Equal("career.no-such-tech", context.Send(new SetOpenSections(tech, [0]))!.Key);
+        Assert.Equal("career.no-such-tech", context.Send(new SetPartsToPlaceOpen(tech, false))!.Key);
+
+        Assert.Same(before, context.State);
+    }
+
+    [Fact]
+    public void Sections_and_the_closed_list_come_back_as_they_were_all_closed_included()
+    {
+        var (career, context) = New();
+        context.Send(new SetOpenSections("start", []));
+        context.Send(new SetPartsToPlaceOpen("start", false));
+        var written = career.Write();
+
+        var (again, read) = New();
+        again.Read(new("0.1.0", written));
+
+        Assert.Empty(Assert.Single(read.State.OpenSections).Open);
+        Assert.Equal(["start"], read.State.ClosedPartsToPlace);
+        Assert.Equal(written.GetRawText(), again.Write().GetRawText());
+    }
+
+    [Fact]
+    public void The_Sections_and_lists_of_techs_no_mod_knows_today_are_kept_and_hidden()
+    {
+        var (career, context) = New();
+
+        career.Read(Saved("""
+            { "money": 1, "unlockedTechs": ["gone", "start"], "succeededTechs": [], "inventory": [],
+              "openSections": { "gone": [2], "start": [1, 40] }, "closedPartsToPlace": ["gone"] }
+            """));
+
+        var kept = Assert.Single(context.State.OpenSections);
+        Assert.Equal("start", kept.TechId);
+        // A rank the explanation no longer has is for the view to ignore.
+        Assert.Equal([1, 40], kept.Open);
+        Assert.Empty(context.State.ClosedPartsToPlace);
+        var written = career.Write().GetRawText();
+        Assert.Contains("\"gone\":[2]", written);
+        Assert.Contains("\"closedPartsToPlace\":[\"gone\"]", written);
+    }
+
+    [Fact]
     public void Ids_no_mod_knows_today_are_kept_and_hidden()
     {
         var (career, context) = New();
