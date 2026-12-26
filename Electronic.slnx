@@ -28,6 +28,7 @@
     <Project Path="tests/mods/test-signs/TestSigns/TestSigns.csproj" />
     <Project Path="tests/mods/test-more-signs/TestMoreSigns/TestMoreSigns.csproj" />
     <Project Path="tests/mods/test-parts/TestParts/TestParts.csproj" />
+    <Project Path="tests/mods/test-stock/TestStock/TestStock.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Core.Tests/Core.Tests.csproj" />

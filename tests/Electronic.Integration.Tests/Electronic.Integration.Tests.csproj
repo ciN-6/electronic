@@ -24,6 +24,12 @@
     <AssemblyMetadata Include="Configuration" Value="$(Configuration)" />
   </ItemGroup>
 
+  <!-- The test mods, built and copied to mods/ in the output, without a reference to them. -->
+  <ItemGroup>
+    <Mod Include="test-stock" Folder="../mods/test-stock" Projects="../mods/test-stock/TestStock/TestStock.csproj" />
+  </ItemGroup>
+  <Import Project="../../mods/InstallMods.targets" />
+
   <ItemGroup>
     <Compile Include="../Shared/*.cs" LinkBase="Shared" />
   </ItemGroup>
