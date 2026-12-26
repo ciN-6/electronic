@@ -15,13 +15,15 @@ public sealed class LoadedMods
 
     internal LoadedMods(
         IReadOnlyList<LoadedMod> mods, IReadOnlyList<RefusedMod> refused, IReadOnlyList<Message> log,
-        ItemStore items, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> texts)
+        ItemStore items, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> texts,
+        IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> documents)
     {
         Mods = mods;
         Refused = refused;
         Log = log;
         _items = items;
         Texts = texts;
+        Documents = documents;
     }
 
     /// <summary>In load order.</summary>
@@ -34,6 +36,9 @@ public sealed class LoadedMods
 
     /// <summary>Language, then key, then text.</summary>
     public IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> Texts { get; }
+
+    /// <summary>Language, then path without its suffix, such as <c>techs/hard-wired-nop</c>, then Markdown.</summary>
+    public IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> Documents { get; }
 
     /// <summary>The items of a point, the first given first; none when nobody opened it.</summary>
     public IReadOnlyList<ModItem<T>> Items<T>(ExtensionPoint<T> point) => _items.Items(point);
