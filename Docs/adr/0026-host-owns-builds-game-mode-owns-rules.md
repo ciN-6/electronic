@@ -47,3 +47,17 @@ As in ADR-0007, the rules and the simulation share **one logic thread**. Command
 - A command waits for the end of the current slice. Slices are short in real time, so the wait goes unnoticed.
 
 Decided in [L'interface d'un Game mode](https://github.com/ciN-6/electronic/issues/15); the Sandbox was added in [Rédiger les billets de l'étape 1](https://github.com/ciN-6/electronic/issues/20).
+
+## Amendment: panels operate the build, and mods ask what a pin is joined to
+
+**A panel may send three of the host's commands**: set a control, switch the power, name a part. It sends them for the player, so "only the player's commands do" still holds. The code of a game mode, and any other code of a mod on the logic thread, may not.
+
+**A mod asks which pins are joined to a pin**, and gets pins. Contacts that a control closes do not count.
+
+Considered:
+
+- **A number of net for each pin, as in V1**: direct, but the numbers change at each rewiring, and a mod that keeps one is wrong.
+- **A yes or no for two pins**: finding what is wrongly joined to a leg would mean trying every pin.
+- **Commands open to a game mode**: a challenge could cut the power by itself, but it would act on the player's build, and no planned mode needs it.
+
+Amended in [Ce qu'un mod voit de la Build, et ce qu'il peut y changer](https://github.com/ciN-6/electronic/issues/93).
