@@ -244,7 +244,7 @@ A better or worse version of the same part, with different electrical or measuri
 _Avoid_: Quality, tier, level, rarity
 
 **Instrument**:
-An off-board part the player wires to the build to watch it or drive it: an Arduino logging the bus, an oscilloscope, a multimeter, a power supply, a signal generator, a serial adapter. It reads only its own pins, and like any part it loads the circuit it touches.
+An off-board part the player wires to the build to watch it or drive it: an Arduino logging the bus, an oscilloscope, a multimeter, a power supply, a signal generator, a serial adapter. It reads only its own pins, and like any part it loads the circuit it touches, except by a pin that only watches a signal, such as a **probe**'s tip, which changes nothing in what the build does.
 _Avoid_: Tool, probe, device
 
 **Oscilloscope**:
