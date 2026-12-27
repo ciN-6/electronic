@@ -50,7 +50,7 @@ Decided in [L'interface d'un Game mode](https://github.com/ciN-6/electronic/issu
 
 ## Amendment: panels operate the build, and mods ask what a pin is joined to
 
-**A panel may send three of the host's commands**: set a control, switch the power, name a part. It sends them for the player, so "only the player's commands do" still holds. The code of a game mode, and any other code of a mod on the logic thread, may not.
+**A panel may send four of the host's commands**: set a control, switch the power, name a part, write the kept data of a part. It sends them for the player, so "only the player's commands do" still holds. The code of a game mode, and any other code of a mod on the logic thread, may not.
 
 **A mod asks which pins are joined to a pin**, and gets pins. Contacts that a control closes do not count.
 

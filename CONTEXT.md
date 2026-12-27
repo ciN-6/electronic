@@ -228,7 +228,7 @@ A knob, switch or button on a part that the player operates by hand while the bu
 _Avoid_: Setting, knob, input, widget
 
 **Control panel**:
-A panel of the desktop, there from the start of a playthrough, that gathers what the player operates by hand on the workbench on screen: its power switch first, then one titled section per part placed that has a control or a socket, in the order they were placed. A section shows every control of its part, or the programmer's socket with its read and write buttons. A part gets its section by what its data declares, a mod's part included. A section is titled by the part's **Name** when it has one, and otherwise by its model's name; only the copies with no Name are told apart by a number, and only when there are several, so that of two push buttons one named "Reset" reads "Reset" and "Push button". The player renames a part by double-clicking its section's title. Pointing at a section highlights its part on the workbench. It is a second place to operate a control, never the only one, the first being the part on the workbench or another panel of its mod: all always show the same value.
+A panel of the desktop, there from the start of a playthrough, that gathers what the player operates by hand on the workbench on screen: its power switch first, then one titled section per part placed that has a control, and one for each **programmer**, in the order they were placed. A section shows every control of its part, or the chip the programmer holds with the read and write buttons. A part gets its section by what its data declares, a mod's part included. A section is titled by the part's **Name** when it has one, and otherwise by its model's name; only the copies with no Name are told apart by a number, and only when there are several, so that of two push buttons one named "Reset" reads "Reset" and "Push button". The player renames a part by double-clicking its section's title. Pointing at a section highlights its part on the workbench. It is a second place to operate a control, never the only one, the first being the part on the workbench or another panel of its mod: all always show the same value.
 _Avoid_: Control window, dashboard, console
 
 **Equipment**:
@@ -260,7 +260,7 @@ What an instrument has measured or a display shows: values under names its part 
 _Avoid_: Measurement, sample, log
 
 **Kept data**:
-What a placed part keeps with the power off, as bytes or text under names its mod chooses, such as the program of an EEPROM and its source. It is part of the **build**: only a command changes it, as an **undo step**, never the part while it runs. The game keeps it without knowing what it means.
+What a placed part keeps with the power off, as bytes or text under names its mod chooses, such as the program of an EEPROM and its source. It is part of the **build**: only a command changes it, as an **undo step**, never the part while it runs. It is lost when the part goes back to the **Inventory**, though an undo of that removal brings it back. The game keeps it without knowing what it means.
 _Avoid_: Contents, memory, storage
 
 **LCD**:
@@ -288,7 +288,7 @@ The program an Arduino runs. In the first milestone it is fixed, supplied by the
 _Avoid_: Firmware, script, program
 
 **Programmer**:
-A device beside the breadboard that writes a programmable chip: the player moves the chip from the breadboard or the inventory into its socket, on the workbench or in the control panel, writes it from the editor or reads it back into the editor there, and puts it back. A chip in its socket is out of the circuit, and moves with the programmer. The chip in its socket is shown by its **Name** when it has one. Each programmable chip carries its own program, which goes with it.
+A device beside the breadboard that writes a programmable chip: the player moves the chip from the breadboard or the inventory into its holes, on the workbench, writes it from the editor or reads it back into the editor, and puts it back. Its holes are joined to nothing, so a chip in them is out of the circuit unless a wire still feeds its pins, and it moves with the programmer. The chip it holds is shown by its **Name** when it has one. Each programmable chip carries its own program as **kept data**, which goes with it on the workbench and is lost when the chip goes back to the **Inventory**.
 _Avoid_: Burner, flasher
 
 **Net**:

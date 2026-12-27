@@ -24,6 +24,8 @@ The host plugs parts together, so it has to know where their pins and holes are.
 ## Consequences
 
 - The ends of a placed wire become lists of plugs in the save, for a single conductor too.
-- Whether a part with 28 holes joined to nothing is enough for a programmer, and a cable for a probe, is still to be tried: [Essai : le programmateur en trous](https://github.com/ciN-6/electronic/issues/98) and [Essai : la sonde en câble](https://github.com/ciN-6/electronic/issues/99).
+- A part with 28 holes joined to nothing is enough to hold a chip to be programmed. It was tried with a test mod ([branch `prototype/98-programmer-with-holes`](https://github.com/ciN-6/electronic/tree/prototype/98-programmer-with-holes)): the chip plants, follows the programmer when it moves, goes back to the breadboard, and is refused the wrong way round. Writing it was not tried, since kept data is not built. Decided in [Essai : le programmateur en trous](https://github.com/ciN-6/electronic/issues/98).
+- A chip held there is out of the circuit because nothing feeds it, not by a rule: with supply wires left on its own pins it still runs, as a real one would.
+- Whether a cable is enough for a probe is still to be tried: [Essai : la sonde en câble](https://github.com/ciN-6/electronic/issues/99).
 
 Decided in [Boîtier libre et câble](https://github.com/ciN-6/electronic/issues/91).
