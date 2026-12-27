@@ -89,15 +89,19 @@ Advice the player asks for, free and only on request: first what the game saw (w
 _Avoid_: Tip, help, clue
 
 **Explanation**:
-What a tech says of what to build or program next, one text per language, written by the mod that brings the tech or by a mod that translates it: headings, paragraphs, lists, tables and code, references that point at a part or one of its pins on the workbench and in the inventory, figures the game draws from a part's data (such as its pinout), and named values. The game shows the English one when the player's language has none. A figure that highlights pins shows, in the Instruction panel only, how each stands against the tech's **expected connections**: yellow, green or red, live on the main build. It is the one place that says a leg is wrong, and it names no cause beyond "this leg".
+What a tech says of what to build or program next, one text per language, written by the mod that brings the tech or by a mod that translates it: headings, paragraphs, lists, tables and code, references that point at a part or one of its pins on the workbench and in the inventory, **figures**, and **named values**. The game shows the English one when the player's language has none. A figure that highlights pins shows, in the Instruction panel only, how each stands against the tech's **expected connections**: yellow, green or red, live on the main build. It is the one place that says a leg is wrong, and it names no cause beyond "this leg".
 _Avoid_: Description, lesson, help page
+
+**Figure**:
+A drawing that an explanation or a Datasheet shows among its text, such as the pinout of a part. The text names it and the mod it comes from, and that mod draws it.
+_Avoid_: Image, picture, diagram
 
 **Expected connection**:
 What a tech declares, in its data and not in its explanation, that a pin of a part should be joined to: another pin, the plus or minus rail, or either through a resistor or a push-button, with several links required together and several targets accepted for one link (the EEPROM's CE is held low, then joined to a NAND gate's output). It only says which **Nets** the pin should share, never levels, and it is read from the main build's topology whenever that changes, power on or off, to colour the legs of the explanation's figures: green when every link is there and none is forbidden, red when a forbidden one is made or the pin is joined only to what is not expected, yellow otherwise (part not placed, nothing joined, a link started but incomplete, or nothing declared for the pin, as for a problem the explanation leaves to the player). A Validation never reads it, and nothing is ticked or counted from it.
 _Avoid_: Wiring check, expected wiring, connection rule, solution
 
 **Named value**:
-A value of the game's data that an explanation or a hint quotes by name, such as a part's price or the money a tech pays, so the text never repeats a number that may change; it is shown in the player's language. It comes from data and settings only, never from what the build is doing.
+A value of the game's data that an explanation or a hint quotes by name, such as a part's price or the money a tech pays, so the text never repeats a number that may change; the name starts with the mod that gives the value; it is shown in the player's language. It comes from data and settings only, never from what the build is doing.
 _Avoid_: Variable, placeholder, constant
 
 **Seed**:

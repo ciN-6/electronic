@@ -36,3 +36,19 @@ Finding the panel behind an error of the dispatcher has been tried. The program 
 The program scrolls a view that is too tall, unless the panel says it scrolls itself, such as a list under a header that stays in sight.
 
 Amended in [Jouer en Career : acheter et poser ses Parts](https://github.com/ciN-6/electronic/issues/70).
+
+## Amendment: a panel hands over messages, and mods answer the marks of a text
+
+"Texts are asked for by key" left the panel with a translated string, whose key was lost: nothing could translate it again. **A panel now says which message to show in which property of which control**, and the program keeps the message and writes its text at each change of language. A panel may still read a translated text to search, sort or draw it itself, and is told when the language changes; one that shows such a text stays in the old language, and only that panel is wrong.
+
+**A named value or a figure in an explanation starts with the id of the mod that answers it**, as in `{core.w65c02s.price}`. The program passes the rest without reading it, asks for every mark when it loads the mods, and reports those without an answer. The mod that draws a pinout colours it, since the expected connections are its own.
+
+Considered:
+
+- **A live text the panel binds itself**: closer to Avalonia, but every author of a mod would have to know its bindings.
+- **Translated controls given by the program**: simple for a label, but one is needed for each kind of control.
+- **No reading of a translated text**: the program would have to provide searching and sorting, and a mod that wants another way would be stuck.
+- **The path of a field of the data, read by the program**: nothing for the mod to write, but it only reaches what is in the data, and the frequencies of the clock module are in its chip.
+- **Every value published by name when the mods load**, as in V1: everything has to be made in advance.
+
+Amended in [Textes traduits en direct et complétés par un mod](https://github.com/ciN-6/electronic/issues/94).
