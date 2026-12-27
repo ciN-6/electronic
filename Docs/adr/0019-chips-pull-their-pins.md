@@ -45,3 +45,19 @@ Not tried: a pin read in volts, the LED's current from the solver, and a port wi
 - A pin read in volts is declared apart. How large a change of voltage wakes its chip is settled with the first part that has one.
 
 Decided in [Le contrat d'une Part : comment une puce lit, pilote et dort ?](https://github.com/ciN-6/electronic/issues/8).
+
+## Amendment: a chip writes a Reading and reads kept data
+
+Beside its pins, a chip has two kinds of named values, and the engine and the host know what neither means.
+
+- **Its Reading**: it declares the names, with a type and a fixed size for each, and writes them in the loop. The place is set aside before the simulation starts, and a name is looked up once, at the declaration. Drawings, panels and run observers read it by name.
+- **Its kept data**, saved with the build: it only reads them. The host writes them, on a command.
+
+Considered:
+
+- **A list of numbers, as in V1**: any mod can read it, but every reader has to know the position of each number.
+- **A C# structure for each Reading**: checked by the compiler, but a mod would need the contract of the other to read it.
+- **Two fixed fields, bytes and source, as in V1**: the host would know what a source is.
+- **A chip that changes its kept data as it runs**: the change would have to come back to the build and be settled with undo, and none of V1's 11 techs needs it. It can be added without breaking anyone.
+
+Amended in [Ce qu'une pièce garde et ce qu'elle montre](https://github.com/ciN-6/electronic/issues/90).
