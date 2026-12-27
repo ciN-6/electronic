@@ -113,7 +113,7 @@ Anything the player places in the build: a chip, a resistor, an LED, a button, a
 _Avoid_: Component, item, piece
 
 **Package**:
-How a part sits on the workbench: where its pins are, and what it plugs into. A **board** has no pins and holds other parts in its holes, as a breadboard does; a **wire** has two ends that plug into holes or onto pins; a part with **two leads** goes from one hole to another; a **DIP** straddles the groove of a breadboard; a **module** has its pins in one row. The program knows a wire or a breadboard by its package only.
+How a part sits on the workbench: where its pins and holes are, and what it plugs into. A **free** package has its pins and holes where its mod puts them, as a breadboard or an oscilloscope does; a **wire** has two ends that plug into holes or onto pins, with one conductor or several (a **cable**); a part with **two leads** goes from one hole to another; a **DIP** straddles the groove of a breadboard; a **module** has its pins in one row. A part with a free package plugs into another only if its mod says so, and never when it has holes itself. The program knows a wire by its package, and what holds other parts by its holes.
 _Avoid_: Footprint, case, shape
 
 **Name**:
@@ -141,7 +141,7 @@ The part in the player's hand, or a placed part they are dragging to move it, sh
 _Avoid_: Ghost part, ghost, pending part
 
 **Orientation**:
-Which way a part is turned on the workbench, in quarter turns. It is part of the build. A part with two leads has none of its own: the two holes its leads are in say which way it lies. Each end of a cable has its own, which says where its plug 1 lies.
+Which way a part is turned on the workbench, in quarter turns. It is part of the build. A part with two leads has none of its own: the two holes its leads are in say which way it lies. Each end of a cable whose plugs are in a row has its own, which says where its plug 1 lies.
 _Avoid_: Rotation, direction, angle
 
 **Inventory**:
@@ -240,7 +240,7 @@ The enlarged front of an instrument, shown as a panel in a drawer. Its tab appea
 _Avoid_: Front panel, inspector, detail view
 
 **Grade**:
-A better or worse version of the same part, with different electrical or measuring qualities: a clock module that goes faster, an oscilloscope with more bandwidth. A better grade may also have more holes, or bring what the lower one needs another part for, as the powered breadboard does. Every part has at least one; a part that declares none has a single standard grade. What the Shop sells is a part at a grade, the lowest or a better one, each on its own; everywhere else a part at any grade is still that part. Each copy of a part, equipment included, is bought at a grade and keeps it. A worse grade never fails at random; it only behaves worse.
+A better or worse version of the same part, with different electrical or measuring qualities: a clock module that goes faster, an oscilloscope with more bandwidth. Every part has at least one; a part that declares none has a single standard grade. What the Shop sells is a part at a grade, the lowest or a better one, each on its own; everywhere else a part at any grade is still that part. Each copy of a part, equipment included, is bought at a grade and keeps it. A worse grade never fails at random; it only behaves worse.
 _Avoid_: Quality, tier, level, rarity
 
 **Instrument**:
@@ -373,7 +373,7 @@ A part that holds other parts: its strips and rails join what is plugged into th
 _Avoid_: Board, protoboard, support
 
 **Powered breadboard**:
-A breadboard that is its own 5 V supply: while its workbench is switched on, its + rails are at 5 V and its − rails at ground with nothing wired to them, and each of its strips has one hole more than a standard breadboard's. It is the better grade of the breadboard, not a part of its own. Its supply burns out when its + rail is joined to a − rail.
+A breadboard that is its own 5 V supply: while its workbench is switched on, its + rails are at 5 V and its − rails at ground with nothing wired to them, and each of its strips has one hole more than a standard breadboard's. It is a part of its own, not a grade of the breadboard. Its supply burns out when its + rail is joined to a − rail.
 _Avoid_: Premium breadboard
 
 **Strip**:
@@ -385,7 +385,7 @@ A line of holes along a long edge of a breadboard, joined by one piece of metal 
 _Avoid_: Strip, bus, power line
 
 **Hole**:
-A place on a part where a pin or the end of a wire plugs in, such as one of a breadboard's 830. Holes joined by the same piece of metal, a strip or a rail, are on the same net; the part declares which holes each piece of metal joins.
+A place on a part where a pin or the end of a wire plugs in, such as one of a breadboard's 830. Holes joined by the same piece of metal, a strip or a rail, are on the same net; the part declares which holes each piece of metal joins, and may join them to one of its own pins, as a powered breadboard joins its rails to its supply.
 _Avoid_: Socket, slot, contact (what a control closes), tie point
 
 **Pin**:
@@ -409,7 +409,7 @@ A mode of the workbench: while the player holds Alt with the pointer on a wire, 
 _Avoid_: Trace alone (reserved for a Circuit board's tracks), highlight, probe
 
 **Cable**:
-A part like a wire with several conductors side by side, whose two ends are each a row of plugs; conductor *i* joins plug *i* of one end to plug *i* of the other, each into its own net, and never to its neighbours. It is drawn, bent and removed as one wire is, and its bends are shared by all its conductors. Once placed, either of its ends can be moved.
+A part like a wire with several conductors side by side, whose two ends each have one plug per conductor, in a row or, where its mod says so, each placed apart; conductor *i* joins plug *i* of one end to plug *i* of the other, each into its own net, and never to its neighbours. It is drawn, bent and removed as one wire is, and its bends are shared by all its conductors. Once placed, either of its ends can be moved.
 _Avoid_: Ribbon, bus, harness, connector, multi-wire
 
 **Circuit board**:
