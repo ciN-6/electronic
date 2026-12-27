@@ -93,7 +93,7 @@ What a tech says of what to build or program next, one text per language, writte
 _Avoid_: Description, lesson, help page
 
 **Expected connection**:
-What a tech declares, in its data and not in its explanation, that a pin of a part should be joined to: another pin, the plus or minus rail, or either through a resistor or a push-button, with several links required together and several targets accepted for one link (the EEPROM's CE is held low, then joined to a NAND gate's output). It only says which **Nets** the pin should share, never levels, and it is read from the main build's topology whenever that changes, power on or off, to colour the legs of the explanation's figures: green when every link is there and none is forbidden, red when a forbidden one is made or the pin is joined only to what is not expected, yellow otherwise (part not placed, nothing joined, a link started but incomplete, or nothing declared for the pin, as for a problem the explanation leaves to the player). A Validation never reads it, and nothing is ticked or counted from it.
+What a tech declares, in its data and not in its explanation, that a pin of a part should be joined to: another pin, the plus or minus rail, or either through a resistor or a push-button, with several links required together and several targets accepted for one link (the EEPROM's CE is held low, then joined to a NAND gate's output). It only says which **Nets** the pin should share, never levels, a switch or a push-button counting as open whatever its position, and it is read from the main build's topology whenever that changes, power on or off, to colour the legs of the explanation's figures: green when every link is there and none is forbidden, red when a forbidden one is made or the pin is joined only to what is not expected, yellow otherwise (part not placed, nothing joined, a link started but incomplete, or nothing declared for the pin, as for a problem the explanation leaves to the player). A Validation never reads it, and nothing is ticked or counted from it.
 _Avoid_: Wiring check, expected wiring, connection rule, solution
 
 **Named value**:
@@ -220,7 +220,7 @@ Two pins of a part that a **Control** joins in one of its positions, and no othe
 _Avoid_: Switch (a kind of control), relay, connection
 
 **Control**:
-A knob, switch or button on a part that the player operates by hand while the build runs, such as the clock module's frequency selector, its run/step switch and its step button. Where a control is set is kept and saved with the build, but operating it is not changing the build: the circuit stays as it is and the trial runs on. A grade may open only some positions of a selector. A knob, such as a potentiometer's, turns by pressing it and dragging, up or to the right for clockwise, through every whole degree between its two stops, and starts where its part says.
+A knob, switch or button on a part that the player operates by hand while the build runs, such as the clock module's frequency selector, its run/step switch and its step button. Where a control is set is kept and saved with the build (a push-button always as released), but operating it is not changing the build: the circuit stays as it is and the trial runs on. A grade may open only some positions of a selector. A knob, such as a potentiometer's, turns by pressing it and dragging, up or to the right for clockwise, through every whole degree between its two stops, and starts where its part says.
 _Avoid_: Setting, knob, input, widget
 
 **Control panel**:
