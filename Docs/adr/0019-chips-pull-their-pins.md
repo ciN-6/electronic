@@ -61,3 +61,24 @@ Considered:
 - **A chip that changes its kept data as it runs**: the change would have to come back to the build and be settled with undo, and none of V1's 11 techs needs it. It can be added without breaking anyone.
 
 Amended in [Ce qu'une pièce garde et ce qu'elle montre](https://github.com/ciN-6/electronic/issues/90).
+
+## Amendment: a chip may watch how a voltage changes
+
+A level says what a pin ends at. An oscilloscope needs the way there: a clean rise, or one that passes 6 V, falls back to 4.5 V and settles.
+
+- **A chip declares the pin as a signal**, apart from its groups. The pin is never driven, weighs nothing on its net and has no thresholds.
+- **It is woken at each change, and gets a few numbers**: the instant, the voltage before, the voltage after, and the shape of the edge, which gives the voltage at any time since the start. The chip works out points only when it needs them, and adds two edges that overlap. Nothing is allocated.
+- **The shape is the one at the place it touches** (ADR-0032), worked out when the circuit is compiled.
+- **A run is the same with and without it.** Today the noise of a floating net depends on its rank, which a part added to the build may shift: that has to change first, with a test that runs a build with and without a watched pin.
+- **When no part watches a signal, nothing is prepared**, and the loop makes one test at most.
+
+Considered:
+
+- **Points already worked out**: hundreds of calculations at each edge, two million times per simulated second on a clock at 1 MHz.
+- **"What was the voltage at this instant?"**: simple for the chip, but the engine would keep a history and choose how long.
+- **A list of changes read later**: fewer calls, but a full list loses edges and a trigger comes late. To look at again if waking the chip costs too much: 5 to 20 % is a guess for a clock at 1 MHz, not a measure.
+- **The worst shape of the wire, everywhere on it**: the fault would always show, but where the player measures would teach nothing.
+
+What an instrument does to the signal, such as its bandwidth, is in its own code.
+
+Amended in [Forme du signal donnée à une puce](https://github.com/ciN-6/electronic/issues/97).

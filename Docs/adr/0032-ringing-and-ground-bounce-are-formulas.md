@@ -35,7 +35,7 @@ jump = V(320) + w (V(L) - V(320))
 
 ## What a mod gives
 
-The time an output takes to change, in nanoseconds; the thresholds a pin has for extra edges; the farads of a part and the two pins they are between. An output that gives no time neither rings nor makes its ground bounce. The formulas stay in the engine.
+The time an output takes to change, in nanoseconds; the thresholds a pin has for extra edges; the farads of a part and the two pins they are between. An output that gives no time neither rings nor makes its ground bounce. The formulas are the host's: no mod gives one. That of an edge is in its contract, where a chip that draws a signal uses it (ADR-0019).
 
 ## Considered options
 
@@ -51,6 +51,7 @@ The time an output takes to change, in nanoseconds; the thresholds a pin has for
 - The formula leaves the model where capacitors are small: 0.95 V instead of 1.18 for 100 pF against the chip.
 - Nothing was measured on hardware, and no test has yet derailed a program in V2. The first one to write puts the oscillator on a wire of 30 cm.
 - A capacitor placed anywhere else does nothing until the solver follows time. Telling the player is the mod's business.
-- The curve an oscilloscope shows must come from the same shape of edge.
+- A chip that watches a signal gets the same shape of edge, at the place it touches: near the processor the dip goes below 4.6 V exactly when there are extra edges, and near the oscillator the edge is nearly clean. The dip and the extra edges agree on whether they are there, not on the instant: at 30 cm the dip comes after about 15 ns.
+- It also gets a jump of the ground too small to strike, at its true height, so that a capacitor brought closer shows it shrinking. The jump is looked at only for a chip with a watched output.
 
 Decided in [Formules du rebond d'un fil et du Ground bounce](https://github.com/ciN-6/electronic/issues/96).
