@@ -232,7 +232,7 @@ A part that serves on the workbench and is never put into a product, such as an 
 _Avoid_: Tool, device, gear
 
 **Face**:
-The enlarged front of an instrument, shown as a panel in a drawer. Its tab appears once the part is placed, and the player opens it by that tab; a click on the part on the workbench only selects it. The Arduino Mega's shows each of its pins with its live level and the text of the sketch it runs. It changes nothing in the build. The Arduino Mega's only shows what the part's reading says; the oscilloscope's, its screen, also sets the instrument's controls, the same as those on its front.
+The enlarged front of an instrument, shown as a panel in a drawer. Its tab appears once the part is placed, and the player opens it by that tab; a click on the part on the workbench only selects it. The Arduino Mega's shows each of its pins with its live level and the text of the sketch it runs. It changes nothing in the build. The Arduino Mega's only shows its **reading** and the levels of its pins; the oscilloscope's, its screen, also sets the instrument's controls, the same as those on its front.
 _Avoid_: Front panel, inspector, detail view
 
 **Grade**:
@@ -252,8 +252,12 @@ One of the two leads that come with an oscilloscope, bought and removed with it.
 _Avoid_: Sensor, clip, ground lead
 
 **Reading**:
-What an instrument has measured or a display shows, of a fixed size its part declares, which it writes as the build runs and its face and the console show: the Arduino Mega's last bus cycles, how many it has read and how many it has missed, and the level of each of its pins; the character in each visible cell of an LCD and its contrast. Skipping one loses nothing; what must be printed in full is read from it before it is overwritten.
+What an instrument has measured or a display shows: values under names its part declares, each of a fixed size, which it writes as the build runs and which its drawing, a panel or a validation reads by name: the Arduino Mega's last bus cycles, how many it has read and how many it has missed; the character in each visible cell of an LCD and its contrast. It holds only what the pins do not say, and it is not saved. Skipping one loses nothing; what must be printed in full is read from it before it is overwritten.
 _Avoid_: Measurement, sample, log
+
+**Kept data**:
+What a placed part keeps with the power off, as bytes or text under names its mod chooses, such as the program of an EEPROM and its source. It is part of the **build**: only a command changes it, as an **undo step**, never the part while it runs. The game keeps it without knowing what it means.
+_Avoid_: Contents, memory, storage
 
 **LCD**:
 A character display the player wires to the build by its pins, such as the 8×1 and the 8×2: a controller (the ST7066U) behind a window of visible cells onto 80 characters of memory. It takes an instruction or a character on the falling edge of E and is then busy for a while, which the busy flag tells; a write that arrives meanwhile is lost, without a message. It forgets what it shows when its supply is cut. It is an instrument by its Reading, which holds what each visible cell shows.
