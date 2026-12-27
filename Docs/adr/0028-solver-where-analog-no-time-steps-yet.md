@@ -44,3 +44,17 @@ A benchmark in `bench/` runs the build of the slice, a W65C02S reading `NOP` wit
 - What ADR-0002 calibrated for wires, 25 cm for the crystal oscillator, stays the starting point when ringing comes.
 
 Decided in [Portée du moteur dans la première tranche](https://github.com/ciN-6/electronic/issues/9).
+
+## Amendment: a resistor may follow a control
+
+The mod gives its ohms at the first and the last position of the control, and the engine takes the straight line between them. **A net that such a resistor touches is always solved**, a fixed voltage aside, as for a switch: turning it compiles nothing again. Its ohms never reach 0, where it would be bare metal and the nets would have to be sorted again.
+
+This was tried on a throwaway copy of the engine: the voltages were those of a circuit loaded afresh, and nothing was allocated over 100 000 turns.
+
+Considered:
+
+- **Ohms for each position**: any curve, but hundreds of numbers to write. It can be added later.
+- **Ohms worked out by the code of the part**: a potentiometer would need a chip, called in the loop.
+- **0 ohms accepted and replaced by a very small value, as in V1**: a value the author of the mod did not write and does not see.
+
+Amended in [Contrôles et résistance variable](https://github.com/ciN-6/electronic/issues/92).
