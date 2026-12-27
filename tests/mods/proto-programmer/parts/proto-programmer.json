@@ -1,0 +1,8 @@
+{
+  "package": { "kind": "board" },
+  "price": 0,
+  "holes": {
+    "top": { "rows": ["t"], "columns": 14, "x": 0, "y": 0, "joined": "column" },
+    "bottom": { "rows": ["b"], "columns": 14, "x": 0, "y": 600, "joined": "column" }
+  }
+}

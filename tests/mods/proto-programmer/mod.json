@@ -1,0 +1,9 @@
+{
+  "id": "proto-programmer",
+  "name": "Prototype programmer",
+  "description": "Throwaway (issue 98): a board of 28 holes joined to nothing, and a 28-pin chip.",
+  "version": "0.1.0",
+  "host": "0.1.0",
+  "assembly": "ProtoProgrammer.dll",
+  "class": "ProtoProgrammer.ProtoMod"
+}

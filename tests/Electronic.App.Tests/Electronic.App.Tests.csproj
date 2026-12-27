@@ -30,6 +30,8 @@
 
   <!-- The test mod of panels, built and copied to mods/ in the output, without a reference to it. -->
   <ItemGroup>
+    <!-- Throwaway prototype of issue 98. -->
+    <Mod Include="proto-programmer" Folder="../mods/proto-programmer" Projects="../mods/proto-programmer/ProtoProgrammer/ProtoProgrammer.csproj" />
     <Mod Include="test-panels" Folder="../mods/test-panels" Projects="../mods/test-panels/TestPanels/TestPanels.csproj" />
   </ItemGroup>
   <Import Project="../../mods/InstallMods.targets" />

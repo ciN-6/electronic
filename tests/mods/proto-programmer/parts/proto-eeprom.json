@@ -1,0 +1,15 @@
+{
+  "package": { "kind": "dip", "pins": 28, "width": "wide" },
+  "class": "ProtoProgrammer.ProtoEeprom",
+  "pins": [
+    "A14", "A12", "A7", "A6", "A5", "A4", "A3", "A2", "A1", "A0",
+    { "name": "D0", "kind": "output" }, { "name": "D1", "kind": "output" }, { "name": "D2", "kind": "output" },
+    { "name": "GND", "kind": "ground" },
+    { "name": "D3", "kind": "output" }, { "name": "D4", "kind": "output" }, { "name": "D5", "kind": "output" },
+    { "name": "D6", "kind": "output" }, { "name": "D7", "kind": "output" },
+    "CE", "A10", "OE", "A11", "A9", "A8", "A13", "WE",
+    { "name": "VCC", "kind": "power" }
+  ],
+  "power": { "min": 4.5, "max": 5.5 },
+  "price": 0
+}
