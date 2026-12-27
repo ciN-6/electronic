@@ -18,8 +18,8 @@ That engine is not built in one go. Stage 1 of the first slice makes a W65C02S c
 |---|---|
 | Heat and damaged chips: a net in contention has the right voltage, but no chip suffers from it | The EEPROM, the first chip that can fight the processor for the bus |
 | Sleep, and what the contract of a chip says of it | The first memory |
-| Time steps, capacitors, inductors, transistors, and how solver time joins the event queue | The first part that needs them |
-| The delay and ringing that wires give a net | The crystal oscillator: the clock module never makes a wire ring |
+| Time steps, capacitors that charge, inductors, transistors, and how solver time joins the event queue | The first part that needs them |
+| The ringing that wires give a net, by a formula and not by the solver (ADR-0032) | The crystal oscillator: the clock module never makes a wire ring |
 | The waveform of a probe | The oscilloscope |
 | Ground bounce | The LCD or the 65C22 (ADR-0017) |
 

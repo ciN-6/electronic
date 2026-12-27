@@ -341,11 +341,11 @@ A part that gives a clock at one fixed frequency as long as it is powered, such 
 _Avoid_: Crystal, quartz, clock chip
 
 **Ringing**:
-What a sharp edge does at the end of a long wire: the voltage overshoots and swings before it settles. On a clock, a swing deep enough counts as one more edge and derails the program. Only the length of the wire, bends included, decides it on a breadboard.
+What a sharp edge does at the end of a long wire: the voltage overshoots and swings before it settles. On a clock, a swing deep enough counts as extra edges and derails the program, though the level never came back to the opposite one. The length of the wire, bends included, decides it, with how sharp the edge is and how strong the output that makes it: from about 25 cm for the crystal oscillator, and never for the clock module.
 _Avoid_: Bounce, noise, echo
 
 **Ground bounce**:
-What eight outputs of one chip do by going up together: the chip's own ground jumps for an instant, and an output that should stay low gives a false pulse. A **decoupling capacitor** close to the chip prevents it.
+What eight outputs or more of one chip do by going up together: the chip's own ground jumps for an instant, and an output that should stay low gives a false pulse. A **decoupling capacitor** close to the chip prevents it.
 _Avoid_: Ringing, power glitch
 
 **Capacitor**:
@@ -353,7 +353,7 @@ A part with two pins that stores charge and gives it back: the voltage between i
 _Avoid_: Condenser; in French, *condensateur*
 
 **Decoupling capacitor**:
-A 0.1 µF capacitor placed between plus and minus close to a chip, which gives it the brief current its outputs need when they switch. It protects every chip within 5 cm and does nothing for the others.
+A capacitor placed between plus and minus close to a chip, which gives it the brief current its outputs need when they switch. Its value and its distance decide whether it protects the chip: one of 0.1 µF does up to about 5 cm when eight outputs go up, one of 100 pF never does, and two a little farther may do it together.
 _Avoid_: Bypass capacitor, filter
 
 **Simulation speed**:
