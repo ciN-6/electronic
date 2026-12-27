@@ -6,7 +6,7 @@ Two common wiring mistakes, a net that nothing drives and a net that two chips d
 - **Contention heats, a load does not.** A pin is in contention when its output drives a net against another output of the opposite level, or against a supply joined by bare metal, on a digital net and on a solved one alike. Heat keeps V1's rule and values: it counts pins, not amperes. Against a resistor or an LED, that part burns out and the chip never heats.
 - **A released net keeps its voltage for 5 µs** of simulated time, then its level is undefined. A net never driven since the power went on is undefined from the start. A solved net that a capacitor still holds keeps the voltage the solver gives it.
 - **An undefined level reads as noise**: a 0 or a 1 computed from the seed, the net and the instant, never drawn in sequence. Every chip reading the net at one instant sees the same value, and the number of reads changes nothing. The same rule serves a floating net and a voltage between the thresholds. Noise wakes no chip.
-- **An edge joins two defined levels.** A pin sees one when it reaches the level opposite to its last defined one: 0, undefined, 1 is an edge; 1, undefined, 1 is not; nor is the first level it ever has.
+- **An edge joins two defined levels.** A pin sees one when it reaches the level opposite to its last defined one: 0, undefined, 1 is an edge; 1, undefined, 1 is not; nor is the first level it ever has. One exception: a wire that rings gives extra edges to a pin that acts on them (ADR-0032).
 
 ## Considered options
 
